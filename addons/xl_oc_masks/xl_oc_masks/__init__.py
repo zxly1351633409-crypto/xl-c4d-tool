@@ -1,4 +1,4 @@
-bl_info={"name":"XL · OC 材质研究版","author":"XL","version":(0,14,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
+bl_info={"name":"XL · OC 材质研究版","author":"XL","version":(0,14,1),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
 import bpy
 from pathlib import Path
 LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标')
@@ -15,7 +15,7 @@ def tree(ctx):
 def asset(i):
  name=KEYS[i]
  for group in bpy.data.node_groups:
-  if group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r14' if i==0 else 'oc2027.1-r6' if i==1 else 'oc2027.1-r5'):return group,False
+  if (i!=0 or group.get("xl_oc_variant")=="G") and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r14' if i==0 else 'oc2027.1-r6' if i==1 else 'oc2027.1-r5'):return group,False
  with bpy.data.libraries.load(str(Path(__file__).with_name("XL_OC_Assets.blend")),link=False) as (src,dst):
   if name not in src.node_groups:raise RuntimeError('节点库中未找到 '+name)
   dst.node_groups=[name]

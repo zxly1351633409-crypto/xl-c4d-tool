@@ -13,4 +13,17 @@ def seal(step,prod,sub,f,p,c,u,l,w,h,a,b,far,y0,y1,y2,own,fac,inside,micro,z):
  shoulder=prod(step(p,.513,102),step(.54,p,135),step(.60,y0,11),step(.689,w,13),step(w,.386,12),step(own,.322,12),step(y1,.662,11),step(.247,inside,11),step(.793,f,17),sub(.852,f))
  balance=prod(disk,step(f,.833,17),step(.41,w,11))
  step_light=prod(balance,step(c,.11,5))
- return [shallow,under,deep,shoulder,balance,step_light]
+ # A near-wall miss can also happen across a slanted lip. Only add the
+ # part not already covered by the shallow response. When the inward
+ # cones separate too quickly, the far occluder is a different wall.
+ lip=prod(step(p,.517,210),step(.539,p,153),step(y1,.661,14),step(.41,y0,15),
+          step(.477,a,12),step(fac,.085,15),step(y2,.911,14),step(.502,u,11),
+          step(.64,w,12),step(l,.011,20),step(own,.011,20),step(.288,inside,15),
+          step(.76,f,12),step(f,.36,12))
+ gap=sub(prod(sub(.875,f),lip,.65),prod(shallow,.54))
+ support=prod(('MAXIMUM',gap,0.),sub(1.,step(sub(b,a),.64,12)))
+ enclosed=prod(step(p,.513,160),step(.544,p,128),step(y2,.882,12),step(.666,a,11),
+               step(y1,.784,12),step(w,.799,12),step(l,.513,9),step(u,.29,8),
+               step(inside,.245,10),step(fac,.80,10),step(.902,f,13),step(f,.73,14),
+               step(own,.087,12),sub(.954,f))
+ return [shallow,under,deep,shoulder,balance,step_light,support,enclosed]

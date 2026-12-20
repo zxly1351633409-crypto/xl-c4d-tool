@@ -44,6 +44,39 @@ def apply(tree):
                 tree.links.new(value,node.inputs[i])
         cache[term] = node.outputs[0]
         return cache[term]
+    def fit(seq, weights, name):
+        # Every patch shares the same six linear predictors. Factor out
+        # the patch weight and evaluate two 3D dot products per patch.
+        def triple(terms):
+            vec = tree.nodes.new('ShaderNodeCombineXYZ')
+            vec.label = name + '分量'
+            for i,term in enumerate(terms):
+                val = emit(term, name)
+                if isinstance(val,(float,int)):
+                    vec.inputs[i].default_value = val
+                else:
+                    tree.links.new(val,vec.inputs[i])
+            return vec.outputs[0]
+        def dot(vec, coeff):
+            nd = tree.nodes.new('ShaderNodeVectorMath')
+            nd.label = name + '系数'
+            nd.operation = 'DOT_PRODUCT'
+            tree.links.new(vec,nd.inputs[0])
+            nd.inputs[1].default_value = coeff
+            return nd.outputs['Value']
+        vector = [1.] + [term[2] for term in seq[1:6]]
+        xyz, uvw = triple(vector[:3]), triple(vector[3:])
+        parts = []
+        for start in range(0,len(seq),6):
+            gate = seq[start]
+            assert all(seq[start+i]==prod(gate,vector[i]) for i in range(1,6))
+            co = [weights.get(start+i,0.) for i in range(6)]
+            if not any(co):continue
+            plane = ('ADD',dot(xyz,co[:3]),dot(uvw,co[3:]))
+            parts.append(prod(gate,plane))
+        while len(parts)>1:
+            parts = [('ADD',parts[i],parts[i+1]) if i+1<len(parts) else parts[i] for i in range(0,len(parts),2)]
+        return parts[0]
     def raw(side,scope,labels):
         return [occlusion(side+' · '+scope+' · '+lab) for lab in labels]
     variables = [existing['表面凹凸'][0].outputs['Pointiness'],source('棱面响应'),
@@ -64,10 +97,12 @@ def apply(tree):
             if not weights:
                 continue
             features = func(step,prod,minus,fine,*variables,curve)
-            result = 0.
-            for feature, weight in weights.items():
-                result = ('MULTIPLY_ADD',features[feature],weight,result)
-            if key!='seal':
+            if key=='seal':
+                result = 0.
+                for feature, weight in weights.items():
+                    result = ('MULTIPLY_ADD',features[feature],weight,result)
+            else:
+                result = fit(features,weights,name)
                 result = ('MINIMUM',.112,('MAXIMUM',-.112,result))
             if key == 'wall':
                 # Open flanks only receive relief while the medium inward
