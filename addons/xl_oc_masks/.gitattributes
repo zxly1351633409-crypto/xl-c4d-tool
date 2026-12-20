@@ -1,0 +1,2 @@
+* -text whitespace=cr-at-eol,trailing-space,space-before-tab
+*.blend binary
