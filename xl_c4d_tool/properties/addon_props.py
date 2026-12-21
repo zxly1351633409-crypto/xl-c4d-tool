@@ -78,6 +78,10 @@ class XlC4dToolProperties(bpy.types.PropertyGroup):
         default='MODIFIERS'
     )
 
+    from ..panels.xl_shelf import FAMILIES as _families
+    xl_shelf: bpy.props.EnumProperty(
+        name="工具组", items=_families, default='HOME', options={'SKIP_SAVE'}
+    )
     modifier_search: bpy.props.StringProperty(
         name="搜索修改器", description="按中文名称或描述搜索节点组", default=""
     )

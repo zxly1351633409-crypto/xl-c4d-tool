@@ -22,7 +22,7 @@ import blf
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from time import time, sleep
+from time import time, sleep, monotonic
 from math import sqrt
 import os
 join_paths = os.path.join
@@ -71,12 +71,13 @@ class WatcherThread(threading.Thread):
 
                 if tag == messages.BACKGROUND_PROCESS_READY:
                     global background_process_ready
-                    background_process_ready = True
-                    # Force one refresh to render all nodes that are currently visible
-                    force_node_editor_draw()
+                    if preview_failure is None and not preview_shutdown.is_set():
+                        background_process_ready = True
+                        # Force one refresh to render all nodes that are currently visible
+                        force_node_editor_draw()
                 elif tag == messages.JOB_DONE:
                     node_key, result_array, thumb_resolution, job_timestamp, error_message, full_error_log = data
-                    
+
                     if full_error_log:
                         addon_print(full_error_log)
 
@@ -107,6 +108,10 @@ temp_dir = join_paths(tempfile.gettempdir(), f"BlenderNodePreview_{os.getpid()}"
 TEMP_DIR_REGEX_PATTERN = r"BlenderNodePreview_[0-9]+"
 
 background_process_ready = False
+preview_failure = None
+preview_shutdown = threading.Event()
+preview_notifier = None
+preview_notifier_lock = threading.Lock()
 background_process: Optional[subprocess.Popen] = None
 listener: Optional[Listener] = None
 connection: Optional[Connection] = None
@@ -174,7 +179,7 @@ if not bpy.app.background:
                 texCoord_interp = texCoord;
             }
             '''
-            
+
             frag_shader = '''
             in vec2 texCoord_interp;
             out vec4 fragColor;
@@ -185,8 +190,32 @@ if not bpy.app.background:
                 fragColor = imageColor;
             }
             '''
-            
-            shader = gpu.types.GPUShader(vert_shader, frag_shader)
+
+            if bpy.app.version >= (5, 0, 0):
+                interface = gpu.types.GPUStageInterfaceInfo("node_preview_interface")
+                interface.smooth('VEC2', "texCoord_interp")
+                shader_info = gpu.types.GPUShaderCreateInfo()
+                shader_info.push_constant('MAT4', "ModelViewProjectionMatrix")
+                shader_info.vertex_in(0, 'VEC2', "pos")
+                shader_info.vertex_in(1, 'VEC2', "texCoord")
+                shader_info.vertex_out(interface)
+                shader_info.sampler(0, 'FLOAT_2D', "image")
+                shader_info.fragment_out(0, 'VEC4', "fragColor")
+                shader_info.vertex_source("""
+                    void main() {
+                        gl_Position = ModelViewProjectionMatrix * vec4(pos.xy, 0.0f, 1.0f);
+                        texCoord_interp = texCoord;
+                    }
+                """)
+                shader_info.fragment_source("""
+                    void main() {
+                        vec4 imageColor = texture(image, texCoord_interp);
+                        fragColor = imageColor;
+                    }
+                """)
+                shader = gpu.shader.create_from_info(shader_info)
+            else:
+                shader = gpu.types.GPUShader(vert_shader, frag_shader)
         except Exception as error:
             addon_print("Could not compile shaders:", str(error))
             use_fallback_shader = True
@@ -353,6 +382,10 @@ def handler():
     # from time import perf_counter
     # __start = perf_counter()
 
+    if preview_failure is not None:
+        if getattr(getattr(bpy.context, "space_data", None), "tree_type", None) == SUPPORTED_NODE_TREE:
+            draw_text("Node Preview unavailable", (16, 24), 14, 1.0)
+        return
     if not background_process_ready:
         return
 
@@ -455,7 +488,7 @@ def handler():
     except:
         # В Blender 5.0 свойство могло измениться
         pass
-        
+
     if not is_playing or preferences.update_during_animation_playback:
         for node in sorted_nodes[start:end]:
             if not is_node_supported(node, context.scene.render.engine):
@@ -620,6 +653,7 @@ def free():
 
 def stop_threads_and_process():
     global watcher_thread, connection, listener, background_process, background_process_ready
+    preview_shutdown.set()
     background_process_ready = False
 
     if watcher_thread:
@@ -664,19 +698,36 @@ def clean_temp_dir():
 
 
 def update_blend_path():
-    def notify_new_blend_loaded():
-        while not background_process_ready:
-            sleep(1/60)
-        connection.send((messages.NEW_BLEND_ABSPATH, bpy.path.abspath(bpy.data.filepath)))
-
+    global preview_notifier
+    if preview_shutdown.is_set() or preview_failure is not None:
+        return
     if background_process_ready:
-        notify_new_blend_loaded()
-    else:
-        # Wait until the process is ready to receive the message, because it must
-        # arrive, otherwise all future jobs will be ignored
-        notifier = threading.Thread(target=notify_new_blend_loaded)
-        notifier.setDaemon(True)
-        notifier.start()
+        current_connection = connection
+        if not preview_shutdown.is_set() and preview_failure is None and current_connection is not None:
+            current_connection.send((messages.NEW_BLEND_ABSPATH, bpy.path.abspath(bpy.data.filepath)))
+        return
+    def notify_new_blend_loaded():
+        global preview_failure, preview_notifier
+        deadline = monotonic() + 60.0
+        try:
+            while not background_process_ready and preview_failure is None and not preview_shutdown.is_set():
+                if monotonic() >= deadline:
+                    preview_failure = {"state": "UNAVAILABLE", "phase": "notifier_timeout", "errno": None, "winerror": None, "retryable": False}
+                    addon_print("Node Preview unavailable:", preview_failure)
+                    return
+                preview_shutdown.wait(1 / 60)
+            current_connection = connection
+            if not preview_shutdown.is_set() and preview_failure is None and background_process_ready and current_connection is not None:
+                current_connection.send((messages.NEW_BLEND_ABSPATH, bpy.path.abspath(bpy.data.filepath)))
+        finally:
+            with preview_notifier_lock:
+                preview_notifier = None
+    with preview_notifier_lock:
+        if preview_notifier is not None:
+            return
+        preview_notifier = threading.Thread(target=notify_new_blend_loaded, daemon=True)
+        reserved_notifier = preview_notifier
+    reserved_notifier.start()
 
 
 @persistent
@@ -724,7 +775,8 @@ def exit_callback():
 
 def start_background_process():
     authkey = current_process().authkey
-    global listener
+    global listener, connection, background_process, watcher_thread, background_process_ready, preview_failure
+    preview_failure = None
 
     port = 6000
     while port < 10000:
@@ -732,7 +784,7 @@ def start_background_process():
             listener = Listener(('localhost', port), authkey=authkey)
             break
         except OSError as error:
-            if ((platform.system() == "Windows" and error.errno == 10048)
+            if ((platform.system() == "Windows" and (error.errno in (13, 10013, 10048) or getattr(error, "winerror", None) in (10013, 10048)))
                 or (platform.system() == "Linux" and error.errno == 98)
                 or (platform.system() == "Darwin" and error.errno == 48)):
                 # Windows: [WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted
@@ -740,9 +792,18 @@ def start_background_process():
                 # macOS: [Errno 48] Address already in use
                 port += 1
             else:
-                raise
+                background_process_ready = False
+                listener = connection = background_process = watcher_thread = None
+                preview_failure = {"state": "UNAVAILABLE", "phase": "listener", "errno": error.errno, "winerror": getattr(error, "winerror", None), "retryable": False}
+                addon_print("Node Preview unavailable:", preview_failure)
+                return
+    else:
+        background_process_ready = False
+        listener = connection = background_process = watcher_thread = None
+        preview_failure = {"state": "UNAVAILABLE", "phase": "listener", "errno": None, "winerror": None, "retryable": False}
+        addon_print("Node Preview unavailable: port range exhausted", preview_failure)
+        return
 
-    global background_process
     process_args = [
         bpy.app.binary_path,
         "--factory-startup",
@@ -775,16 +836,15 @@ def start_background_process():
     else:
         background_process = subprocess.Popen(process_args, stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, env=env_copy)
 
-    global connection
     connection = listener.accept()
 
-    global watcher_thread
     watcher_thread = WatcherThread()
     watcher_thread.setDaemon(True)
     watcher_thread.start()
 
 
 def display_register():
+    preview_shutdown.clear()
     import atexit
     # Make sure we only register the callback once
     atexit.unregister(exit_callback)

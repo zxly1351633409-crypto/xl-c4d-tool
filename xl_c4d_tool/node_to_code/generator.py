@@ -233,7 +233,7 @@ def generate_init_code(group_data_list):
     lines.append(f'    "description": "自动生成的节点组插件",')
     lines.append(f'    "author": "节点转代码",')
     lines.append(f'    "version": (1, 0, 0),')
-    lines.append(f'    "blender": (5, 1, 0),')
+    lines.append(f'    "blender": (5, 2, 0),')
     lines.append(f'    "location": "Node Editor > Sidebar",')
     lines.append(f'    "category": "Node",')
     lines.append("}")

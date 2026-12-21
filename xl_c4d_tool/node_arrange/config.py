@@ -14,8 +14,6 @@ from .properties import NA_PG_Settings
 if TYPE_CHECKING:
     from .arrange.graph import Socket
 
-# 全局状态：排列过程中使用的运行时数据
-
 selected: list[BlenderNode] = []
 linked_sockets: defaultdict[NodeSocket, set[NodeSocket]] = defaultdict(set)
 multi_input_sort_ids: defaultdict[Socket, list[tuple[Socket, int]]] = defaultdict(list)

@@ -30,7 +30,7 @@ if '{context.scene.render.engine}' == 'CYCLES':
     scene.cycles.samples = {4 if needs_more_samples else 1}
     scene.render.use_compositing = {needs_more_samples}
 
-# Настройки EEVEE  
+# Настройки EEVEE
 if '{context.scene.render.engine}' == 'BLENDER_EEVEE':
     scene.eevee.taa_render_samples = {4 if needs_more_samples else 1}
 

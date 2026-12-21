@@ -3,17 +3,17 @@ import bpy
 from . import operators
 from . import panel
 from . import properties
-from . import cycles_operators
+
 
 
 def register():
     properties.register()
-    for cls in operators.classes + panel.classes + cycles_operators.cy_classes:
+    for cls in operators.classes + panel.classes:
         bpy.utils.register_class(cls)
 
 
 def unregister():
-    for cls in reversed(operators.classes + panel.classes + cycles_operators.cy_classes):
+    for cls in reversed(operators.classes + panel.classes):
         try:
             bpy.utils.unregister_class(cls)
         except RuntimeError:

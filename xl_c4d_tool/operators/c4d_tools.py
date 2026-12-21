@@ -1,6 +1,7 @@
 import bpy
 import bmesh
 from bpy_extras import view3d_utils
+from mathutils import Matrix
 from ..utils.logger import logger
 
 
@@ -93,15 +94,24 @@ class AlignObjectsOperator(bpy.types.Operator):
             self.report({'WARNING'}, "请选中至少两个物体")
             return {'CANCELLED'}
 
-        logger.info(f"===== 对齐物体到 {active.name} =====")
+        active_location, active_rotation, _active_scale = active.matrix_world.decompose()
+        logger.info(f"===== 对齐物体世界位置与旋转到 {active.name} =====")
         for obj in selected_objects:
             if obj != active:
-                obj.location = active.location
-                obj.rotation_euler = active.rotation_euler
-                logger.debug(f"对齐: {obj.name}")
+                # Assigning location/rotation_euler only works for unparented
+                # Euler objects. Build the requested world matrix instead so
+                # parent transforms and QUATERNION/AXIS_ANGLE modes are handled
+                # correctly, while retaining each target's own world scale.
+                _location, _rotation, target_scale = obj.matrix_world.decompose()
+                obj.matrix_world = Matrix.LocRotScale(
+                    active_location,
+                    active_rotation,
+                    target_scale,
+                )
+                logger.debug(f"对齐世界位置+旋转（保留缩放）: {obj.name}")
 
         logger.info("===== 对齐物体完成 =====")
-        self.report({'INFO'}, "对齐物体已执行")
+        self.report({'INFO'}, "已对齐世界位置和旋转，并保留各物体缩放")
         return {'FINISHED'}
 
 

@@ -467,7 +467,7 @@ class ClusterGraph:
 
 def get_socket_y(socket: NodeSocket) -> float:
     b_socket = bNodeSocket.from_address(socket.as_pointer())
-    ui_scale = bpy.context.preferences.system.ui_scale  # type: ignore
+    ui_scale = bpy.context.preferences.system.ui_scale or 1.0  # type: ignore
     return b_socket.runtime.contents.location[1] / ui_scale
 
 

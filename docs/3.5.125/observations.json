@@ -1,0 +1,10463 @@
+{
+ "blender": "5.3.1",
+ "release": "3.5.135",
+ "ledger": "v326",
+ "features": 69,
+ "entries": 138,
+ "inputs": 1184,
+ "source": {
+  "8674": {
+   "pids": [
+    43588,
+    28656
+   ],
+   "scene": "d75c684a0cd3e8af6d7e505d51b284868d3ea08352b764c3363523c2781971ca",
+   "receipts": [
+    "6f1a4cb02137cf445f77ce2487a3e51977f74ce4680e5ddbc3ec5114efd037a3",
+    "4a0266efa6a91e06968d0d4f6fbbe1d1967c1149da01b72b135eb4087b90f74a"
+   ],
+   "before": "3f3615748571babec74a228bfd851ef2ef8feabcd41c28f3df403700c455f552",
+   "cases": [
+    "C4D_圆柱",
+    "C4D_圆环",
+    "C4D_圆盘",
+    "C4D_圆锥",
+    "C4D_平面",
+    "C4D_柏拉图体",
+    "C4D_样条_N边形",
+    "C4D_样条_圆形",
+    "C4D_样条_弧形",
+    "C4D_样条_星形",
+    "C4D_样条_矩形",
+    "C4D_样条_花形",
+    "C4D_样条_螺旋",
+    "C4D_样条_齿轮",
+    "C4D_油罐",
+    "球体",
+    "C4D_立方体",
+    "C4D_胶囊",
+    "C4D_金字塔",
+    "C4D_人形素体",
+    "XL_贝塞尔曲面"
+   ],
+   "source": "5f75c74042be09d2b163164177169bd0d0f0ed7a8dbbea696de3b2ab27ffabd7",
+   "output": [
+    "103936f8407cd8551d550c138ac1e9d4e4eded05af331dd1c4d8610a772f0b72",
+    "6c316ea6f113f2d7c77bb97f5fd87a8f236cb015bfa95e248e49ec5cc401cb4f"
+   ],
+   "retired": []
+  },
+  "8675": {
+   "pids": [
+    39148,
+    46516
+   ],
+   "scene": "355a4b454e5ccc6bf30fa3647e4d68ccb69780c3c7aa7da444827e6db989051d",
+   "receipts": [
+    "6d0c3d9b89a3e9ef10d772008e4fc7123baf4bee0fe840468b30b0f9ad824dd3",
+    "d1dbccd5b9818cfdc8a198dc930f24c70f8cfd174bb471f19b0225af2b5679f5"
+   ],
+   "before": "3a9aac6f5a96fd53eb34ca57710223713a870b971de80f461f8a37ce8f6536ef",
+   "cases": [
+    "XL_克隆_对象",
+    "XL_克隆_放射",
+    "XL_克隆_沿样条",
+    "XL_克隆_线性",
+    "XL_克隆_网格",
+    "XL_克隆_蜂窝",
+    "XL_克隆转矩阵",
+    "XL_克隆镜像",
+    "XL_分裂实例",
+    "XL_实例化"
+   ],
+   "source": "f40d75f30ee28fec5ff84caa68b650dffa2c8ac6c1d7abcb48059ebce5e46bda",
+   "output": [
+    "7a4b94762aee180b10b0028808431307c6c86514d19cd69bd07c793d67d7a8a2",
+    "3e1677b19cad7650b1270f1722de0eea1d113e78c8a5e0baac50dbddcd771e2a"
+   ],
+   "retired": [
+    "XL_实例 M9",
+    "XL_实例 N9"
+   ]
+  },
+  "8676": {
+   "pids": [
+    47484,
+    42904
+   ],
+   "scene": "9160748588e5e13bfc37cc6b13704d67ad0ab03fed1efb23e7902cb5b4c87687",
+   "receipts": [
+    "38ca1c1ed1c4eb5450a14e997a67fae20fe0b454adc5501e7502cc7fd83ac490",
+    "596de29f714537a7aff3b787672662b0925bd1134cb6e1fdd6ad51f25a881d81"
+   ],
+   "before": "db52ee4fe55001ea146dbee736c08fc6da4f5c3b7518fdc6ab44e23a79c4f167",
+   "cases": [
+    "XL_公式域",
+    "XL_图像域",
+    "XL_域修改_反转",
+    "XL_域修改_映射范围",
+    "XL_域修改_曲线",
+    "XL_域修改_量化",
+    "XL_域修改_钳制",
+    "XL_对象邻近域",
+    "XL_时间域",
+    "XL_样条域",
+    "XL_随机域"
+   ],
+   "source": "f40d75f30ee28fec5ff84caa68b650dffa2c8ac6c1d7abcb48059ebce5e46bda",
+   "output": [
+    "eab581a51b3c469f58875ab1e88517436ef5de205c2c49e2bcdfe20212d5e4f1",
+    "dea2deac6ee17da9f2fda85f0f9e3f69d5b7bdd650bd09f06cc91af329c36f6b"
+   ],
+   "retired": [
+    "XL_混合域 M14",
+    "XL_混合域 N14"
+   ]
+  },
+  "8677": {
+   "pids": [
+    436,
+    39844
+   ],
+   "scene": "ce84d8a52f2858ae072620f5fbacc8c2c8f9fe568c3c15a026e8eacedf6d7e4e",
+   "receipts": [
+    "cca2069290698cfa44f4dad2ca32ab1bec3a529b74ebbeb461fad620a94577c1",
+    "fb48ce4c28eb0c6c4d1a1081d08389dbefbcb95651bd3beb1b9657a95b088a77"
+   ],
+   "before": "b19db6e48a461261a071336f82cf56d83bd2e1a114f63d7df00fda65c9cd5ad3",
+   "cases": [
+    "XL_弯曲",
+    "XL_扫描",
+    "XL_扭曲",
+    "XL_挤压",
+    "收缩包裹",
+    "XL_放样",
+    "XL_斜切",
+    "XL_旋转",
+    "XL_样条约束",
+    "XL_浮雕",
+    "XL_爆炸",
+    "XL_粒子发射",
+    "XL_置换",
+    "XL_膨胀",
+    "XL_融化",
+    "XL_融球",
+    "XL_运动挤压",
+    "XL_运动文本",
+    "XL_锥化",
+    "XL_球化"
+   ],
+   "source": "f40d75f30ee28fec5ff84caa68b650dffa2c8ac6c1d7abcb48059ebce5e46bda",
+   "output": [
+    "83ec534bf36e1464131ff0dd6c278b1b98f384dba8af99470ecf814869434b3f",
+    "fcb9e202d9fe741f09a480b7b3d4df70e9bec0dad670258974dbefffe62f4971"
+   ],
+   "retired": []
+  },
+  "8681": {
+   "pids": [
+    47024,
+    41388
+   ],
+   "scene": "771a09ed6f56090aa3b768856eeebff132356510f2e622021423670c9167ee9d",
+   "receipts": [
+    "68074486b89aa5046f63cd51a9f42d9185a41894c613652409dc3a9e8d509d6a",
+    "4a5d499d3a5937224acf79c7a075a18be09403791489b1f109575bdfd6fd3fb6"
+   ],
+   "before": "690902c895a3106d4ba5f44f2168b7eb0b4d7e6e483f9f3e9712c241bdcdb403",
+   "cases": [
+    "C4D_管",
+    "XL_实例",
+    "XL_混合域",
+    "XL_域修改_色板",
+    "XL_基础域",
+    "XL_步进域",
+    "XL_声音域"
+   ],
+   "source": "38d4dd4ee285fdb2ce8d2f5a91c9c06ac8c611325709de621fff732c7b119935",
+   "output": [
+    "123495ae2ec9d9e01cc0c82c48441d5d567c4118ca69e1bd6f2dc9fef0ac9b17",
+    "9a5e445cbb1197d4d0534ab30d7ce93cb98072ae5c359d765c50cf931066f29b"
+   ],
+   "retired": []
+  }
+ },
+ "testing": "Daily installation, two entry operators, evaluated geometry and independent readback. Output values rounded to 6 decimal places. Paired outputs stored once after equality check.",
+ "rows": {
+  "C4D_圆柱": {
+   "public_inputs": 8,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M0",
+   "node": "N0",
+   "revision": "20261214-source60-content-compat-cylinder-v9-v1390",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     50,
+     72,
+     "7b3877398da13ba461cb5f7ed250d10e00ff650e75eb24c5bd18665c8d509bfc",
+     {
+      "UVMap": [
+       240,
+       [
+        [
+         1.0,
+         0.5
+        ]
+       ],
+       "7c83409d12bbffb7"
+      ],
+      "position": [
+       50,
+       [
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "b4a73aa24882509f"
+      ],
+      "sharp_edge": [
+       120,
+       [
+        false
+       ],
+       "38cbaf69189db4ef"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     50,
+     72,
+     "1e8c65ab4facb386fdd6b2aefd55ac440275058f7269077a4e4c7cac46dc687a",
+     {
+      "UVMap": [
+       240,
+       [
+        [
+         1.0,
+         0.5
+        ]
+       ],
+       "7c83409d12bbffb7"
+      ],
+      "position": [
+       50,
+       [
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "60787164926da38d"
+      ],
+      "sharp_edge": [
+       120,
+       [
+        false
+       ],
+       "38cbaf69189db4ef"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_圆环": {
+   "public_inputs": 6,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M1",
+   "node": "N1",
+   "revision": "20261214-source60-content-compat-torus-v12-v1390",
+   "input_A": {
+    "环半径": 1.25
+   },
+   "input_B": {
+    "环半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     576,
+     576,
+     "bfc67383e562e7be4f3206dc6a7ba7619de3918b9cbd8fd1f0eea2e48a17a85c",
+     {
+      "UVMap": [
+       2304,
+       [
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "385468f2606225ab"
+      ],
+      "position": [
+       576,
+       [
+        [
+         1.55,
+         0.0,
+         0.0
+        ]
+       ],
+       "2f3e2479799c2131"
+      ],
+      "sharp_edge": [
+       1152,
+       [
+        false
+       ],
+       "358cc3a2e61e9160"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     576,
+     576,
+     "95dcf9d76770d79b06f96235316b88843bb995d68f86397e762a9d830553eed5",
+     {
+      "UVMap": [
+       2304,
+       [
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "385468f2606225ab"
+      ],
+      "position": [
+       576,
+       [
+        [
+         2.18,
+         0.0,
+         0.0
+        ]
+       ],
+       "a36aa600a66306ad"
+      ],
+      "sharp_edge": [
+       1152,
+       [
+        false
+       ],
+       "358cc3a2e61e9160"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_圆盘": {
+   "public_inputs": 9,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M2",
+   "node": "N2",
+   "revision": "20261101-disc-slice-center-cont116-v1",
+   "input_A": {
+    "外半径": 1.25
+   },
+   "input_B": {
+    "外半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     65,
+     64,
+     "a970c0adbceeb52e83159a233b3af3da79ba02ba37dddd582893f648b5ea5301",
+     {
+      "UVMap": [
+       192,
+       [
+        [
+         1.0,
+         0.5
+        ]
+       ],
+       "947589eb291a2ae3"
+      ],
+      "position": [
+       65,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "ac9c44ca9599e9b2"
+      ],
+      "sharp_edge": [
+       128,
+       [
+        false
+       ],
+       "769bd1c6699c6e1c"
+      ],
+      "sharp_face": [
+       64,
+       [
+        true
+       ],
+       "4b4a8a1cba95f196"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     65,
+     64,
+     "c4170126dac27d08c57d3309d2271cb4ee3cc39970b47e6346e62b688aca937c",
+     {
+      "UVMap": [
+       192,
+       [
+        [
+         1.0,
+         0.5
+        ]
+       ],
+       "947589eb291a2ae3"
+      ],
+      "position": [
+       65,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "9b3577378f83c79b"
+      ],
+      "sharp_edge": [
+       128,
+       [
+        false
+       ],
+       "769bd1c6699c6e1c"
+      ],
+      "sharp_face": [
+       64,
+       [
+        true
+       ],
+       "4b4a8a1cba95f196"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_圆锥": {
+   "public_inputs": 12,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M3",
+   "node": "N3",
+   "revision": "20261214-source60-content-compat-cone-v15-v1396",
+   "input_A": {
+    "底半径": 1.25
+   },
+   "input_B": {
+    "底半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     49,
+     48,
+     "1957ad8dbb0f8e33aa2dda553155a738b7a9322c4c51db3071276ee036f81562",
+     {
+      "UVMap": [
+       168,
+       [
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "2f386768fb311d74"
+      ],
+      "position": [
+       49,
+       [
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "3d129824f5b61a1f"
+      ],
+      "sharp_edge": [
+       96,
+       [
+        false
+       ],
+       "466365dde7048287"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     49,
+     48,
+     "979a51430566c53615e17fe489261d6d761edbf72dcfeb883ff51f890cfdcab0",
+     {
+      "UVMap": [
+       168,
+       [
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "2f386768fb311d74"
+      ],
+      "position": [
+       49,
+       [
+        [
+         0.0,
+         0.0,
+         1.0
+        ]
+       ],
+       "af619711d2f77ebc"
+      ],
+      "sharp_edge": [
+       96,
+       [
+        false
+       ],
+       "466365dde7048287"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_平面": {
+   "public_inputs": 6,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M4",
+   "node": "N4",
+   "revision": "20261028-plane-native-six-direction-menu-r105",
+   "input_A": {
+    "宽度": 1.25
+   },
+   "input_B": {
+    "宽度": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     4,
+     1,
+     "f0a578eb11da1e00c809b021e7977223400c17742cba046e2d5eb96bc79218ee",
+     {
+      "UVMap": [
+       4,
+       [
+        [
+         0.0,
+         0.0
+        ]
+       ],
+       "7f0936ec056bb8b3"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.625,
+         -1.0,
+         0.0
+        ]
+       ],
+       "fe2a825471cabd77"
+      ],
+      "sharp_edge": [
+       4,
+       [
+        false
+       ],
+       "c5d45b02bcd514d4"
+      ],
+      "sharp_face": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     4,
+     1,
+     "57e248dcf88527f2210f4cfb0595a17e36b9932575c2d573b44ee5be6cf57cdd",
+     {
+      "UVMap": [
+       4,
+       [
+        [
+         0.0,
+         0.0
+        ]
+       ],
+       "7f0936ec056bb8b3"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.94,
+         -1.0,
+         0.0
+        ]
+       ],
+       "cd6d4140e176c3da"
+      ],
+      "sharp_edge": [
+       4,
+       [
+        false
+       ],
+       "c5d45b02bcd514d4"
+      ],
+      "sharp_face": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_柏拉图体": {
+   "public_inputs": 4,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M5",
+   "node": "N5",
+   "revision": "20261102-platonic-carbonN6-cont116-v1",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     12,
+     20,
+     "8db86526b286e3c2b73d6b0c71e993aa332e395a26e22713eadbff9fb5542435",
+     {
+      "UVMap": [
+       60,
+       [
+        [
+         0.5,
+         0.0
+        ]
+       ],
+       "e3b74df50643c04d"
+      ],
+      "position": [
+       12,
+       [
+        [
+         0.0,
+         -1.063315,
+         0.657165
+        ]
+       ],
+       "f0bbcc49eb5fab14"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     12,
+     20,
+     "6b175297e0715db7b05cdc637a5292afca64058fc3ca8e8a82b86654cb3d02c6",
+     {
+      "UVMap": [
+       60,
+       [
+        [
+         0.5,
+         0.0
+        ]
+       ],
+       "e3b74df50643c04d"
+      ],
+      "position": [
+       12,
+       [
+        [
+         0.0,
+         -1.599226,
+         0.988376
+        ]
+       ],
+       "0e87a1df92533a57"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_N边形": {
+   "public_inputs": 11,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M6",
+   "node": "N6",
+   "revision": "20261027-ngon-native-default-physical-plane-r96",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     6,
+     0,
+     "00252421a3afa7c34bd2d186cb5658b185c971febfefd4509d6ef4151f6bdef9",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       6,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "683a4bd617e3d052"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     6,
+     0,
+     "84aa25e034d888e1c13bf6a6b8ca9c73a34e810793574ef3ff39d20e99eb4760",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       6,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "e2c63852ff8a92e5"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_圆形": {
+   "public_inputs": 13,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M7",
+   "node": "N7",
+   "revision": null,
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     96,
+     0,
+     "3e35fb90cab89947b320f47861ba0eb6eddfd450a542312b11e8e118980864d5",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       96,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "1181eb3364cab38a"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     96,
+     0,
+     "8825e1c390e8c8bb50e0c55dbca0229e89b374ab3a0a8001a63f81cdeff09a6d",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       96,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "1d3f97b28cd6494f"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_弧形": {
+   "public_inputs": 14,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M8",
+   "node": "N8",
+   "revision": "20261214-source60-content-compat-arc-v10-v1403",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     37,
+     0,
+     "9fd703a966502e6406b0027665af124f67085b259ff4abb5e893a20b270c20b1",
+     {
+      "position": [
+       37,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "2f1c5bf5ebca7bc5"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     37,
+     0,
+     "eeeea961ec44857c57ddfd23b57509a50afc33b5102501c53ab601931f442921",
+     {
+      "position": [
+       37,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "089539092b6128ee"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_星形": {
+   "public_inputs": 13,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M9",
+   "node": "N9",
+   "revision": "20261027-star-native-default-interface-r97",
+   "input_A": {
+    "外半径": 1.25
+   },
+   "input_B": {
+    "外半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     10,
+     0,
+     "fb7a99d9449c13bd11a2a4abe6e32caff995e8e006030a9b620bc03554c3ce02",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       10,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "dbf2ad2e15318ee9"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     10,
+     0,
+     "bcaa453268c14aa9a6ecb0165b36dd34fcecdc9bc525a110c7a8255a7f059832",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       10,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "9679e210760c2eba"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_矩形": {
+   "public_inputs": 11,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M10",
+   "node": "N10",
+   "revision": "20261027-rectangle-native-default-interface-r96",
+   "input_A": {
+    "宽度": 1.25
+   },
+   "input_B": {
+    "宽度": 1.88
+   },
+   "output_A": {
+    "curve": [
+     4,
+     0,
+     "83a122db8df1e8fc1472f89fca89b7c24585761af7047f71ff656a63f909f162",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       4,
+       [
+        [
+         0.625,
+         -0.5,
+         0.0
+        ]
+       ],
+       "cd9e3b65b936431b"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     4,
+     0,
+     "e85e330d39a2e485b23b4c4614ae3206cbb93109a4c6f86575c078b06789292a",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       4,
+       [
+        [
+         0.94,
+         -0.5,
+         0.0
+        ]
+       ],
+       "49aca42c9160903c"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_花形": {
+   "public_inputs": 13,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M11",
+   "node": "N11",
+   "revision": "20261214-source60-content-compat-flower-sampling-v7-v1403",
+   "input_A": {
+    "外半径": 1.25
+   },
+   "input_B": {
+    "外半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     144,
+     0,
+     "3a48d2893b1edd0a52e7ebf88ea351d85731044b4025e08977355884db5134ea",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       144,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "caf166399307ee5b"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     144,
+     0,
+     "3d375c0bbbf10b307101ffa0c58824cf54966481549fce6d5faae30515571e80",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       144,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "e4a20cd59de0f20e"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_螺旋": {
+   "public_inputs": 15,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M12",
+   "node": "N12",
+   "revision": "20261214-source60-content-compat-helix-phase-bounded-v2-v1403",
+   "input_A": {
+    "起始半径": 1.25
+   },
+   "input_B": {
+    "起始半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     263,
+     0,
+     "7c374d15c777aec6bbe50b616a42db6bba8620d4ebe8ca89c7d4343927381188",
+     {
+      "position": [
+       263,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "3020faa6a8c9daf6"
+      ],
+      "radius": [
+       263,
+       [
+        0.1
+       ],
+       "88a46aba7307cd9e"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     265,
+     0,
+     "d32a63d26e8d134d2bd1d4bc4ec6ec8cc80aef448edf2a2269448eb9cad047ba",
+     {
+      "position": [
+       265,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "51ad5b7503439cad"
+      ],
+      "radius": [
+       265,
+       [
+        0.1
+       ],
+       "8a0550bebfeb712c"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_样条_齿轮": {
+   "public_inputs": 15,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M13",
+   "node": "N13",
+   "revision": "20261215-source60-content-compat-cog-v2-v2908",
+   "input_A": {
+    "外半径": 1.25
+   },
+   "input_B": {
+    "外半径": 1.88
+   },
+   "output_A": {
+    "curve": [
+     96,
+     0,
+     "375dc300cff19fd6ac3d2abe8139a26f0fd6a758ed165a677d5e9273fe42b66f",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       96,
+       [
+        [
+         1.25,
+         0.0,
+         0.0
+        ]
+       ],
+       "1572f885c5ccfa36"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     96,
+     0,
+     "918991c24a9dc25887962b055abbae5f55da06b090c722d726d9af89d6a178e3",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       96,
+       [
+        [
+         1.88,
+         0.0,
+         0.0
+        ]
+       ],
+       "85f17e0def3ddbf2"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_油罐": {
+   "public_inputs": 8,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M14",
+   "node": "N14",
+   "revision": "20261214-source60-content-compat-oiltank-v11-v1390",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     386,
+     408,
+     "0b50c2204e139bb70601e82bbbaf30ae9f0afe61bfbb11f8c230b12d8930295c",
+     {
+      "UVMap": [
+       1584,
+       [
+        [
+         0.979167,
+         1.0
+        ]
+       ],
+       "cee07c4b0ab04ba8"
+      ],
+      "position": [
+       386,
+       [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "b999f3dca99d9340"
+      ],
+      "sharp_edge": [
+       792,
+       [
+        false
+       ],
+       "6411afb69d0fe054"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     386,
+     408,
+     "60ea5a675893ec91ebea5065dfd8138495e8182030313102dacfb8f8e4b14fd1",
+     {
+      "UVMap": [
+       1584,
+       [
+        [
+         0.979167,
+         1.0
+        ]
+       ],
+       "c1382c2192e53426"
+      ],
+      "position": [
+       386,
+       [
+        [
+         0.0,
+         0.0,
+         -1.0
+        ]
+       ],
+       "b3f09a729e5672e7"
+      ],
+      "sharp_edge": [
+       792,
+       [
+        false
+       ],
+       "6411afb69d0fe054"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "球体": {
+   "public_inputs": 4,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M15",
+   "node": "N15",
+   "revision": "20261029-sphere-unused-geometry-interface113-r1",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     266,
+     288,
+     "d08f25129691b7e5f3c9c8f96a2f99b755350e5ff75ab4520625c4f3a58f3e97",
+     {
+      "UVMap": [
+       1104,
+       [
+        [
+         0.916667,
+         0.0
+        ]
+       ],
+       "8fa66040d6c25a35"
+      ],
+      "position": [
+       266,
+       [
+        [
+         0.0,
+         0.0,
+         1.25
+        ]
+       ],
+       "64a22de2dde76c48"
+      ],
+      "sharp_edge": [
+       552,
+       [
+        false
+       ],
+       "375b7150d6bcfc62"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     266,
+     288,
+     "0d714c70cc24a389547fda5af0d1032708c4f1ff2f9edd7d4740401f59a0efc8",
+     {
+      "UVMap": [
+       1104,
+       [
+        [
+         0.916667,
+         0.0
+        ]
+       ],
+       "8fa66040d6c25a35"
+      ],
+      "position": [
+       266,
+       [
+        [
+         0.0,
+         0.0,
+         1.88
+        ]
+       ],
+       "e79b341f49bb35db"
+      ],
+      "sharp_edge": [
+       552,
+       [
+        false
+       ],
+       "375b7150d6bcfc62"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_立方体": {
+   "public_inputs": 11,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M16",
+   "node": "N16",
+   "revision": "20261102-cube-fillet-defaultfalse-nativeUV-cont116-v1",
+   "input_A": {
+    "尺寸X": 1.25
+   },
+   "input_B": {
+    "尺寸X": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     8,
+     6,
+     "310fd7136fe3a7110c1ffc5bef2a8426aab3c0b955096181163e94d9146f4d4e",
+     {
+      "UVMap": [
+       24,
+       [
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "09f76fa3aa269e4a"
+      ],
+      "position": [
+       8,
+       [
+        [
+         -0.625,
+         -1.0,
+         -1.0
+        ]
+       ],
+       "6d81b2dc70cb8cf5"
+      ],
+      "sharp_edge": [
+       12,
+       [
+        true
+       ],
+       "9f307a243e68e2a3"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     8,
+     6,
+     "7864b19706a6c17e865e96ccea08a7be5062a504f6164e0a713c4214394b292f",
+     {
+      "UVMap": [
+       24,
+       [
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "09f76fa3aa269e4a"
+      ],
+      "position": [
+       8,
+       [
+        [
+         -0.94,
+         -1.0,
+         -1.0
+        ]
+       ],
+       "ccdeb866688099a6"
+      ],
+      "sharp_edge": [
+       12,
+       [
+        true
+       ],
+       "9f307a243e68e2a3"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_管": {
+   "public_inputs": 9,
+   "default_job": 8670,
+   "test_job": 8681,
+   "modifier": "M0",
+   "node": "N0",
+   "revision": "20261214-source60-content-compat-tube-v29-v1390",
+   "input_A": {
+    "外半径": 1.25
+   },
+   "input_B": {
+    "外半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     384,
+     100,
+     "bd7ae1523252655519ddab6179112dd6ab6f6e43292d2d8efff926a79d2bfc96",
+     {
+      "winding": "e7351b0092f1d74f48a5846a065dc8fd0cc695a60d831b38f2576023031b6f9e",
+      "edge_count": 484,
+      "position": [
+       384,
+       [
+        [
+         1.25,
+         0.0,
+         1.0
+        ]
+       ],
+       "62627fef7982d4a9"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     384,
+     100,
+     "2de2def6bc5e2d6bf5bd828b9279bcc595a8c7450a7acaa111b54152e5a17844",
+     {
+      "winding": "e7351b0092f1d74f48a5846a065dc8fd0cc695a60d831b38f2576023031b6f9e",
+      "edge_count": 484,
+      "position": [
+       384,
+       [
+        [
+         1.88,
+         0.0,
+         1.0
+        ]
+       ],
+       "513854f1a2f3ae3a"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_胶囊": {
+   "public_inputs": 8,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M18",
+   "node": "N18",
+   "revision": "20261214-source60-content-compat-capsule-v15-v1390",
+   "input_A": {
+    "半径": 1.25
+   },
+   "input_B": {
+    "半径": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     514,
+     544,
+     "68e9dec2f5ebdf5c1b02557cc4336dafb0de3d3e85bcc89836c5a05a4145790c",
+     {
+      "UVMap": [
+       2112,
+       [
+        [
+         1.0,
+         0.045205
+        ]
+       ],
+       "26faf4b896314fb9"
+      ],
+      "position": [
+       514,
+       [
+        [
+         0.0,
+         0.0,
+         2.0
+        ]
+       ],
+       "b7b85977d9e153d3"
+      ],
+      "sharp_face": [
+       544,
+       [
+        true
+       ],
+       "7a5ae00f7755bbd6"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     514,
+     544,
+     "e10fec38ebca692fe5d4fd6685143c0883e9c6c64ec16a09f902037309bec4dc",
+     {
+      "UVMap": [
+       2112,
+       [
+        [
+         1.0,
+         0.060056
+        ]
+       ],
+       "85ccc5e8107dd03a"
+      ],
+      "position": [
+       514,
+       [
+        [
+         0.0,
+         0.0,
+         2.0
+        ]
+       ],
+       "cd2c83a498160a69"
+      ],
+      "sharp_face": [
+       544,
+       [
+        true
+       ],
+       "7a5ae00f7755bbd6"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_金字塔": {
+   "public_inputs": 4,
+   "default_job": 8670,
+   "test_job": 8674,
+   "modifier": "M19",
+   "node": "N19",
+   "revision": "20261028-pyramid-native-six-direction-menu-r104",
+   "input_A": {
+    "尺寸": [
+     1.0,
+     1.5,
+     1.3
+    ]
+   },
+   "input_B": {
+    "尺寸": [
+     2.0,
+     1.5,
+     1.3
+    ]
+   },
+   "output_A": {
+    "mesh": [
+     5,
+     5,
+     "bdded9066f5539a9a3f26b93cee2535349b23243b0ddfee29eebde6eb8ac3cf7",
+     {
+      "UVMap": [
+       16,
+       [
+        [
+         0.5,
+         0.8
+        ]
+       ],
+       "e0f469d139712bb5"
+      ],
+      "position": [
+       5,
+       [
+        [
+         -0.5,
+         0.65,
+         -0.75
+        ]
+       ],
+       "8d94554645f1d49d"
+      ],
+      "sharp_edge": [
+       8,
+       [
+        true
+       ],
+       "a616f111334004a5"
+      ],
+      "sharp_face": [
+       5,
+       [
+        true
+       ],
+       "4e6d535e1843c5d6"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     5,
+     5,
+     "76f0553f709bcfb6f9a3eb78e8d7b9b848c3d8e6cbf2d9685333a89060a73a8a",
+     {
+      "UVMap": [
+       16,
+       [
+        [
+         0.5,
+         0.8
+        ]
+       ],
+       "e0f469d139712bb5"
+      ],
+      "position": [
+       5,
+       [
+        [
+         -1.0,
+         0.65,
+         -0.75
+        ]
+       ],
+       "185e6e9a07709b31"
+      ],
+      "sharp_edge": [
+       8,
+       [
+        true
+       ],
+       "a616f111334004a5"
+      ],
+      "sharp_face": [
+       5,
+       [
+        true
+       ],
+       "4e6d535e1843c5d6"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆_对象": {
+   "public_inputs": 55,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M0",
+   "node": "N0",
+   "revision": "20261214-source60-content-compat-object-clone-v33-v1467",
+   "input_A": {
+    "物体": "Template",
+    "分布物体": "Outer",
+    "数量": 5,
+    "随机种子": 2
+   },
+   "input_B": {
+    "物体": "Template",
+    "分布物体": "Outer",
+    "数量": 11,
+    "随机种子": 3
+   },
+   "output_A": {
+    "mesh": [
+     8,
+     6,
+     "584a0749d855946ab2ae93ef9bafb2998cd6241c5a82a040de8c15b6d3db3797",
+     {
+      "BCloner_Factor": [
+       8,
+       [
+        0.0
+       ],
+       "c4953cbaee7890c0"
+      ],
+      "position": [
+       8,
+       [
+        [
+         -0.175,
+         -0.175,
+         -0.175
+        ]
+       ],
+       "9b30c47c281ab307"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ],
+    "instance": [
+     5,
+     0,
+     "623b0abdf9c5e3c626e357e9951141f913b421864b2c872f85d3e2d8e38b015d",
+     {
+      ".reference_index": [
+       5,
+       [
+        0
+       ],
+       "c70d79d0ddcadf5e"
+      ],
+      "Clone_Index": [
+       5,
+       [
+        0
+       ],
+       "86c1b3261036a829"
+      ],
+      "Effector_Falloff": [
+       5,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "9d056dfc318ee865"
+      ],
+      "Field_Gradient_Falloff": [
+       5,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "9d056dfc318ee865"
+      ],
+      "Initial_Rot": [
+       5,
+       [
+        [
+         0.0,
+         -3.141593,
+         0.0
+        ]
+       ],
+       "f9c2267d602b47cc"
+      ],
+      "Last_Instance": [
+       5,
+       [
+        1
+       ],
+       "15d67f715f212612"
+      ],
+      "instance_transform": [
+       5,
+       [
+        [
+         [
+          -1.0,
+          0.0,
+          0.0,
+          0.038874
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          -0.109962
+         ],
+         [
+          0.0,
+          0.0,
+          -1.0,
+          -0.175
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "bef5570948cde8fb"
+      ],
+      "position": [
+       5,
+       [
+        [
+         0.038874,
+         -0.109962,
+         -0.175
+        ]
+       ],
+       "ee650e7ceaba42e6"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     8,
+     6,
+     "584a0749d855946ab2ae93ef9bafb2998cd6241c5a82a040de8c15b6d3db3797",
+     {
+      "BCloner_Factor": [
+       8,
+       [
+        0.0
+       ],
+       "c4953cbaee7890c0"
+      ],
+      "position": [
+       8,
+       [
+        [
+         -0.175,
+         -0.175,
+         -0.175
+        ]
+       ],
+       "9b30c47c281ab307"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ],
+    "instance": [
+     11,
+     0,
+     "bf0f5dc0c3f138ae083050f08217c39bc1adee869892c1223292d89704a40a6b",
+     {
+      ".reference_index": [
+       11,
+       [
+        0
+       ],
+       "d348025fd6ce0d4c"
+      ],
+      "Clone_Index": [
+       11,
+       [
+        0
+       ],
+       "dae71516efe629c1"
+      ],
+      "Effector_Falloff": [
+       11,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "f0851f3e676290fb"
+      ],
+      "Field_Gradient_Falloff": [
+       11,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "f0851f3e676290fb"
+      ],
+      "Initial_Rot": [
+       11,
+       [
+        [
+         0.0,
+         -3.141593,
+         0.0
+        ]
+       ],
+       "c4b4f39752781819"
+      ],
+      "Last_Instance": [
+       11,
+       [
+        1
+       ],
+       "dae31e6d1b955e66"
+      ],
+      "instance_transform": [
+       11,
+       [
+        [
+         [
+          -1.0,
+          0.0,
+          0.0,
+          0.038874
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          -0.109962
+         ],
+         [
+          0.0,
+          0.0,
+          -1.0,
+          -0.175
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "448bae0aea5b54d4"
+      ],
+      "position": [
+       11,
+       [
+        [
+         0.038874,
+         -0.109962,
+         -0.175
+        ]
+       ],
+       "1e8878e5b72a0db1"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆_放射": {
+   "public_inputs": 60,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M1",
+   "node": "N1",
+   "revision": "20261220-radial-display-v8447",
+   "input_A": {
+    "数量": 3,
+    "半径": 0.4
+   },
+   "input_B": {
+    "数量": 7,
+    "半径": 0.79
+   },
+   "output_A": {
+    "instance": [
+     3,
+     0,
+     "077c0be36b3df5ee25847217c26e75a8501d5f3a53d7c4eb6c0776da039e29f8",
+     {
+      ".reference_index": [
+       3,
+       [
+        0
+       ],
+       "ef07a1fd1a788f2e"
+      ],
+      "BCloner_Factor": [
+       3,
+       [
+        0.0
+       ],
+       "0bb7bce5b429740e"
+      ],
+      "Clone_Index": [
+       3,
+       [
+        0
+       ],
+       "1d226b8db3e15d55"
+      ],
+      "Effector_Falloff": [
+       3,
+       [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "770b8805fb435a5f"
+      ],
+      "Field_Gradient_Falloff": [
+       3,
+       [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "770b8805fb435a5f"
+      ],
+      "ID_XY": [
+       3,
+       [
+        1
+       ],
+       "7c82990faec1bff4"
+      ],
+      "Initial_Rot": [
+       3,
+       [
+        [
+         0.0,
+         0.0,
+         1.570796
+        ]
+       ],
+       "260152bcbd306154"
+      ],
+      "Last_Instance": [
+       3,
+       [
+        1
+       ],
+       "7c82990faec1bff4"
+      ],
+      "Use_Collect": [
+       3,
+       [
+        false
+       ],
+       "30e2613f0c00ae87"
+      ],
+      "instance_transform": [
+       3,
+       [
+        [
+         [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.4
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "ec299385a61db72c"
+      ],
+      "position": [
+       3,
+       [
+        [
+         0.0,
+         0.4,
+         0.0
+        ]
+       ],
+       "4e80a42025bfb1c0"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     7,
+     0,
+     "8ccecb72f44e16ff223237ebe1710c0c13fe0286267e010e62a2cd73ab75a20a",
+     {
+      ".reference_index": [
+       7,
+       [
+        0
+       ],
+       "700cdc6f64c94274"
+      ],
+      "BCloner_Factor": [
+       7,
+       [
+        0.0
+       ],
+       "021adf6b49efd234"
+      ],
+      "Clone_Index": [
+       7,
+       [
+        0
+       ],
+       "068ff0cf40cd49ec"
+      ],
+      "Effector_Falloff": [
+       7,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "072d618c728a1231"
+      ],
+      "Field_Gradient_Falloff": [
+       7,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "072d618c728a1231"
+      ],
+      "ID_XY": [
+       7,
+       [
+        1
+       ],
+       "006f7ef5e274e100"
+      ],
+      "Initial_Rot": [
+       7,
+       [
+        [
+         0.0,
+         0.0,
+         1.570796
+        ]
+       ],
+       "392f5f52ccdc5372"
+      ],
+      "Last_Instance": [
+       7,
+       [
+        1
+       ],
+       "006f7ef5e274e100"
+      ],
+      "Use_Collect": [
+       7,
+       [
+        false
+       ],
+       "53fcf5e00fb82fd3"
+      ],
+      "instance_transform": [
+       7,
+       [
+        [
+         [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+         ],
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.79
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "258277312812a039"
+      ],
+      "position": [
+       7,
+       [
+        [
+         0.0,
+         0.79,
+         0.0
+        ]
+       ],
+       "67178a9ce22dfbfd"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆_沿样条": {
+   "public_inputs": 63,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M2",
+   "node": "N2",
+   "revision": "20261214-source60-content-compat-spline-clone-v32-v1467",
+   "input_A": {
+    "样条/曲线": "Rail",
+    "分布物体": "Rail",
+    "数量": 4,
+    "开始": 0.0,
+    "结束": 100.0
+   },
+   "input_B": {
+    "样条/曲线": "Rail",
+    "分布物体": "Rail",
+    "数量": 7,
+    "开始": 0.0,
+    "结束": 100.0
+   },
+   "output_A": {
+    "curve": [
+     4,
+     0,
+     "ce3ede1db25f7f169484342eb3f7d7203e87f17c6cc6b02489bf6796fa54ee49",
+     {
+      "BCloner_Factor": [
+       4,
+       [
+        0.0
+       ],
+       "068fc492823569c0"
+      ],
+      "curve_tilt": [
+       4,
+       [
+        0.0
+       ],
+       "b9214157569bc11b"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.8,
+         0.2,
+         -0.2
+        ]
+       ],
+       "a190736ba36cf28a"
+      ],
+      "radius": [
+       4,
+       [
+        1.0
+       ],
+       "e9dbaf68429c1a0f"
+      ],
+      "tilt": [
+       4,
+       [
+        0.0
+       ],
+       "b9214157569bc11b"
+      ]
+     }
+    ],
+    "instance": [
+     4,
+     0,
+     "3998b3198318597d60bd2f8fcd9a1482a93f46fd197a2960e32922db591435e0",
+     {
+      ".reference_index": [
+       4,
+       [
+        0
+       ],
+       "a90d007c2fc57df6"
+      ],
+      "BCloner_Factor": [
+       4,
+       [
+        0.0
+       ],
+       "39072ca9885d0baa"
+      ],
+      "Blend_Mode_Mix": [
+       4,
+       [
+        0.0
+       ],
+       "125cd7652a0ec685"
+      ],
+      "Clone_Index": [
+       4,
+       [
+        0
+       ],
+       "02b6deebe10f247a"
+      ],
+      "Effector_Falloff": [
+       4,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "e9dbaf68429c1a0f"
+      ],
+      "Field_Gradient_Falloff": [
+       4,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "e9dbaf68429c1a0f"
+      ],
+      "Initial_Rot": [
+       4,
+       [
+        [
+         -0.841069,
+         0.0,
+         -2.034444
+        ]
+       ],
+       "f1b7db4cdd8f2aed"
+      ],
+      "Last_Instance": [
+       4,
+       [
+        1
+       ],
+       "7112a20f8224a851"
+      ],
+      "Sort_Mode": [
+       4,
+       [
+        false
+       ],
+       "c5d45b02bcd514d4"
+      ],
+      "Use_Collect": [
+       4,
+       [
+        true
+       ],
+       "7ff42b1900713941"
+      ],
+      "curve_tilt": [
+       4,
+       [
+        0.0
+       ],
+       "b9214157569bc11b"
+      ],
+      "instance_transform": [
+       4,
+       [
+        [
+         [
+          -0.447214,
+          0.596285,
+          0.666667,
+          -0.8
+         ],
+         [
+          -0.894427,
+          -0.298143,
+          -0.333333,
+          0.2
+         ],
+         [
+          0.0,
+          -0.745356,
+          0.666667,
+          -0.2
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "ade0788ce9ed6772"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.8,
+         0.2,
+         -0.2
+        ]
+       ],
+       "444363e18cf23e30"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     4,
+     0,
+     "ce3ede1db25f7f169484342eb3f7d7203e87f17c6cc6b02489bf6796fa54ee49",
+     {
+      "BCloner_Factor": [
+       4,
+       [
+        0.0
+       ],
+       "068fc492823569c0"
+      ],
+      "curve_tilt": [
+       4,
+       [
+        0.0
+       ],
+       "b9214157569bc11b"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.8,
+         0.2,
+         -0.2
+        ]
+       ],
+       "a190736ba36cf28a"
+      ],
+      "radius": [
+       4,
+       [
+        1.0
+       ],
+       "e9dbaf68429c1a0f"
+      ],
+      "tilt": [
+       4,
+       [
+        0.0
+       ],
+       "b9214157569bc11b"
+      ]
+     }
+    ],
+    "instance": [
+     7,
+     0,
+     "90472f0daf4b3c58cadaae12c08031562429485483981d34e5e9fb6c5300a085",
+     {
+      ".reference_index": [
+       7,
+       [
+        0
+       ],
+       "700cdc6f64c94274"
+      ],
+      "BCloner_Factor": [
+       7,
+       [
+        0.0
+       ],
+       "cc79beaf6b7b95f1"
+      ],
+      "Blend_Mode_Mix": [
+       7,
+       [
+        0.0
+       ],
+       "021adf6b49efd234"
+      ],
+      "Clone_Index": [
+       7,
+       [
+        0
+       ],
+       "068ff0cf40cd49ec"
+      ],
+      "Effector_Falloff": [
+       7,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "072d618c728a1231"
+      ],
+      "Field_Gradient_Falloff": [
+       7,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "072d618c728a1231"
+      ],
+      "Initial_Rot": [
+       7,
+       [
+        [
+         -0.841069,
+         0.0,
+         -2.034444
+        ]
+       ],
+       "ef36095bb7aa1d97"
+      ],
+      "Last_Instance": [
+       7,
+       [
+        1
+       ],
+       "006f7ef5e274e100"
+      ],
+      "Sort_Mode": [
+       7,
+       [
+        false
+       ],
+       "53fcf5e00fb82fd3"
+      ],
+      "Use_Collect": [
+       7,
+       [
+        true
+       ],
+       "bdd12448d181abd2"
+      ],
+      "curve_tilt": [
+       7,
+       [
+        0.0
+       ],
+       "93b96fbf74c93284"
+      ],
+      "instance_transform": [
+       7,
+       [
+        [
+         [
+          -0.447214,
+          0.596285,
+          0.666667,
+          -0.8
+         ],
+         [
+          -0.894427,
+          -0.298143,
+          -0.333333,
+          0.2
+         ],
+         [
+          0.0,
+          -0.745356,
+          0.666667,
+          -0.2
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "e7c4dca4d71d2d55"
+      ],
+      "position": [
+       7,
+       [
+        [
+         -0.8,
+         0.2,
+         -0.2
+        ]
+       ],
+       "b9818dde31d8fbf6"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆_线性": {
+   "public_inputs": 51,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M3",
+   "node": "N3",
+   "revision": "20261214-source60-content-compat-linear-hpb-v47-v1426",
+   "input_A": {
+    "数量": 3,
+    "位置": [
+     0.12,
+     0.18,
+     0.3
+    ]
+   },
+   "input_B": {
+    "数量": 7,
+    "位置": [
+     0.12,
+     0.41,
+     0.3
+    ]
+   },
+   "output_A": {
+    "instance": [
+     3,
+     0,
+     "76f783ed70482fa1c56d2d3670bb0565b9810a96b3079500d042d4021f9e6ac2",
+     {
+      ".reference_index": [
+       3,
+       [
+        0
+       ],
+       "ef07a1fd1a788f2e"
+      ],
+      "BCloner_Factor": [
+       3,
+       [
+        0.0
+       ],
+       "0bb7bce5b429740e"
+      ],
+      "Clone_Index": [
+       3,
+       [
+        0
+       ],
+       "1d226b8db3e15d55"
+      ],
+      "Effector_Falloff": [
+       3,
+       [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "770b8805fb435a5f"
+      ],
+      "Field_Gradient_Falloff": [
+       3,
+       [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "770b8805fb435a5f"
+      ],
+      "Initial_Rot": [
+       3,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "37a73294d78cf87a"
+      ],
+      "instance_transform": [
+       3,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "29e04e16f599f5fd"
+      ],
+      "position": [
+       3,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "76950f56fb1e8488"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     7,
+     0,
+     "cc17587c53764c1c429efadf2cb0ef7d6797cc3d394ea0f3765549c9a0067cf2",
+     {
+      ".reference_index": [
+       7,
+       [
+        0
+       ],
+       "700cdc6f64c94274"
+      ],
+      "BCloner_Factor": [
+       7,
+       [
+        0.0
+       ],
+       "021adf6b49efd234"
+      ],
+      "Clone_Index": [
+       7,
+       [
+        0
+       ],
+       "068ff0cf40cd49ec"
+      ],
+      "Effector_Falloff": [
+       7,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "072d618c728a1231"
+      ],
+      "Field_Gradient_Falloff": [
+       7,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "072d618c728a1231"
+      ],
+      "Initial_Rot": [
+       7,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "10a234d19e8f933e"
+      ],
+      "instance_transform": [
+       7,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "bac9b9fa234da341"
+      ],
+      "position": [
+       7,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "9c07863c0b8eed6d"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆_网格": {
+   "public_inputs": 51,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M4",
+   "node": "N4",
+   "revision": "20261214-grid-curve-rank-v1454",
+   "input_A": {
+    "X 数量": 2,
+    "Y 数量": 2,
+    "Z 数量": 1,
+    "尺寸": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "input_B": {
+    "X 数量": 4,
+    "Y 数量": 3,
+    "Z 数量": 2,
+    "尺寸": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "output_A": {
+    "instance": [
+     4,
+     0,
+     "bf234ddbfda8f0126843fd7095263fd124781673d75dff6330b6e0d4eff1b37a",
+     {
+      ".reference_index": [
+       4,
+       [
+        0
+       ],
+       "a90d007c2fc57df6"
+      ],
+      "BCloner_Factor": [
+       4,
+       [
+        0.0
+       ],
+       "7d74efc21cef091b"
+      ],
+      "Blend_Mode_Mix": [
+       4,
+       [
+        0.0
+       ],
+       "125cd7652a0ec685"
+      ],
+      "Clone_Index": [
+       4,
+       [
+        0
+       ],
+       "02b6deebe10f247a"
+      ],
+      "Effector_Falloff": [
+       4,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "e9dbaf68429c1a0f"
+      ],
+      "Field_Gradient_Falloff": [
+       4,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "e9dbaf68429c1a0f"
+      ],
+      "Initial_Rot": [
+       4,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "401715e2fc7d25a1"
+      ],
+      "Last_Instance": [
+       4,
+       [
+        1
+       ],
+       "7112a20f8224a851"
+      ],
+      "instance_transform": [
+       4,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.5
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.5
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "01103de3a616c206"
+      ],
+      "position": [
+       4,
+       [
+        [
+         0.5,
+         0.5,
+         0.0
+        ]
+       ],
+       "5ee0802eed9a232a"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     24,
+     0,
+     "9a638d3cf7631f63c1331a8a634b712947d5bb4f49633aebea9d791972d03425",
+     {
+      ".reference_index": [
+       24,
+       [
+        0
+       ],
+       "2fc1d7e09200ebba"
+      ],
+      "BCloner_Factor": [
+       24,
+       [
+        0.0
+       ],
+       "df78f13c2d96ce07"
+      ],
+      "Blend_Mode_Mix": [
+       24,
+       [
+        0.0
+       ],
+       "433a1d86dc71544e"
+      ],
+      "Clone_Index": [
+       24,
+       [
+        0
+       ],
+       "33d8962ae0756da1"
+      ],
+      "Effector_Falloff": [
+       24,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "9f89399ea5e742d2"
+      ],
+      "Field_Gradient_Falloff": [
+       24,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "9f89399ea5e742d2"
+      ],
+      "Initial_Rot": [
+       24,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "e641a644de006f6f"
+      ],
+      "Last_Instance": [
+       24,
+       [
+        1
+       ],
+       "89c0aaab5f060d09"
+      ],
+      "instance_transform": [
+       24,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          1.5
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          -0.5
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "9073801edfeddb3f"
+      ],
+      "position": [
+       24,
+       [
+        [
+         1.5,
+         1.0,
+         -0.5
+        ]
+       ],
+       "11e5eec70945dd4b"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆_蜂窝": {
+   "public_inputs": 60,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M5",
+   "node": "N5",
+   "revision": "20261220-honey-display-v8440",
+   "input_A": {
+    "宽度数量": 3,
+    "高度数量": 3,
+    "宽度尺寸": 1.3,
+    "高度尺寸": 1.2
+   },
+   "input_B": {
+    "宽度数量": 6,
+    "高度数量": 4,
+    "宽度尺寸": 1.72,
+    "高度尺寸": 1.2
+   },
+   "output_A": {
+    "instance": [
+     5,
+     0,
+     "e647ef28d4ff5b49f1d84d8d3022275a603c95f00714b4750fb7374ec9abfbce",
+     {
+      ".reference_index": [
+       5,
+       [
+        0
+       ],
+       "c70d79d0ddcadf5e"
+      ],
+      "instance_transform": [
+       5,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -1.3
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.6
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "3afe042907eced20"
+      ],
+      "position": [
+       5,
+       [
+        [
+         -1.3,
+         0.6,
+         0.0
+        ]
+       ],
+       "63cfb7a980c59c64"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     12,
+     0,
+     "ddacdd5d8bf17024f265f68da90b5eb97e03981360c293e6951a6be91f9c36df",
+     {
+      ".reference_index": [
+       12,
+       [
+        0
+       ],
+       "a8f8a3acb11af435"
+      ],
+      "instance_transform": [
+       12,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -4.3
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.9
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "5183f9d082a09ee4"
+      ],
+      "position": [
+       12,
+       [
+        [
+         -4.3,
+         0.9,
+         0.0
+        ]
+       ],
+       "62f518ab0e168bf4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆转矩阵": {
+   "public_inputs": 2,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M6",
+   "node": "N6",
+   "revision": "20261215-source60-content-compat-v1-v2908",
+   "input_A": {
+    "自定义选择": false
+   },
+   "input_B": {
+    "自定义选择": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "fe80a89e9a5ea9a1c0b5a8c2309099c5e8d77c97a293f3b3422beba271672627",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Effector_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "90728bd59f7d0cc8"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "90728bd59f7d0cc8"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     6,
+     0,
+     "c6b0629789de65e5f55d9830a3d6c22e305b304a7955214d88afad5993619d98",
+     {
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.03,
+        0.22,
+        0.41,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "c59996f9fc58a377"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "Msh_Normal": [
+       6,
+       [
+        [
+         -0.98508,
+         0.091211,
+         0.145938
+        ]
+       ],
+       "244f18cf78f1efcc"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_克隆镜像": {
+   "public_inputs": 7,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M7",
+   "node": "N7",
+   "revision": "20261215-source60-content-compat-mirror-v3-v2908",
+   "input_A": {
+    "使用 X 镜像": false,
+    "使用 Y 镜像": true
+   },
+   "input_B": {
+    "使用 X 镜像": true,
+    "使用 Y 镜像": true
+   },
+   "output_A": {
+    "instance": [
+     12,
+     0,
+     "252c64ba475c903ae72a8b74e41b0d20ec6c820e6fb1d1da279e8294c9a010e2",
+     {
+      ".reference_index": [
+       12,
+       [
+        0
+       ],
+       "3cec02d0d39e8570"
+      ],
+      "Clone_Index": [
+       12,
+       [
+        0
+       ],
+       "4810d12e272e42dc"
+      ],
+      "Field_Gradient_Falloff": [
+       12,
+       [
+        0.03,
+        0.22,
+        0.41,
+        0.6,
+        0.79,
+        0.98,
+        0.03,
+        0.22
+       ],
+       "81d9c001c5a7440d"
+      ],
+      "Field_Hard_Falloff": [
+       12,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91,
+        0.21,
+        0.35
+       ],
+       "c498b261e3280fda"
+      ],
+      "MF01": [
+       12,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57,
+        0.22,
+        0.29
+       ],
+       "bb3ab923d2be4ca8"
+      ],
+      "MF02": [
+       12,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51,
+        0.11,
+        0.19
+       ],
+       "b2b3200e3bb0df09"
+      ],
+      "instance_transform": [
+       12,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          -1.0,
+          0.0,
+          -0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "ebfcc80becd87c98"
+      ],
+      "position": [
+       12,
+       [
+        [
+         -0.54,
+         -0.05,
+         0.08
+        ]
+       ],
+       "423c628d927683ac"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     18,
+     0,
+     "c0a7346c7f2e4b5e2a383b90720ac66a6cf9cb82f15e063429db68dffd16c0d8",
+     {
+      ".reference_index": [
+       18,
+       [
+        0
+       ],
+       "144623a266ec37da"
+      ],
+      "Clone_Index": [
+       18,
+       [
+        0
+       ],
+       "2f23a3d032563545"
+      ],
+      "Field_Gradient_Falloff": [
+       18,
+       [
+        0.03,
+        0.22,
+        0.41,
+        0.6,
+        0.79,
+        0.98,
+        0.03,
+        0.22
+       ],
+       "7179fe80e541a34d"
+      ],
+      "Field_Hard_Falloff": [
+       18,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91,
+        0.21,
+        0.35
+       ],
+       "696ee3a6d3c17c83"
+      ],
+      "MF01": [
+       18,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57,
+        0.22,
+        0.29
+       ],
+       "6938e1f30ad28c06"
+      ],
+      "MF02": [
+       18,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51,
+        0.11,
+        0.19
+       ],
+       "1de3abe93ca2280a"
+      ],
+      "instance_transform": [
+       18,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          -1.0,
+          0.0,
+          -0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "6c2eec7c6c43f317"
+      ],
+      "position": [
+       18,
+       [
+        [
+         -0.54,
+         -0.05,
+         0.08
+        ]
+       ],
+       "ebd56ca51d1e11e0"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_公式域": {
+   "public_inputs": 43,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M0",
+   "node": "N0",
+   "revision": "20261102-formula-manual-time-cont116-v1",
+   "input_A": {
+    "振幅": 0.6,
+    "反转": false
+   },
+   "input_B": {
+    "振幅": 1.0,
+    "反转": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "b0dd8bb72658da757f9137152ebf01ea8a3522cca1315d1eccef0622c51fc344",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.25,
+        0.0,
+        0.25,
+        0.75,
+        1.0,
+        0.75
+       ],
+       "051abc1efbe04e97"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "90728bd59f7d0cc8"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "2ce1483e2eac68be06dc13030a67fc3722b11df3cea3904bf0db0ff26b0c283f",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.5,
+        1.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "e7ada53e0e3db0cb"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "d08c825f432cd286"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_分裂实例": {
+   "public_inputs": 4,
+   "default_job": 8671,
+   "test_job": 8675,
+   "modifier": "M8",
+   "node": "N8",
+   "revision": "20261215-source60-content-compat-split-v1-v2908",
+   "input_A": {
+    "分离为实例选择": false
+   },
+   "input_B": {
+    "分离为实例选择": true
+   },
+   "output_A": {
+    "mesh": [
+     8,
+     6,
+     "90664361aff2bc6c34ced7d171246926fa71eb5799c0af459281541069eedaae",
+     {
+      "position": [
+       8,
+       [
+        [
+         -0.175,
+         -0.175,
+         -0.175
+        ]
+       ],
+       "9b30c47c281ab307"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     1,
+     0,
+     "fe89e87d1f2df4f4e2830eda2a7daa5446f4febb3412b7f57ad68a5ab2b960d9",
+     {
+      ".reference_index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "Clone_Index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "instance_transform": [
+       1,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "56615e91e72a3cbe"
+      ],
+      "position": [
+       1,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "0e260c2f4bf65469"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_图像域": {
+   "public_inputs": 29,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M1",
+   "node": "N1",
+   "revision": "20261214-source60-content-compat-image-field-v5-v1550",
+   "input_A": {
+    "图像纹理": "Pixels",
+    "反转图像颜色": false
+   },
+   "input_B": {
+    "图像纹理": "Pixels",
+    "反转图像颜色": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "06c8b1bc6bfe1ceb2d6f74216d77d717a7b4584fdf08edd4e748211975f3d1d2",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.48195,
+        0.48195,
+        0.48195,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "1b4363286113c139"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "f6082122f48b8672"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "1ce1791161ada4040819578fe1f4162d76553092cc37e145461ec096d24c6067",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.51805,
+        0.51805,
+        0.51805,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "5262f8d035f0fa5f"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_域修改_反转": {
+   "public_inputs": 8,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M2",
+   "node": "N2",
+   "revision": "20261214-source60-content-compat-numeric-v6-v1410",
+   "input_A": {
+    "反转": false
+   },
+   "input_B": {
+    "反转": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "f5eca33fd115ced9824a91f714e4f5ccf5447f79b00d17b5e0945041b7d2780d",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.03,
+        0.22,
+        0.41,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "c59996f9fc58a377"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "4e75f689a382d71b519f5afc376a5006ff3286fffb9a7a586f07d6343d09d0ce",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.97,
+        0.78,
+        0.59,
+        0.4,
+        0.21,
+        0.02
+       ],
+       "d30292e2dd91b3d0"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.79,
+        0.65,
+        0.51,
+        0.37,
+        0.23,
+        0.09
+       ],
+       "260ca930b02c6c60"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_域修改_映射范围": {
+   "public_inputs": 11,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M3",
+   "node": "N3",
+   "revision": "20261214-source60-content-compat-numeric-v6-v1410",
+   "input_A": {
+    "输出最大值": 0.4
+   },
+   "input_B": {
+    "输出最大值": 0.94
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "025615dae68ccb1123df774deccdff2420d7289c1ae40c736317c7187e956a6a",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.00012,
+        0.00088,
+        0.00164,
+        0.0024,
+        0.00316,
+        0.00392
+       ],
+       "e9e47f807f5a68f9"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.00084,
+        0.0014,
+        0.00196,
+        0.00252,
+        0.00308,
+        0.00364
+       ],
+       "0f8c4acdb94ab8e4"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "455f2e767ca7e5167d2e7823e3bd5d9b6c352977377a49c15af0b66d70fa73e0",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.000282,
+        0.002068,
+        0.003854,
+        0.00564,
+        0.007426,
+        0.009212
+       ],
+       "b9359814da26caa0"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.001974,
+        0.00329,
+        0.004606,
+        0.005922,
+        0.007238,
+        0.008554
+       ],
+       "f3268c63e4d7416c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_域修改_曲线": {
+   "public_inputs": 9,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M4",
+   "node": "N4",
+   "revision": "20261105-curvefield-once-capture-candidate-v1",
+   "input_A": {
+    "与步进效果器联用": false
+   },
+   "input_B": {
+    "与步进效果器联用": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "f5eca33fd115ced9824a91f714e4f5ccf5447f79b00d17b5e0945041b7d2780d",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.03,
+        0.22,
+        0.41,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "c59996f9fc58a377"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "b6946d3af718b9b2334e2304a053f248ed182c8f15fd2fa384938fa66853a3b6",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0
+       ],
+       "add352019b634183"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_域修改_色板": {
+   "public_inputs": 8,
+   "default_job": 8671,
+   "test_job": 8681,
+   "modifier": "M3",
+   "node": "N3",
+   "revision": "20261214-source60-content-compat-palette-v5-v1410",
+   "input_A": {
+    "域遮罩": true,
+    "启用网格曲线色板兼容": true,
+    "色板颜色属性": "XL_TEST_RGBA",
+    "混合": "Enable",
+    "图层不透明度": 15.0
+   },
+   "input_B": {
+    "域遮罩": true,
+    "启用网格曲线色板兼容": true,
+    "色板颜色属性": "XL_TEST_RGBA",
+    "混合": "Enable",
+    "图层不透明度": 100.0
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "8b2bb936f1bc0a7e09e608c0117340161621989c928b2b1d11aa2763e236d2d8",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.063572,
+        0.238831,
+        0.414089,
+        0.589348,
+        0.764606,
+        0.939865
+       ],
+       "d61701c433d40102"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.229607,
+        0.358745,
+        0.487882,
+        0.61702,
+        0.746158,
+        0.875296
+       ],
+       "da6ca02990d44e73"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "XL_TEST_RGBA": [
+       6,
+       [
+        [
+         0.01578,
+         0.03525,
+         0.13167,
+         0.03288
+        ]
+       ],
+       "2344a18182439552"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "77c8c56bd6c083c7d13ee17af85f8d1ee8177b402823eebbcf4dd3930b6c6de8",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.253815,
+        0.345538,
+        0.437262,
+        0.528986,
+        0.620709,
+        0.712433
+       ],
+       "b82535be9901dc58"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.340711,
+        0.408297,
+        0.475882,
+        0.543468,
+        0.611054,
+        0.67864
+       ],
+       "a61ce70dcd5b55f0"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "XL_TEST_RGBA": [
+       6,
+       [
+        [
+         0.1052,
+         0.235,
+         0.8778,
+         0.2192
+        ]
+       ],
+       "4e9b346370c21d73"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_域修改_量化": {
+   "public_inputs": 8,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M6",
+   "node": "N6",
+   "revision": "20261214-source60-content-compat-numeric-v7-v1410",
+   "input_A": {
+    "步数": 3
+   },
+   "input_B": {
+    "步数": 9
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "f409bec72e38883a0d23a2d2c1f4617b36b68a6107f9ad26a804d243e172b546",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.97
+       ],
+       "056b1cc98226cb63"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "d6b6cdf1c8c6700d241128f8925cfea78db1dcd5a15899f94028448082a7d30e",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.91
+       ],
+       "e1aca64825259c7c"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_域修改_钳制": {
+   "public_inputs": 11,
+   "default_job": 8671,
+   "test_job": 8676,
+   "modifier": "M7",
+   "node": "N7",
+   "revision": "20261214-source60-content-compat-clamp-v10-v1410",
+   "input_A": {
+    "最小值": 0.1,
+    "钳制最小值": true
+   },
+   "input_B": {
+    "最小值": 0.42,
+    "钳制最小值": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "36d2ba59ea09091b0950fd639c72012158d3196763f46254103bb509dc4847b4",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.03097,
+        0.22078,
+        0.41059,
+        0.6004,
+        0.79021,
+        0.98002
+       ],
+       "f0bda1124c87e58c"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21079,
+        0.35065,
+        0.49051,
+        0.63037,
+        0.77023,
+        0.91009
+       ],
+       "fcb80406eb8834de"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "0db662c611d5a736fc8da18f907feeb89d57d70d01a8a68d561b093893988966",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.034074,
+        0.223276,
+        0.412478,
+        0.60168,
+        0.790882,
+        0.980084
+       ],
+       "e9bd1626103fb1dc"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.213318,
+        0.35273,
+        0.492142,
+        0.631554,
+        0.770966,
+        0.910378
+       ],
+       "dab81c6e07b7dfef"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_基础域": {
+   "public_inputs": 62,
+   "default_job": 8671,
+   "test_job": 8681,
+   "modifier": "M4",
+   "node": "N4",
+   "revision": "20261219-basic-linear-sanitize-v5527",
+   "input_A": {
+    "反转": false,
+    "图层不透明度": 0.0
+   },
+   "input_B": {
+    "反转": false,
+    "图层不透明度": 100.0
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "b93d98a960fb4d85ccf950894e6dd9503397e91e1675fab79216b3a6259512cf",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Curve_Factor": [
+       6,
+       [
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "53b8b6c95449db6f8910d7e2ea0ef042dad900ae6e356f8699ad29a27117da67",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Curve_Factor": [
+       6,
+       [
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "90728bd59f7d0cc8"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_声音域": {
+   "public_inputs": 18,
+   "default_job": 8672,
+   "test_job": 8681,
+   "modifier": "M6",
+   "node": "N6",
+   "revision": "20261214-source60-content-compat-sound-field-v4-v1550",
+   "input_A": {
+    "声音烘焙物体": "Sound layer FCurve control",
+    "反转": false,
+    "图层不透明度": 0.0
+   },
+   "input_B": {
+    "声音烘焙物体": "Sound layer FCurve control",
+    "反转": false,
+    "图层不透明度": 100.0
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "9767e9a0aca9d1490f83be1261c863d28724af26b10122f5899c25b50fbcbf88",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "8a8b041e43a2223f61f440795b8f0de3e4ab536dc0b044901e0ab951902fc2a9",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.985751,
+        0.985751,
+        0.985751,
+        0.985751,
+        0.985751,
+        0.985751
+       ],
+       "446b1d00945265a0"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_实例": {
+   "public_inputs": 7,
+   "default_job": 8672,
+   "test_job": 8681,
+   "modifier": "M1",
+   "node": "N1",
+   "revision": null,
+   "input_A": {
+    "引用对象": "Template",
+    "实例模式": "实例"
+   },
+   "input_B": {
+    "引用对象": "Template",
+    "实例模式": "实体"
+   },
+   "output_A": {
+    "instance": [
+     1,
+     0,
+     "ac58d7683c0ef646410609832d97f67593a014864649c106c7014a018e9e7cc9",
+     {
+      ".reference_index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "instance_transform": [
+       1,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "56615e91e72a3cbe"
+      ],
+      "position": [
+       1,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "0e260c2f4bf65469"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     8,
+     6,
+     "e8da544c287977600c161f68be47e834003eff20f6e3a4299e4a8f04ff40a4a1",
+     {
+      "winding": "a9c7f2e60f3e888f0b921211db0cfb32e63c0e5e69b36226af1ac62ba787c1b8",
+      "edge_count": 12,
+      "position": [
+       8,
+       [
+        [
+         -0.055,
+         -0.055,
+         -0.055
+        ]
+       ],
+       "7c5ba79035f7509a"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_实例化": {
+   "public_inputs": 4,
+   "default_job": 8672,
+   "test_job": 8675,
+   "modifier": "M10",
+   "node": "N10",
+   "revision": null,
+   "input_A": {
+    "全部实体化": true,
+    "自定义选择": false
+   },
+   "input_B": {
+    "全部实体化": true,
+    "自定义选择": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "f5eca33fd115ced9824a91f714e4f5ccf5447f79b00d17b5e0945041b7d2780d",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.03,
+        0.22,
+        0.41,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "c59996f9fc58a377"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     48,
+     36,
+     "2ad074356c1a332cfad216e9538ec994d7b18e9977979538dbf1ef81f7ed9f86",
+     {
+      "Clone_Index": [
+       48,
+       [
+        0
+       ],
+       "06a15f45b20e6881"
+      ],
+      "Field_Gradient_Falloff": [
+       48,
+       [
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.03
+       ],
+       "c5397d58ff13f7a3"
+      ],
+      "Field_Hard_Falloff": [
+       48,
+       [
+        0.21,
+        0.21,
+        0.21,
+        0.21,
+        0.21,
+        0.21,
+        0.21,
+        0.21
+       ],
+       "53e3094aec646808"
+      ],
+      "MF01": [
+       48,
+       [
+        0.22,
+        0.22,
+        0.22,
+        0.22,
+        0.22,
+        0.22,
+        0.22,
+        0.22
+       ],
+       "fee145f523cbe641"
+      ],
+      "MF02": [
+       48,
+       [
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11
+       ],
+       "9c23bc776755d972"
+      ],
+      "position": [
+       48,
+       [
+        [
+         -0.715,
+         -0.125,
+         -0.095
+        ]
+       ],
+       "f2fee0fa810d590a"
+      ],
+      "sharp_face": [
+       36,
+       [
+        true
+       ],
+       "c2ff2646b1a59262"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_对象邻近域": {
+   "public_inputs": 21,
+   "default_job": 8672,
+   "test_job": 8676,
+   "modifier": "M10",
+   "node": "N10",
+   "revision": "20261214-source60-content-compat-object-proximity-v16-v1550",
+   "input_A": {
+    "物体/网格": "Outer",
+    "反转": false
+   },
+   "input_B": {
+    "物体/网格": "Outer",
+    "反转": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "27a91185ba595ddbf0ed16e05b553fbe7950b0748d10f69abc60586339fab44a",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.979643,
+        0.963214,
+        0.949643,
+        0.951786,
+        0.968214,
+        0.984643
+       ],
+       "4529f505023071d3"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "c9d69b8b514b3b41031089effb61cd1da259527146fda42af3ad59d468288252",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.020357,
+        0.036786,
+        0.050357,
+        0.048214,
+        0.031786,
+        0.015357
+       ],
+       "6f823d9ab71192aa"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "90728bd59f7d0cc8"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_弯曲": {
+   "public_inputs": 9,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M0",
+   "node": "N0",
+   "revision": "20261027-bend-native-local-controller-direction-r94",
+   "input_A": {
+    "强度": 0.15
+   },
+   "input_B": {
+    "强度": 0.85
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "83f7a712427cb265e6ca0f68f70af59518cc0cc8bce97a13ab663dceb3adea69",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.481356,
+         -0.5,
+         -0.42153
+        ]
+       ],
+       "2d10cd84af9d35e6"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "ff15be9a412f86c51bdf447f196b8e92c1c253c8fac13523836e98dce048b498",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.348303,
+         -0.5,
+         -0.066672
+        ]
+       ],
+       "016fa789f5184f64"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_扫描": {
+   "public_inputs": 14,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M1",
+   "node": "N1",
+   "revision": "20261214-source60-content-compat-sweep-growth-v41-v1586",
+   "input_A": {
+    "截面物体": "Section",
+    "起始宽度": 0.4
+   },
+   "input_B": {
+    "截面物体": "Section",
+    "起始宽度": 1.0
+   },
+   "output_A": {
+    "mesh": [
+     20,
+     18,
+     "ad176d27afaaecbd289c66a1c7babe8693cce6c71844cc27f541849b754de26c",
+     {
+      "position": [
+       20,
+       [
+        [
+         -0.788074,
+         0.104594,
+         -0.259628
+        ]
+       ],
+       "7599a810c934efd1"
+      ],
+      "sharp_edge": [
+       36,
+       [
+        true
+       ],
+       "e82b6d93c41c2df7"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     20,
+     18,
+     "da92ad48b09efb0564f986d603caff7e75f99107cbb2620e99720e8461bc125e",
+     {
+      "position": [
+       20,
+       [
+        [
+         -0.770186,
+         -0.038514,
+         -0.349071
+        ]
+       ],
+       "963531b947f91e3e"
+      ],
+      "sharp_edge": [
+       36,
+       [
+        true
+       ],
+       "e82b6d93c41c2df7"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_扭曲": {
+   "public_inputs": 6,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M2",
+   "node": "N2",
+   "revision": "20261031-twist-native-interface115-r1",
+   "input_A": {
+    "角度": 0.22
+   },
+   "input_B": {
+    "角度": 0.7
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "8eb6d1db58664a438b517317171d7d9fb82e5adda46513f5d49998ec6d1c3944",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.53529,
+         -0.462022,
+         -0.5
+        ]
+       ],
+       "823efcd702e2f176"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "7b297d2637577e7a6d8c19d38153e56a9aee17103fa2cc7d001155ccd7c68fb9",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.602061,
+         -0.37084,
+         -0.5
+        ]
+       ],
+       "1ab88c0ddffb5bf8"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_挤压": {
+   "public_inputs": 14,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M3",
+   "node": "N3",
+   "revision": "20261220-extrude-local-returns-v8619",
+   "input_A": {
+    "挤出距离": 0.2
+   },
+   "input_B": {
+    "挤出距离": 0.72
+   },
+   "output_A": {
+    "mesh": [
+     8,
+     6,
+     "c002886c3edef0643ca4acb945ab2ff2b04f6d91475568f6bab0b221d8c95987",
+     {
+      "position": [
+       8,
+       [
+        [
+         0.2,
+         0.2,
+         0.0
+        ]
+       ],
+       "0c2fba04a59f3188"
+      ],
+      "sharp_edge": [
+       12,
+       [
+        true
+       ],
+       "9f307a243e68e2a3"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     8,
+     6,
+     "69c6d804f89f3f68e9ee5280757020ed2b1cb95c32e7502bfa674b5adf59e61e",
+     {
+      "position": [
+       8,
+       [
+        [
+         0.2,
+         0.2,
+         0.0
+        ]
+       ],
+       "a2fc7e2e25e05783"
+      ],
+      "sharp_edge": [
+       12,
+       [
+        true
+       ],
+       "9f307a243e68e2a3"
+      ],
+      "sharp_face": [
+       6,
+       [
+        true
+       ],
+       "6dbbb186940093d9"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "收缩包裹": {
+   "public_inputs": 8,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M4",
+   "node": "N4",
+   "revision": "20261030-shrinkwrap-native-interface114-r1",
+   "input_A": {
+    "目标物体": "Outer",
+    "强度": 0.2
+   },
+   "input_B": {
+    "目标物体": "Outer",
+    "强度": 0.85
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "8dd44b531e5da19ae5b733702be02a03328a8d422d328c116b77b5aec6b733a5",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.5,
+         -0.5,
+         -0.565
+        ]
+       ],
+       "d7444abf1d9e0de0"
+      ],
+      "sharp_edge": [
+       108,
+       [
+        true
+       ],
+       "f254e63e1caae06b"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "3f596da032b9c215a68e84fd373c754286a2d49051aedf094ba9fa30eb293d07",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.5,
+         -0.5,
+         -0.77625
+        ]
+       ],
+       "e042d785f1fb3790"
+      ],
+      "sharp_edge": [
+       108,
+       [
+        true
+       ],
+       "4c84fa62cab263f5"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_放样": {
+   "public_inputs": 13,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M5",
+   "node": "N5",
+   "revision": "20261220-loft-rect-atlas-v6360",
+   "input_A": {
+    "U向分辨率": 7,
+    "V向分辨率": 6
+   },
+   "input_B": {
+    "U向分辨率": 12,
+    "V向分辨率": 10
+   },
+   "output_A": {
+    "mesh": [
+     91,
+     84,
+     "7f470c5259ed4b21c982977d2c9c34cdfe85e7cc839c56e6ee901cd8c8b3c694",
+     {
+      "position": [
+       91,
+       [
+        [
+         0.2,
+         0.2,
+         0.0
+        ]
+       ],
+       "ac459b3406547ea9"
+      ],
+      "sharp_face": [
+       84,
+       [
+        true
+       ],
+       "957e56f719c332a3"
+      ],
+      "uv_map": [
+       336,
+       [
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "c8f8d7c15165d00d"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     252,
+     240,
+     "66f6683edb6ab3d52fa9f9174e4b3c1b70962b2673b1992daa60eba1b7ab3ee7",
+     {
+      "position": [
+       252,
+       [
+        [
+         0.2,
+         0.2,
+         0.0
+        ]
+       ],
+       "8f9898ccd7b4a6ff"
+      ],
+      "sharp_face": [
+       240,
+       [
+        true
+       ],
+       "7ff8148cd3db936d"
+      ],
+      "uv_map": [
+       960,
+       [
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "20d921c463e5ae55"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_斜切": {
+   "public_inputs": 9,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M6",
+   "node": "N6",
+   "revision": "20261104-shear-parent-negative-z2-candidate-v1",
+   "input_A": {
+    "强度": 0.19
+   },
+   "input_B": {
+    "强度": 0.74
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "cb18a10eb6bc50110068701e2b2b4937f24ae16bed1ef4d2dd7edbfb751bad50",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.499786,
+         -0.5,
+         -0.5
+        ]
+       ],
+       "944a3ecd92089e38"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "ce72d27525f7c1633bdcbbc705681f73c5d41bffc8c3b3c024b87ac168c53b61",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.499168,
+         -0.5,
+         -0.5
+        ]
+       ],
+       "2d3c7462b0010de5"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_旋转": {
+   "public_inputs": 12,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M7",
+   "node": "N7",
+   "revision": "20261209-lathe-compound-welded-rigid-radial-offset-v23",
+   "input_A": {
+    "分辨率": 9,
+    "角度": 203.0
+   },
+   "input_B": {
+    "分辨率": 15,
+    "角度": 258.0
+   },
+   "output_A": {
+    "mesh": [
+     40,
+     27,
+     "7056f7ed11faf426f41cbda87cd0872139d35ca7f8329d08af7a02ae6ea2f6a3",
+     {
+      "UVMap": [
+       108,
+       [
+        [
+         0.0,
+         0.0
+        ]
+       ],
+       "b4d0ffa23600d5e4"
+      ],
+      "position": [
+       40,
+       [
+        [
+         0.32,
+         0.0,
+         -0.4
+        ]
+       ],
+       "9d21bfac2f2b68e5"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     64,
+     45,
+     "ad49aeac5ff61e893f6afdb1e5d7af695f6d9d77f157c5b80f04b50ca89fff9b",
+     {
+      "UVMap": [
+       180,
+       [
+        [
+         0.0,
+         0.0
+        ]
+       ],
+       "129303016852f786"
+      ],
+      "position": [
+       64,
+       [
+        [
+         0.32,
+         0.0,
+         -0.4
+        ]
+       ],
+       "db6b72302053c4da"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_时间域": {
+   "public_inputs": 20,
+   "default_job": 8672,
+   "test_job": 8676,
+   "modifier": "M11",
+   "node": "N11",
+   "revision": "20261214-source60-content-compat-time-v14-v1550",
+   "input_A": {
+    "偏移": 0,
+    "反转": false
+   },
+   "input_B": {
+    "偏移": 7,
+    "反转": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "6ee45caf8f3c84c3fd0a75e0be6e339234012f061ed8ec7ff85f0857e1c9ba97",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.466667,
+        0.466667,
+        0.466667,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "30e5fa6e795e2d1f"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "f6082122f48b8672"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "69bebca5e57d56a71feebbe2091e13fc7f628c15054a30772093abe0f6864645",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.79,
+        0.98
+       ],
+       "21b68171b92a488c"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_样条域": {
+   "public_inputs": 22,
+   "default_job": 8672,
+   "test_job": 8676,
+   "modifier": "M12",
+   "node": "N12",
+   "revision": "20261209-spline-protect-stable-id-alias-v5",
+   "input_A": {
+    "样条/曲线": "Rail",
+    "反转": false
+   },
+   "input_B": {
+    "样条/曲线": "Rail",
+    "反转": true
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "810f926b998399f12718cf6c13fe4bf382a9436dcfb9d52ec6086507078dd2a2",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.998571,
+        0.989076,
+        0.988871,
+        0.994715,
+        0.984673,
+        0.980526
+       ],
+       "265aeaabb9cecd78"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "65af8ea867ad7bd1b561fe6d7990795a907bab9a770741d96015d02071bbb5ef",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.001429,
+        0.010924,
+        0.011129,
+        0.005285,
+        0.015327,
+        0.019474
+       ],
+       "34531ab07094e037"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "90728bd59f7d0cc8"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_样条约束": {
+   "public_inputs": 10,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M8",
+   "node": "N8",
+   "revision": "20261214-constraint-negative-fit-v953",
+   "input_A": {
+    "样条": "Rail",
+    "强度": 0.25
+   },
+   "input_B": {
+    "样条": "Rail",
+    "强度": 0.92
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "1e9c07e865fe8ae19b77ed066298888f62bbb6039ed0cbe1a7f59a67a7a837c6",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.662807,
+         -0.47801,
+         -0.413698
+        ]
+       ],
+       "e70768428eeac074"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "1186587374cdd6e1359e75afb312ee421d4c3352e0e4a8b1a36a3001006dad5c",
+     {
+      "position": [
+       56,
+       [
+        [
+         -1.09913,
+         -0.419078,
+         -0.182409
+        ]
+       ],
+       "64c545152d2ec3df"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_步进域": {
+   "public_inputs": 17,
+   "default_job": 8672,
+   "test_job": 8681,
+   "modifier": "M5",
+   "node": "N5",
+   "revision": "20261214-source60-content-compat-step-v10-v1550",
+   "input_A": {
+    "反转": false,
+    "图层不透明度": 0.0
+   },
+   "input_B": {
+    "反转": false,
+    "图层不透明度": 100.0
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "9767e9a0aca9d1490f83be1261c863d28724af26b10122f5899c25b50fbcbf88",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "2ac1d285c6965b461246fd9e8f7217def6a597944dc591421a5a3b1f8398edc2",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.883333,
+        0.73,
+        0.576667,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "6bfdf27cc4ffebf7"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "b0e305ab73fcc227"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_浮雕": {
+   "public_inputs": 11,
+   "default_job": 8672,
+   "test_job": 8677,
+   "modifier": "M9",
+   "node": "N9",
+   "revision": "20261214-source60-content-compat-relief-float-twolevel-v1559",
+   "input_A": {
+    "图像": "Pixels",
+    "高度": 0.15,
+    "X 顶点数": 12,
+    "Y 顶点数": 14
+   },
+   "input_B": {
+    "图像": "Pixels",
+    "高度": 0.58,
+    "X 顶点数": 16,
+    "Y 顶点数": 14
+   },
+   "output_A": {
+    "mesh": [
+     195,
+     168,
+     "22b38c72d045037162cd0e280ed18ee6f3351e22164a054042793ac8494467eb",
+     {
+      "position": [
+       195,
+       [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ]
+       ],
+       "7725bc6e9aa9f4b9"
+      ],
+      "sharp_face": [
+       168,
+       [
+        true
+       ],
+       "fbc0ad8558b5aea2"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     255,
+     224,
+     "6093713a3e932017662547b92c5bf2a7db32619894b420df34217bff54a61ab9",
+     {
+      "position": [
+       255,
+       [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ]
+       ],
+       "ce01a3844512481d"
+      ],
+      "sharp_face": [
+       224,
+       [
+        true
+       ],
+       "f1988409e7468443"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_混合域": {
+   "public_inputs": 19,
+   "default_job": 8673,
+   "test_job": 8681,
+   "modifier": "M2",
+   "node": "N2",
+   "revision": "20261105-mixfield-capture-enabled-candidate-v1",
+   "input_A": {
+    "选择/域名称 01": "MF01",
+    "选择/域名称 02": "MF02",
+    "选择/域数量": "2",
+    "混合模式": "Add"
+   },
+   "input_B": {
+    "选择/域名称 01": "MF01",
+    "选择/域名称 02": "MF02",
+    "选择/域数量": "2",
+    "混合模式": "Multiply"
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "3c1c1740a47dc1b0c4d36ff95d7117994594118baca5e88d1f91a81f5f692a7e",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.33,
+        0.48,
+        0.63,
+        0.78,
+        0.93,
+        1.08
+       ],
+       "34610d82d1fd1e33"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "68ea0d6a5dc918de12ac025cef328e51db3371e453c9bb6df411045845f9974e",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.0242,
+        0.0551,
+        0.0972,
+        0.1505,
+        0.215,
+        0.2907
+       ],
+       "4ff0a240a5fd2449"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.21,
+        0.35,
+        0.49,
+        0.63,
+        0.77,
+        0.91
+       ],
+       "7f6d01dcef992c3c"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_爆炸": {
+   "public_inputs": 11,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M10",
+   "node": "N10",
+   "revision": "20261024-explosion-topology-guard-r1",
+   "input_A": {
+    "强度": 0.15
+   },
+   "input_B": {
+    "强度": 0.59
+   },
+   "output_A": {
+    "mesh": [
+     216,
+     54,
+     "b0901c4f10fa05697c44a725f05ea42d59f5811719554b5d0363a57aabc906d9",
+     {
+      "position": [
+       216,
+       [
+        [
+         -0.50557,
+         -0.503301,
+         -0.503475
+        ]
+       ],
+       "af48aa76679936db"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     216,
+     54,
+     "c4bb698fe73bd705af4cc92da3ef135e9df9badd989fdbf2bd2f469cca0228c8",
+     {
+      "position": [
+       216,
+       [
+        [
+         -0.521903,
+         -0.512987,
+         -0.513664
+        ]
+       ],
+       "032e5dbf1ebe285f"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_粒子发射": {
+   "public_inputs": 30,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M11",
+   "node": "N11",
+   "revision": null,
+   "input_A": {
+    "物体": "Template",
+    "种子": 2,
+    "发射开始帧": 1,
+    "速度": [
+     0.35,
+     0.25,
+     0.3
+    ]
+   },
+   "input_B": {
+    "物体": "Template",
+    "种子": 13,
+    "发射开始帧": 1,
+    "速度": [
+     0.35,
+     0.85,
+     0.3
+    ]
+   },
+   "output_A": {
+    "curve": [
+     4,
+     0,
+     "eae6c7c5d76ab4f532d47f0ceda41ecb7819330175f741b96647f5b01a47d51d",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ]
+       ],
+       "647727c691bf9cd4"
+      ]
+     }
+    ],
+    "instance": [
+     1,
+     0,
+     "16f522ade1fd724dac222a3b031786377dbdf230d88fde9c0900f1450557bec1",
+     {
+      ".reference_index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "Clone_Index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "Initial_Rot": [
+       1,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "0e260c2f4bf65469"
+      ],
+      "NewID": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "age": [
+       1,
+       [
+        1
+       ],
+       "080a9ed428559ef6"
+      ],
+      "instance_transform": [
+       1,
+       [
+        [
+         [
+          0.2,
+          0.0,
+          0.0,
+          0.4122
+         ],
+         [
+          0.0,
+          0.2,
+          0.0,
+          0.599605
+         ],
+         [
+          0.0,
+          0.0,
+          0.2,
+          0.3
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "165fe0262a5ce747"
+      ],
+      "position": [
+       1,
+       [
+        [
+         0.4122,
+         0.599605,
+         0.3
+        ]
+       ],
+       "2fbcebafb826ed49"
+      ],
+      "timestep": [
+       1,
+       [
+        0.0
+       ],
+       "37aed087d1cfac1a"
+      ],
+      "velocity": [
+       1,
+       [
+        [
+         0.35,
+         0.25,
+         0.3
+        ]
+       ],
+       "ef4861aa61cc6dae"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "curve": [
+     4,
+     0,
+     "eae6c7c5d76ab4f532d47f0ceda41ecb7819330175f741b96647f5b01a47d51d",
+     {
+      "cyclic": [
+       1,
+       [
+        true
+       ],
+       "b78c88a26a2b512a"
+      ],
+      "position": [
+       4,
+       [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ]
+       ],
+       "647727c691bf9cd4"
+      ]
+     }
+    ],
+    "instance": [
+     1,
+     0,
+     "f354f9bced74089590dac2f8f6107a674d4b65506bab37c3ee01d08fa5ce7031",
+     {
+      ".reference_index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "Clone_Index": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "Initial_Rot": [
+       1,
+       [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "0e260c2f4bf65469"
+      ],
+      "NewID": [
+       1,
+       [
+        0
+       ],
+       "d0bca111f8628137"
+      ],
+      "age": [
+       1,
+       [
+        1
+       ],
+       "080a9ed428559ef6"
+      ],
+      "instance_transform": [
+       1,
+       [
+        [
+         [
+          0.2,
+          0.0,
+          0.0,
+          0.4122
+         ],
+         [
+          0.0,
+          0.2,
+          0.0,
+          1.199605
+         ],
+         [
+          0.0,
+          0.0,
+          0.2,
+          0.3
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "e6b2f680c708a510"
+      ],
+      "position": [
+       1,
+       [
+        [
+         0.4122,
+         1.199605,
+         0.3
+        ]
+       ],
+       "ddc77a4cbacb7b77"
+      ],
+      "timestep": [
+       1,
+       [
+        0.0
+       ],
+       "37aed087d1cfac1a"
+      ],
+      "velocity": [
+       1,
+       [
+        [
+         0.35,
+         0.85,
+         0.3
+        ]
+       ],
+       "30eec1aef967ea82"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_置换": {
+   "public_inputs": 17,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M12",
+   "node": "N12",
+   "revision": "20261214-source60-content-compat-displace-v5-v1559",
+   "input_A": {
+    "图像": "Pixels",
+    "高度": 0.19,
+    "优先 UV": false,
+    "细分级别": 1
+   },
+   "input_B": {
+    "图像": "Pixels",
+    "高度": 0.58,
+    "优先 UV": false,
+    "细分级别": 1
+   },
+   "output_A": {
+    "mesh": [
+     218,
+     216,
+     "0a836cae0dea77015e62c5073b00e70501cf4c9d326c82bfae00c4284da64995",
+     {
+      "position": [
+       218,
+       [
+        [
+         -0.49802,
+         -0.49802,
+         -0.49802
+        ]
+       ],
+       "7a399549f3ec49e7"
+      ],
+      "sharp_face": [
+       216,
+       [
+        true
+       ],
+       "400cd90dcdc16a4b"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     218,
+     216,
+     "af40d09ec8f8d59d824a6a5cdc1a96044b6bbcdfd65a201521f3762ef061bcee",
+     {
+      "position": [
+       218,
+       [
+        [
+         -0.493956,
+         -0.493956,
+         -0.493956
+        ]
+       ],
+       "b4277379ce55dc22"
+      ],
+      "sharp_face": [
+       216,
+       [
+        true
+       ],
+       "400cd90dcdc16a4b"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_膨胀": {
+   "public_inputs": 16,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M13",
+   "node": "N13",
+   "revision": "20261214-source60-content-compat-inflate-affine-v1-v1559",
+   "input_A": {
+    "上限因数": 0.1,
+    "下限因数": 0.12
+   },
+   "input_B": {
+    "上限因数": 0.52,
+    "下限因数": 0.67
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "20fa135af906523593de24858aa9eae264c6f484d871f90e842ba6706d1ddee0",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.56,
+         -0.56,
+         -0.5
+        ]
+       ],
+       "41fc74423b65cbd9"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "3eb236fbbe2d3d0ff9d040e696671043dc4f2a53848391547987a274a452e174",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.835,
+         -0.835,
+         -0.5
+        ]
+       ],
+       "59b5926ca063d5bf"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_融化": {
+   "public_inputs": 18,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M14",
+   "node": "N14",
+   "revision": "20261219-melt-wide-gradient-v5643",
+   "input_A": {
+    "强度": 0.1,
+    "半径": 0.43
+   },
+   "input_B": {
+    "强度": 0.64,
+    "半径": 0.43
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "590ca8b0f9e8e7b6fc2b38b224fbc7da1daf471a6edd028346fb471e478ccb5b",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.5015,
+         -0.501206,
+         0.0
+        ]
+       ],
+       "aafb0f6304df4388"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "13e3da1d30de41ead5099a17d3cdfd515a1c5d5a5aac6c26a9f29c05885282db",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.5096,
+         -0.507717,
+         0.0
+        ]
+       ],
+       "3b434a4ead188b1b"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_融球": {
+   "public_inputs": 13,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M15",
+   "node": "N15",
+   "revision": "20261214-metaball-signed-grid-v1573",
+   "input_A": {
+    "体素大小": 0.12,
+    "球半径": 0.26,
+    "包含自身": "开启"
+   },
+   "input_B": {
+    "体素大小": 0.12,
+    "球半径": 0.44,
+    "包含自身": "开启"
+   },
+   "output_A": {
+    "mesh": [
+     80,
+     78,
+     "dc45c5f5e222efe88bf60aa1488dba24694419b5999dd983aed45c43c53d95b7",
+     {
+      "position": [
+       80,
+       [
+        [
+         -0.194437,
+         -0.012033,
+         -0.012033
+        ]
+       ],
+       "4e2e700d7561ac54"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     224,
+     222,
+     "ab8730e49cc219c9ee45f7faa072896e03d8e34695b5a4bcf223a3e6d341c581",
+     {
+      "position": [
+       224,
+       [
+        [
+         -0.350716,
+         -0.110133,
+         -0.110133
+        ]
+       ],
+       "ae1b4b6f2e09c339"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_运动挤压": {
+   "public_inputs": 7,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M16",
+   "node": "N16",
+   "revision": "20261215-source60-content-compat-motion-extrude-v1-v2908",
+   "input_A": {
+    "步数": 2
+   },
+   "input_B": {
+    "步数": 5
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "5e461e9f287b741fd28019bcd2d1f3c8313c8fd0145f700c159ec54d8ed996b8",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ]
+       ],
+       "f6c7605b1bba051c"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     128,
+     126,
+     "c58d582005cbd9ada2b31331dd05376f730a7213c5850a1e47f802a3be83c26d",
+     {
+      "position": [
+       128,
+       [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ]
+       ],
+       "2b994fa071a3baee"
+      ],
+      "sharp_face": [
+       126,
+       [
+        true
+       ],
+       "121178ef16593c8d"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_运动文本": {
+   "public_inputs": 13,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M17",
+   "node": "N17",
+   "revision": "20261214-source60-content-compat-motion-text-v6-v1559",
+   "input_A": {
+    "文本": "XL",
+    "厚度": 0.1
+   },
+   "input_B": {
+    "文本": "C4D",
+    "厚度": 0.3
+   },
+   "output_A": {
+    "mesh": [
+     36,
+     20,
+     "4f048f2308efab1f540c27387d6ebaa2a4960561b1a7e5855d89d88733b23d93",
+     {
+      "position": [
+       36,
+       [
+        [
+         0.132,
+         0.0,
+         1.023
+        ]
+       ],
+       "26e9c5519f77829a"
+      ],
+      "sharp_edge": [
+       54,
+       [
+        false
+       ],
+       "43f7f36f9dfc0f98"
+      ],
+      "sharp_face": [
+       20,
+       [
+        true
+       ],
+       "782a3f0d61fa2a36"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     342,
+     180,
+     "48c69115e614927299995df1474e6a944ae24e75d18ff7542994ad8df1a2f2a7",
+     {
+      "position": [
+       342,
+       [
+        [
+         -0.4845,
+         0.0,
+         0.9525
+        ]
+       ],
+       "924810ec30b1143c"
+      ],
+      "sharp_edge": [
+       521,
+       [
+        false
+       ],
+       "64ef8edd4e20c305"
+      ],
+      "sharp_face": [
+       180,
+       [
+        true
+       ],
+       "b2e05bab9eec1526"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_锥化": {
+   "public_inputs": 8,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M18",
+   "node": "N18",
+   "revision": "20261031-taper-native-interface115-r1",
+   "input_A": {
+    "强度": 0.15
+   },
+   "input_B": {
+    "强度": 0.67
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "fb4b93aaa491092e20ee04b2b533831cae9bb91f42a956d26a3f269552bdb30e",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.499917,
+         -0.499917,
+         -0.5
+        ]
+       ],
+       "c1c191dd2433b6c8"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "9ad2812000398d99d42aff6341b70c79f746929f84b68af611d9b429146af652",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.499628,
+         -0.499628,
+         -0.5
+        ]
+       ],
+       "2585e56048582c0d"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_随机域": {
+   "public_inputs": 40,
+   "default_job": 8673,
+   "test_job": 8676,
+   "modifier": "M15",
+   "node": "N15",
+   "revision": "20261214-source60-content-compat-random-field-v14-v1550",
+   "input_A": {
+    "随机种子": 7
+   },
+   "input_B": {
+    "随机种子": 15
+   },
+   "output_A": {
+    "instance": [
+     6,
+     0,
+     "437d939c0f5a523fd222c21f2272a8d32c21b551dd2ddb117e70f9e3245699f0",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.739156,
+        0.443632,
+        0.41,
+        0.6,
+        0.953743,
+        0.98
+       ],
+       "f721da6fdc6b3b0d"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "61d042360d49a4c4"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "instance": [
+     6,
+     0,
+     "1ed8f00e508a76231cd436652623be67e00bdadf607f9f9cc5c7d2acb90d1b8a",
+     {
+      ".reference_index": [
+       6,
+       [
+        0
+       ],
+       "f374340b09f26f5f"
+      ],
+      "Clone_Index": [
+       6,
+       [
+        0
+       ],
+       "b0229c06acf4d5c9"
+      ],
+      "Field_Gradient_Falloff": [
+       6,
+       [
+        0.132824,
+        0.739608,
+        0.41,
+        0.6,
+        0.79,
+        0.98
+       ],
+       "0a96b79f2db6a4c1"
+      ],
+      "Field_Hard_Falloff": [
+       6,
+       [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "bb5ae994a9bdbd94"
+      ],
+      "Invert_Falloff": [
+       6,
+       [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ],
+       "2ebd4af3b581b47a"
+      ],
+      "MF01": [
+       6,
+       [
+        0.22,
+        0.29,
+        0.36,
+        0.43,
+        0.5,
+        0.57
+       ],
+       "3a687d4c6184b848"
+      ],
+      "MF02": [
+       6,
+       [
+        0.11,
+        0.19,
+        0.27,
+        0.35,
+        0.43,
+        0.51
+       ],
+       "1a4d17ae2bc9c2d1"
+      ],
+      "instance_transform": [
+       6,
+       [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          -0.54
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.05
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       "b4d58118224786cf"
+      ],
+      "position": [
+       6,
+       [
+        [
+         -0.54,
+         0.05,
+         0.08
+        ]
+       ],
+       "064608dbaea450f8"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_球化": {
+   "public_inputs": 7,
+   "default_job": 8673,
+   "test_job": 8677,
+   "modifier": "M19",
+   "node": "N19",
+   "revision": "20261029-spherify-gn-interface112-r1",
+   "input_A": {
+    "强度": 0.11,
+    "半径": 1.0
+   },
+   "input_B": {
+    "强度": 0.81,
+    "半径": 1.0
+   },
+   "output_A": {
+    "mesh": [
+     56,
+     54,
+     "e547d39d4ce24216fdf20a9c45fc369abf4d7aa29a01cd09c30fdd48e7e7c449",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.508509,
+         -0.508509,
+         -0.508509
+        ]
+       ],
+       "3b3f0c7b91f67671"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     56,
+     54,
+     "53cfbf040e053bedd7bb7cb606f546931c0523ed77796bd794313d4699ab46ae",
+     {
+      "position": [
+       56,
+       [
+        [
+         -0.562654,
+         -0.562654,
+         -0.562654
+        ]
+       ],
+       "4a9d1d6a65a1e48b"
+      ],
+      "sharp_face": [
+       54,
+       [
+        true
+       ],
+       "6837303dcfcc15e4"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "C4D_人形素体": {
+   "public_inputs": 2,
+   "default_job": 8673,
+   "test_job": 8674,
+   "modifier": "M20",
+   "node": "N20",
+   "revision": "20261214-figure-sections-v1383",
+   "input_A": {
+    "身高（默认姿态候选）": 1.25
+   },
+   "input_B": {
+    "身高（默认姿态候选）": 1.88
+   },
+   "output_A": {
+    "mesh": [
+     2858,
+     3206,
+     "eadcfef97917d01f72122b9c35e28dbaebc2a26ad467e1c3eb3ed63a69ccf43d",
+     {
+      "UVMap": [
+       12012,
+       [
+        [
+         0.035714,
+         1.0
+        ]
+       ],
+       "ae791012aba8b6d4"
+      ],
+      "position": [
+       2858,
+       [
+        [
+         0.0,
+         0.0,
+         0.606481
+        ]
+       ],
+       "35ac10690d53acd8"
+      ],
+      "sharp_face": [
+       3206,
+       [
+        true
+       ],
+       "9714e4a3a98d37f5"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     2858,
+     3206,
+     "8f5f20db70ab084dd13524fa197335359346e92ee9ad3e292532a7503913604c",
+     {
+      "UVMap": [
+       12012,
+       [
+        [
+         0.035714,
+         1.0
+        ]
+       ],
+       "ae791012aba8b6d4"
+      ],
+      "position": [
+       2858,
+       [
+        [
+         0.0,
+         0.0,
+         0.912148
+        ]
+       ],
+       "944f1343ae5b20d2"
+      ],
+      "sharp_face": [
+       3206,
+       [
+        true
+       ],
+       "9714e4a3a98d37f5"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  },
+  "XL_贝塞尔曲面": {
+   "public_inputs": 32,
+   "default_job": 8673,
+   "test_job": 8674,
+   "modifier": "M21",
+   "node": "N21",
+   "revision": "20261214-source60-content-compat-bezier-grid-v4-v1559",
+   "input_A": {
+    "横向点数": 11
+   },
+   "input_B": {
+    "横向点数": 16
+   },
+   "output_A": {
+    "mesh": [
+     264,
+     230,
+     "7fdb1fc7537e7a5fd3903e636eedf83c8673d2483af527172881ba8955bd341f",
+     {
+      "UVMap": [
+       920,
+       [
+        [
+         0.0,
+         0.0
+        ]
+       ],
+       "558171e2541b4d4b"
+      ],
+      "position": [
+       264,
+       [
+        [
+         -2.0,
+         0.0,
+         -2.0
+        ]
+       ],
+       "1ad5ff1fe22d4774"
+      ],
+      "sharp_face": [
+       230,
+       [
+        true
+       ],
+       "12938b84b849d3f3"
+      ]
+     }
+    ]
+   },
+   "output_B": {
+    "mesh": [
+     384,
+     345,
+     "521749eeec5b64f167452c120f506bf425e35cabd7c3892fdac6bdde75766315",
+     {
+      "UVMap": [
+       1380,
+       [
+        [
+         0.0,
+         0.0
+        ]
+       ],
+       "31cd280ead61410f"
+      ],
+      "position": [
+       384,
+       [
+        [
+         -2.0,
+         0.0,
+         -2.0
+        ]
+       ],
+       "f114e68e9e28228f"
+      ],
+      "sharp_face": [
+       345,
+       [
+        true
+       ],
+       "5de6c9d3301e6efd"
+      ]
+     }
+    ]
+   },
+   "independent_reopen": true,
+   "match": true
+  }
+ }
+}

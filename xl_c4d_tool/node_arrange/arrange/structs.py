@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-from __future__ import annotations
-
 import ctypes
 import platform
 
@@ -26,6 +24,8 @@ class bNodeSocketRuntime(ctypes.Structure):
     if platform.system() == 'Windows':
         _pad0: ctypes.c_char * 8
     declaration: ctypes.c_void_p
+    if bpy.app.version >= (5, 2, 0):
+        identifier_ustr: ctypes.c_char * 8
     changed_flag: ctypes.c_uint32
     total_inputs: ctypes.c_short
     if bpy.app.version >= (5, 0, 0):
@@ -71,4 +71,4 @@ class bNodeSocket(ctypes.Structure):
 
 
 for cls in (bNodeStack, bNodeSocketRuntime, bNodeSocket):
-    cls._fields_ = [(k, eval(v)) for k, v in cls.__annotations__.items()]
+    cls._fields_ = list(cls.__annotations__.items())

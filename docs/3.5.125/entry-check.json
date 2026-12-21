@@ -1,0 +1,651 @@
+{
+  "status": "passed",
+  "blender": "5.3.1",
+  "version": [
+    3,
+    5,
+    125
+  ],
+  "roots": 69,
+  "public_inputs": 1184,
+  "rows": [
+    {
+      "root": "C4D_圆柱",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_圆柱",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_圆柱",
+      "public_inputs": 8,
+      "all_inputs": 16
+    },
+    {
+      "root": "C4D_圆环",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_圆环",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_圆环",
+      "public_inputs": 6,
+      "all_inputs": 13
+    },
+    {
+      "root": "C4D_圆盘",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_圆盘",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_圆盘",
+      "public_inputs": 9,
+      "all_inputs": 9
+    },
+    {
+      "root": "C4D_圆锥",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_圆锥",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_圆锥",
+      "public_inputs": 12,
+      "all_inputs": 23
+    },
+    {
+      "root": "C4D_平面",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_平面",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_平面",
+      "public_inputs": 6,
+      "all_inputs": 6
+    },
+    {
+      "root": "C4D_柏拉图体",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_柏拉图体",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_柏拉图体",
+      "public_inputs": 4,
+      "all_inputs": 4
+    },
+    {
+      "root": "C4D_样条_N边形",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_N边形",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_N边形",
+      "public_inputs": 11,
+      "all_inputs": 11
+    },
+    {
+      "root": "C4D_样条_圆形",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_圆形",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_圆形",
+      "public_inputs": 13,
+      "all_inputs": 18
+    },
+    {
+      "root": "C4D_样条_弧形",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_弧形",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_弧形",
+      "public_inputs": 14,
+      "all_inputs": 16
+    },
+    {
+      "root": "C4D_样条_星形",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_星形",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_星形",
+      "public_inputs": 13,
+      "all_inputs": 13
+    },
+    {
+      "root": "C4D_样条_矩形",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_矩形",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_矩形",
+      "public_inputs": 11,
+      "all_inputs": 11
+    },
+    {
+      "root": "C4D_样条_花形",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_花形",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_花形",
+      "public_inputs": 13,
+      "all_inputs": 15
+    },
+    {
+      "root": "C4D_样条_螺旋",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_螺旋",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_螺旋",
+      "public_inputs": 15,
+      "all_inputs": 16
+    },
+    {
+      "root": "C4D_样条_齿轮",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_样条_齿轮",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_样条_齿轮",
+      "public_inputs": 15,
+      "all_inputs": 15
+    },
+    {
+      "root": "C4D_油罐",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_油罐",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_油罐",
+      "public_inputs": 8,
+      "all_inputs": 13
+    },
+    {
+      "root": "球体",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "球体",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "球体",
+      "public_inputs": 4,
+      "all_inputs": 4
+    },
+    {
+      "root": "C4D_立方体",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_立方体",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_立方体",
+      "public_inputs": 11,
+      "all_inputs": 11
+    },
+    {
+      "root": "C4D_管",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_管",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_管",
+      "public_inputs": 9,
+      "all_inputs": 20
+    },
+    {
+      "root": "C4D_胶囊",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_胶囊",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_胶囊",
+      "public_inputs": 8,
+      "all_inputs": 13
+    },
+    {
+      "root": "C4D_金字塔",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_金字塔",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_金字塔",
+      "public_inputs": 4,
+      "all_inputs": 4
+    },
+    {
+      "root": "XL_克隆_对象",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆_对象",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆_对象",
+      "public_inputs": 55,
+      "all_inputs": 73
+    },
+    {
+      "root": "XL_克隆_放射",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆_放射",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆_放射",
+      "public_inputs": 60,
+      "all_inputs": 62
+    },
+    {
+      "root": "XL_克隆_沿样条",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆_沿样条",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆_沿样条",
+      "public_inputs": 63,
+      "all_inputs": 66
+    },
+    {
+      "root": "XL_克隆_线性",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆_线性",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆_线性",
+      "public_inputs": 51,
+      "all_inputs": 54
+    },
+    {
+      "root": "XL_克隆_网格",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆_网格",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆_网格",
+      "public_inputs": 51,
+      "all_inputs": 59
+    },
+    {
+      "root": "XL_克隆_蜂窝",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆_蜂窝",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆_蜂窝",
+      "public_inputs": 60,
+      "all_inputs": 68
+    },
+    {
+      "root": "XL_克隆转矩阵",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆转矩阵",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆转矩阵",
+      "public_inputs": 2,
+      "all_inputs": 3
+    },
+    {
+      "root": "XL_克隆镜像",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_克隆镜像",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_克隆镜像",
+      "public_inputs": 7,
+      "all_inputs": 8
+    },
+    {
+      "root": "XL_公式域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_公式域 · spatial candidate",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_公式域 · spatial candidate",
+      "public_inputs": 43,
+      "all_inputs": 47
+    },
+    {
+      "root": "XL_分裂实例",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_分裂实例",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_分裂实例",
+      "public_inputs": 4,
+      "all_inputs": 4
+    },
+    {
+      "root": "XL_图像域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_图像域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_图像域",
+      "public_inputs": 29,
+      "all_inputs": 34
+    },
+    {
+      "root": "XL_域修改_反转",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_域修改_反转",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_域修改_反转",
+      "public_inputs": 8,
+      "all_inputs": 12
+    },
+    {
+      "root": "XL_域修改_映射范围",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_域修改_映射范围",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_域修改_映射范围",
+      "public_inputs": 11,
+      "all_inputs": 15
+    },
+    {
+      "root": "XL_域修改_曲线",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_域修改_曲线",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_域修改_曲线",
+      "public_inputs": 9,
+      "all_inputs": 9
+    },
+    {
+      "root": "XL_域修改_色板",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_域修改_色板",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_域修改_色板",
+      "public_inputs": 8,
+      "all_inputs": 10
+    },
+    {
+      "root": "XL_域修改_量化",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_域修改_量化",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_域修改_量化",
+      "public_inputs": 8,
+      "all_inputs": 12
+    },
+    {
+      "root": "XL_域修改_钳制",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_域修改_钳制",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_域修改_钳制",
+      "public_inputs": 11,
+      "all_inputs": 15
+    },
+    {
+      "root": "XL_基础域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_基础域 [本层可编辑轮廓]",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_基础域",
+      "public_inputs": 62,
+      "all_inputs": 67
+    },
+    {
+      "root": "XL_声音域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_声音域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_声音域",
+      "public_inputs": 18,
+      "all_inputs": 20
+    },
+    {
+      "root": "XL_实例",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_实例",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_实例",
+      "public_inputs": 7,
+      "all_inputs": 7
+    },
+    {
+      "root": "XL_实例化",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_实例化",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_实例化",
+      "public_inputs": 4,
+      "all_inputs": 4
+    },
+    {
+      "root": "XL_对象邻近域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_对象邻近域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_对象邻近域",
+      "public_inputs": 21,
+      "all_inputs": 23
+    },
+    {
+      "root": "XL_弯曲",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_弯曲",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_弯曲",
+      "public_inputs": 9,
+      "all_inputs": 9
+    },
+    {
+      "root": "XL_扫描",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_扫描",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_扫描",
+      "public_inputs": 14,
+      "all_inputs": 24
+    },
+    {
+      "root": "XL_扭曲",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_扭曲",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_扭曲",
+      "public_inputs": 6,
+      "all_inputs": 6
+    },
+    {
+      "root": "XL_挤压",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_挤压",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_挤压",
+      "public_inputs": 14,
+      "all_inputs": 32
+    },
+    {
+      "root": "收缩包裹",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "收缩包裹",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "收缩包裹",
+      "public_inputs": 8,
+      "all_inputs": 8
+    },
+    {
+      "root": "XL_放样",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_放样",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_放样",
+      "public_inputs": 13,
+      "all_inputs": 33
+    },
+    {
+      "root": "XL_斜切",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_斜切",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_斜切",
+      "public_inputs": 9,
+      "all_inputs": 9
+    },
+    {
+      "root": "XL_旋转",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_旋转",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_旋转",
+      "public_inputs": 12,
+      "all_inputs": 18
+    },
+    {
+      "root": "XL_时间域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_时间域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_时间域",
+      "public_inputs": 20,
+      "all_inputs": 23
+    },
+    {
+      "root": "XL_样条域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_样条域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_样条域",
+      "public_inputs": 22,
+      "all_inputs": 45
+    },
+    {
+      "root": "XL_样条约束",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_样条约束",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_样条约束",
+      "public_inputs": 10,
+      "all_inputs": 19
+    },
+    {
+      "root": "XL_步进域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_步进域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_步进域",
+      "public_inputs": 17,
+      "all_inputs": 19
+    },
+    {
+      "root": "XL_浮雕",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_浮雕",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_浮雕",
+      "public_inputs": 11,
+      "all_inputs": 18
+    },
+    {
+      "root": "XL_混合域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_混合域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_混合域",
+      "public_inputs": 19,
+      "all_inputs": 19
+    },
+    {
+      "root": "XL_爆炸",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_爆炸",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_爆炸",
+      "public_inputs": 11,
+      "all_inputs": 11
+    },
+    {
+      "root": "XL_粒子发射",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_粒子发射",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_粒子发射",
+      "public_inputs": 30,
+      "all_inputs": 30
+    },
+    {
+      "root": "XL_置换",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_置换",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_置换",
+      "public_inputs": 17,
+      "all_inputs": 22
+    },
+    {
+      "root": "XL_膨胀",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_膨胀",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_膨胀",
+      "public_inputs": 16,
+      "all_inputs": 18
+    },
+    {
+      "root": "XL_融化",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_融化",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_融化",
+      "public_inputs": 18,
+      "all_inputs": 29
+    },
+    {
+      "root": "XL_融球",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_融球",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_融球",
+      "public_inputs": 13,
+      "all_inputs": 21
+    },
+    {
+      "root": "XL_运动挤压",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_运动挤压",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_运动挤压",
+      "public_inputs": 7,
+      "all_inputs": 7
+    },
+    {
+      "root": "XL_运动文本",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_运动文本",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_运动文本",
+      "public_inputs": 13,
+      "all_inputs": 18
+    },
+    {
+      "root": "XL_锥化",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_锥化",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_锥化",
+      "public_inputs": 8,
+      "all_inputs": 8
+    },
+    {
+      "root": "XL_随机域",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_随机域",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_随机域",
+      "public_inputs": 40,
+      "all_inputs": 43
+    },
+    {
+      "root": "XL_球化",
+      "modifier_entry": "object.xl_apply_c4d_node_group",
+      "modifier_group": "XL_球化",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_球化",
+      "public_inputs": 7,
+      "all_inputs": 7
+    },
+    {
+      "root": "C4D_人形素体",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "C4D_人形素体",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "C4D_人形素体",
+      "public_inputs": 2,
+      "all_inputs": 3
+    },
+    {
+      "root": "XL_贝塞尔曲面",
+      "modifier_entry": "object.xl_create_primitive",
+      "modifier_group": "XL_贝塞尔曲面",
+      "node_entry": "node.xl_place_asset_group",
+      "node_group": "XL_贝塞尔曲面",
+      "public_inputs": 32,
+      "all_inputs": 38
+    }
+  ],
+  "errors": {},
+  "installed": {
+    "hash": "9223c6a374542ad5d653a74882e3696cda78c019bac856c94f2d5076e8e179fb",
+    "app": "5.3.1",
+    "version": "3.5.125",
+    "module": "bl_ext.user_default.xl_c4d_tool",
+    "files": 380,
+    "entries": 118,
+    "native_groups": 9,
+    "networkx": "3.4.2",
+    "layout_enabled": true
+  },
+  "entry_test_package_sha256": "bf020ea7928429c46468faba5b54672ece8fac340f53488a3d022e63d8e44fa5",
+  "changed_since_entry_test": [
+    "xl_oc_masks/XL_OC_Assets.blend",
+    "xl_oc_masks/__init__.py"
+  ]
+}

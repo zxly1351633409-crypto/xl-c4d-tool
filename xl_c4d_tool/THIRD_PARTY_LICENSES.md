@@ -19,16 +19,16 @@
 
 - 原作者：Physical Addons
 - 许可：GPL-3.0-or-later
-- 集成位置：`物理天空/`
-- 原始许可证：`物理天空/PSA_LICENSE.md`
+- 开发引用位置：`references/third_party/physical_sky/`（不进入插件安装包）
+- 原始许可证：`references/third_party/physical_sky/PSA_LICENSE.md`
 - 用途：提供 PSA 大气、云、星空与物理天空节点组资产及预设。
 - 本项目状态：3D 视图内置物理天空入口已移除；相关文件是否继续进入公开包，仍须在发布白名单中按实际调用关系复核。
 
 ### QRemeshify / QuadWild / QuadPatches
 
-- 集成位置：`重拓扑/`
+- 集成位置：`retopology/`
 - 用途：四边重拓扑工作流。
-- 详细来源、作者、许可证与随附二进制说明：`重拓扑/THIRD_PARTY_LICENSES.md`。
+- 详细来源、作者、许可证与随附二进制说明：`retopology/THIRD_PARTY_LICENSES.md`。
 
 公开包若包含重拓扑模块，必须同时包含其完整许可文件，并再次确认目标平台二进制与源码提供方式满足相应许可证要求。
 
@@ -74,21 +74,6 @@ Cashew Nodes 是设计研究参考，不代表 Cashew 团队认可、维护或�
 
 当前开发母版尚未放入经过整体兼容性审查的顶层许可证，因此在完成该步骤前，不应把整个目录标记为已可公开发布。
 
-## 5. 完整开发版说明与免责
+## 5. 商标与非隶属说明
 
-本仓库上传的是 xl_c4d_tool 的完整开发版（Full Development Version）。与受控发布的「公开核心包」不同，完整版包含以下在许可审核中尚未闭环的模块：
-
-| 模块 | 内容 | 来源参考 |
-|---|---|---|
-| `material_nodes/` | PF Hardshell 材质节点、BL/PF 材质组 | 商业购买资产，仅本地研究使用 |
-| `物理天空/` | Physical Starlight and Atmosphere 1.8.3 资产和预设 | Physical Addons，GPL-3.0，顶层入口已移除 |
-| `icons/` | 功能图标 | 项目自建与参考研究 |
-| `logs/` | 开发日志 | 项目自身 |
-| `node_arrange/` | 节点自动排列 | Leonardo Pike-Excell，许可待最终确认 |
-| `node_to_code/` | 节点转 Python 代码 | 项目自研 |
-
-**免责声明：** 以上模块的部分内容在研究或集成过程中参考了第三方项目。如果任何原作者认为本仓库的对应功能存在不当使用，请通过 GitHub Issues 联系，我们将在核实后立即下架对应功能或模块。本仓库无意侵犯任何版权或商标权，保留的所有第三方署名不代表该第三方认可或支持本项目。
-
-## 6. 商标与非隶属说明
-
-Cinema 4D 和 C4D 是其各自权利人的商标；Blender 及其标识属于其相应权利人。`xl_c4d_tool` 是独立开发项目，与 Maxon、Blender Foundation、Cashew Nodes、Node Preview、PF Hardshell、Physical Addons 或上述第三方作者不存在官方隶属、赞助或背书关系。
+Cinema 4D 和 C4D 是其各自权利人的商标；Blender 及其标识属于其相应权利人。`xl_c4d_tool` 是独立开发项目，与 Maxon、Blender Foundation、Cashew Nodes、Node Preview 或上述第三方作者不存在官方隶属、赞助或背书关系。

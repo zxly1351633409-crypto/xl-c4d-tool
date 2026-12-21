@@ -8,7 +8,9 @@ from .utils.node_discovery import get_category_color_prop_name, get_node_data
 
 
 class XL_C4D_Tool_AddonPreferences(bpy.types.AddonPreferences):
-    bl_idname = "xl_c4d_tool"
+    # Legacy add-on: xl_c4d_tool
+    # Blender extension: bl_ext.<repository>.xl_c4d_tool
+    bl_idname = __package__
 
     node_show_in_t_panel: bpy.props.BoolProperty(
         name="在 T 面板显示快捷节点", default=True,
@@ -183,7 +185,7 @@ class XL_C4D_Tool_AddonPreferences(bpy.types.AddonPreferences):
         info.label(text="3D 视图 > N > c4d小工具：节点组赋予、修改器栈、重拓扑与常用工具")
         info.label(text="节点编辑器：彩色折叠分类 + 搜索 + 收藏/最近 + 鼠标跟随放置")
         info.label(text="节点组右键：查看节点组描述")
-        info.label(text="xl_c4d_tool v3.4.0 · Blender 5.1")
+        info.label(text="xl_c4d_tool v3.5.110 · Blender 5.2")
 
 
 def _install_category_color_properties():

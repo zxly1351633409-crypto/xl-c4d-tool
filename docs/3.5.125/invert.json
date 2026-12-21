@@ -1,0 +1,139 @@
+{
+ "XL_步进域": {
+  "job": 8683,
+  "off": [
+   0.0,
+   0.0,
+   0.0,
+   0.2,
+   0.6,
+   1.0
+  ],
+  "on": [
+   1.0,
+   0.6,
+   0.2,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "parameters": {
+   "反转": true,
+   "图层不透明度": 100.0,
+   "图层混合模式": "Normal",
+   "启用索引步进兼容": true,
+   "启用索引内部衰减": true
+  },
+  "logs": [
+   {
+    "tag": "mainscatter8683save",
+    "receipt": "6572fe216e0ce1a36d198ff4e1b7d2c4c76ffde917d57ed1785de4d6e5a6be77",
+    "pid": 48044,
+    "digest": "6a04d7588de2c8e36ee556ba55609fbb9d99f255684d7ea03a203fd3d671ec90",
+    "scene": "e85d659a875d80aa38fb21bbcbe4eab7e5d3cd0c44798dfc3a404de1d03cb910"
+   },
+   {
+    "tag": "mainscatter8683cold",
+    "receipt": "0b72c11a4c67f522c4b003128b876c2af867c1ed2426b5e6f5ad148fe6fd34dc",
+    "pid": 47188,
+    "digest": "b314b584d2e59764edb821582a321c604580a9677d4e1992ff66c9d21da74a08",
+    "scene": "e85d659a875d80aa38fb21bbcbe4eab7e5d3cd0c44798dfc3a404de1d03cb910"
+   }
+  ]
+ },
+ "XL_声音域": {
+  "job": 8683,
+  "off": [
+   0.971502,
+   0.971502,
+   0.971502,
+   0.971502,
+   0.971502,
+   0.971502
+  ],
+  "on": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "parameters": {
+   "声音烘焙物体": "Sound layer FCurve control",
+   "反转": true,
+   "图层不透明度": 100.0,
+   "图层混合模式": "Normal",
+   "启用声音域全组件图层兼容（实验）": true,
+   "启用声音域重映射（实验）": true
+  },
+  "logs": [
+   {
+    "tag": "mainscatter8683save",
+    "receipt": "6572fe216e0ce1a36d198ff4e1b7d2c4c76ffde917d57ed1785de4d6e5a6be77",
+    "pid": 48044,
+    "digest": "6a04d7588de2c8e36ee556ba55609fbb9d99f255684d7ea03a203fd3d671ec90",
+    "scene": "e85d659a875d80aa38fb21bbcbe4eab7e5d3cd0c44798dfc3a404de1d03cb910"
+   },
+   {
+    "tag": "mainscatter8683cold",
+    "receipt": "0b72c11a4c67f522c4b003128b876c2af867c1ed2426b5e6f5ad148fe6fd34dc",
+    "pid": 47188,
+    "digest": "b314b584d2e59764edb821582a321c604580a9677d4e1992ff66c9d21da74a08",
+    "scene": "e85d659a875d80aa38fb21bbcbe4eab7e5d3cd0c44798dfc3a404de1d03cb910"
+   }
+  ]
+ },
+ "XL_基础域": {
+  "job": 8684,
+  "off": [
+   0.105,
+   0.266875,
+   0.42875,
+   0.590625,
+   0.7525,
+   0.914375
+  ],
+  "on": [
+   0.3075,
+   0.383125,
+   0.45875,
+   0.534375,
+   0.61,
+   0.685625
+  ],
+  "parameters": {
+   "反转": true,
+   "图层不透明度": 37.5,
+   "图层混合模式": "Normal",
+   "C4D反转兼容": true,
+   "域类型": "Linear Field",
+   "C4D线性长度": 1.0,
+   "C4D完整矩阵控制器兼容（候选）": true,
+   "线性单层强度兼容（候选）": true,
+   "联动层可见度兼容": true,
+   "C4D无重映射兼容": false,
+   "C4D图层叠加兼容": true,
+   "域控制器": "Field control",
+   "隐藏界面辅助": true,
+   "自定义域名称": "XL_TEST",
+   "C4D命名域兼容": true
+  },
+  "logs": [
+   {
+    "tag": "mainscatter8684save",
+    "receipt": "b523fa6700536d98bee01653b6b82c155e4340a824ad1b1dc4be4589923ff965",
+    "pid": 43768,
+    "digest": "7c2ecacf96599c6c3afef67b71dccc572e0320a92de790f5132f4896db85c135",
+    "scene": "b27f45b8b12b114536d9af3ab5ca96025dee43791f92f87d6490105fe15cc02e"
+   },
+   {
+    "tag": "mainscatter8684cold",
+    "receipt": "ef469a81dade6ecfaf2aff91aaa8759e9a03d3d28321810e93717ef56c5c9a64",
+    "pid": 43292,
+    "digest": "095a479f6e04b96fa6bb834494890924965882b07fd05ab092797b7d6a774721",
+    "scene": "b27f45b8b12b114536d9af3ab5ca96025dee43791f92f87d6490105fe15cc02e"
+   }
+  ]
+ }
+}

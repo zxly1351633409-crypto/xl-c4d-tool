@@ -1,0 +1,3637 @@
+{
+  "schema": "xl-c4d-asset-metadata/v1",
+  "groups": [
+    {
+      "author": "",
+      "description": "C4D 风格参数化圆柱生成器：可控制半径、高度、高度/旋转/封顶分段与平滑着色。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆柱",
+      "revision": "20261214-source60-content-compat-cylinder-v9-v1390",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆柱"
+      ]
+    },
+    {
+      "author": "",
+      "description": "圆环：六轴方向，默认C4D+Y对应Blender局部+Z；保留环半径、管半径、两种分段、平滑与原UV。方向只改变生成几何；切片尚未提供，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆环",
+      "revision": "20261214-source60-content-compat-torus-v12-v1390",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆环"
+      ]
+    },
+    {
+      "author": "",
+      "description": "圆盘：沿用六轴方向、内外半径、分段、平滑与UV；新增切片开关及起点、终点。切片默认关闭，关闭时保持原圆盘行为。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆盘",
+      "revision": "20261101-disc-slice-center-cont116-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆盘"
+      ]
+    },
+    {
+      "author": "",
+      "description": "圆锥切片兼容候选：保持旧圆锥默认输出；切片仅对三组已验证参数启用，其他输入使用旧路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆锥",
+      "revision": "20261214-source60-content-compat-cone-v15-v1396",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆锥"
+      ]
+    },
+    {
+      "author": "",
+      "description": "平面：六轴方向，默认C4D+Y对应Blender局部+Z；保留宽高、两种分段、平滑与原UV。方向只改变生成几何，物体变换及旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_平面",
+      "revision": "20261028-plane-native-six-direction-menu-r105",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "平面"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格参数化生成器「柏拉图体」：通过中文修改器接口控制类型、半径、分段与着色；补充四面体、六面体、八面体、十二面体、二十面体及碳原子分段6。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_柏拉图体",
+      "revision": "20261102-platonic-carbonN6-cont116-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "柏拉图体"
+      ]
+    },
+    {
+      "author": "",
+      "description": "N边形样条：新建直接使用已验证的非圆角自动适应或无插值直边闭环；原生分支修正平面标签与Blender物理平面一致。保留反转、半径、边数、圆角与插值艺术控件，其他模式保持原实现，旧实例不迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_N边形",
+      "revision": "20261027-ngon-native-default-physical-plane-r96",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "弧形样条：新建直接使用已验证的无插值Bezier控制点路径；保留扇形、半径、起止角、平面、反转、圆角与插值等艺术控件，其他模式沿原实现。非扇形开弧五点、扇形闭合六点，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_弧形",
+      "revision": "20261214-source60-content-compat-arc-v10-v1403",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "星形样条：新建直接使用已验证的非圆角、自动适应或无插值线性闭环路径；保留半径、内径、点数、扭曲、平面、反转、圆角与插值等艺术控件，其余输入沿原支持门控回退。旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_星形",
+      "revision": "20261027-star-native-default-interface-r97",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "矩形样条：新建直接使用已验证的正宽高、非圆角自动适应或无插值四点闭环路径；保留平面、反转、宽高、圆角与插值等艺术控件，其他模式沿原实现。旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_矩形",
+      "revision": "20261027-rectangle-native-default-interface-r96",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "花形样条：新建直接使用已验证的无插值控制点和自然插值求值采样路径；原自动适应默认、其他插值及扭曲/圆角回退保持。保留全部艺术控件，旧保存实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_花形",
+      "revision": "20261214-source60-content-compat-flower-sampling-v7-v1403",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "油罐：六轴方向，默认+Y对应Blender局部+Z；保留总高度、封盖高度、分段和平滑。方向只调整生成结果，不改变物体变换。切片尚未提供，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_油罐",
+      "revision": "20261214-source60-content-compat-oiltank-v11-v1390",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "油罐"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格参数化生成器「球体」：通过中文修改器接口生成几何并控制细分与着色。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_球体",
+      "revision": "20261027-sphere-native-default-interface-r88",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "球体"
+      ]
+    },
+    {
+      "author": "",
+      "description": "立方体：分离表面关闭保留原网格；开启输出六个独立几何实例，编辑网格需先实现实例。圆角默认关闭；仅用于未分离表面，半径须大于零且小于最短边的一半。分离表面开启或圆角参数无效时保留原输出。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_立方体",
+      "revision": "20261102-cube-fillet-defaultfalse-nativeUV-cont116-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "立方体"
+      ]
+    },
+    {
+      "author": "",
+      "description": "管体生成器：创建空心圆管，保留原参数与兼容开关；UV兼容路径修正侧壁与端盖的映射方向。当前新增验证范围为0.7/0.3/0.9米、旋转4段、高度1段。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_管",
+      "revision": "20261214-source60-content-compat-tube-v29-v1390",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "管"
+      ]
+    },
+    {
+      "author": "",
+      "description": "胶囊：六轴方向，默认+Y对应Blender局部+Z；保留尺寸、分段、顶底盖和字段输出。方向只调整生成结果，不改变物体变换。切片尚未提供，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_胶囊",
+      "revision": "20261214-source60-content-compat-capsule-v15-v1390",
+      "tags": []
+    },
+    {
+      "author": "",
+      "description": "金字塔：六轴方向菜单，默认C4D +Y对应Blender局部+Z；尺寸按C4D XYZ、Y为高度，保留分段和平滑。方向只改变生成几何，物体变换和旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_金字塔",
+      "revision": "20261028-pyramid-native-six-direction-menu-r104",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "金字塔"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "对象克隆：新增逐克隆位置、HPB旋转和带符号缩放；共享/实现输出及原艺术路径保留。旧保存实例保持原根。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_对象",
+      "revision": "20261214-source60-content-compat-object-clone-v33-v1467",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "放射克隆：每个克隆的位置、HPB旋转与带符号缩放。保留原分布布局与几何输出；旧保存实例保留原路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_放射",
+      "revision": "20261220-radial-display-v8447",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "C4D MoGraph 风格「克隆 · 沿样条」：生成或处理克隆实例，支持中文分区接口与视口代理。\n新增基础位置、C4D HPB旋转和带符号基础缩放；默认0/0/1保留旧输出。原生受限验证：闭合POLY四点、7个自身克隆、owner/path恒等、未对齐、已审signed PHS。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_沿样条",
+      "revision": "20261214-source60-content-compat-spline-clone-v32-v1467",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "线性克隆：每个克隆的位置、HPB旋转与带符号缩放。保留Step-End布局、几何输出和原视口渲染支持门；旧保存实例保留原路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_线性",
+      "revision": "20261214-source60-content-compat-linear-hpb-v47-v1426",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "网格克隆：新增每个克隆的位置、HPB旋转与缩放，保持原分布布局和几何输出方式。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_网格",
+      "revision": "20261214-grid-curve-rank-v1454",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261220-honey-display-v8440",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-linear-sanitize-v5527",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "XL C4D 工具节点组「对称」：使用中文接口完成对应的生成、建模或动画处理。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "e68dae2c-acd7-5f62-b0dc-e2e07b51c69f",
+      "name": "XL_对称",
+      "revision": "3.5.7-single-object-fixed-centre",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "对称",
+        "几何节点",
+        "建模生成器"
+      ]
+    },
+    {
+      "author": "",
+      "description": "弯曲变形：强度角度、方向、尺寸、保持长度、四起点与范围模式；默认宿主局部空间，可选择控制对象完整世界变换。方向按右手坐标与 C4D 同值对应，旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_弯曲",
+      "revision": "20261027-bend-native-local-controller-direction-r94",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "弯曲"
+      ]
+    },
+    {
+      "author": "",
+      "description": "扭曲变形：默认宿主局部空间；可启用控制对象并绑定其完整世界变换，未指定时为世界原点。角度方向与右手坐标下的原生 C4D 输入一致。旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_扭曲",
+      "revision": "20261031-twist-native-interface115-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "扭曲"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「收缩包裹」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_收缩包裹",
+      "revision": "20261024-shrinkwrap-lazy-r4",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "收缩包裹"
+      ]
+    },
+    {
+      "author": "",
+      "description": "斜切变形：直接调整强度、角度、曲率、尺寸与范围模式；默认宿主局部空间，可选择控制对象的完整世界变换。角度按右手坐标与 C4D 同值对应，旧工程实例保持。圆角候选默认关闭；除原有模式0和1的两组有限输入外，拟支持一组有限模式2候选：C4D 原生尺寸 (240,300,180) cm、强度 0.537、角度 +0.413 rad、曲率 0.29；对应 Blender 当前界面尺寸 (2.4,1.8,3.0) m、强度 53.7、角度 +0.413 rad、曲率 29.0，模式2且无控制对象。另有第二组受限模式2候选：C4D 原生尺寸 (315,220,265) cm、强度 -0.421、角度 -0.287 rad、曲率 0.63；对应 Blender 界面尺寸 (3.15,2.65,2.2) m、强度 -42.1、角度 -0.287 rad、曲率 63.0，模式2且无控制对象。其他条件回旧路径，不代表任意模式2、坐标或参数。 另有受限控制平移候选：仅第二组模式2参数、owner 世界单位矩阵、控制对象世界平移 (0.17,-0.23,-0.11) 米且圆角开启；控制对象为空、圆角关闭、参数相邻 Float32 值或其他条件回旧路径，不代表任意坐标系、一般控制对象、UV 或 Phong 等价。 另有限旋转候选仅针对第二组参数、owner 世界单位矩阵和已验控制对象世界矩阵：[[7.549790126404332e-08,0,-1,0.17000000178813934],[0,1,0,-0.23000000417232513],[1,0,7.549790126404332e-08,-0.10999999940395355],[0,0,0,1]]，圆角开启；该值为实际 Blender RNA 矩阵，不代表任意90度或任意坐标系。 该已验旋转矩阵的第二行第二列仅可为 1 或 2；单独平移候选仍仅限该位置为 1。除此以外不代表任意缩放或坐标系。 另有复合坐标候选，仅第二组模式2参数、圆角开启且以下实际 Blender 世界矩阵精确匹配并可逆：owner=[[1.25,0.0,0.0,0.3700000047683716],[0.0,1.5,0.0,-0.1899999976158142],[0.0,0.0,0.75,-0.23000000417232513],[0.0,0.0,0.0,1.0]]；控制对象=[[5.662342772438933e-08,0.0,-1.25,0.5824999809265137],[0.0,3.0,0.0,-0.5350000262260437],[0.75,0.0,9.437237480369731e-08,-0.3125],[0.0,0.0,0.0,1.0]]。其他坐标与参数仍走旧路径，不代表任意层级或矩阵。 另有受限负缩放候选：仅第二组模式2参数，C4D 尺寸 (315,220,265) cm、强度 -0.421、角度 -0.287 rad、曲率 0.63；Blender 界面尺寸 (3.15,2.65,2.2) m、强度 -42.1、角度 -0.287 rad、曲率 63，圆角开启、控制对象非空且两个变换均可逆；仅以下实际世界矩阵：owner=[[1.25,0.0,0.0,0.3700000047683716],[0.0,1.5,0.0,-0.1899999976158142],[0.0,0.0,0.75,-0.23000000417232513],[0.0,0.0,0.0,1.0]]；控制对象=[[-5.662342772438933e-08,-3.735172834210313e-16,-1.25,0.5824999809265137],[0.0,-3.0,1.5563219260216984e-16,-0.5350000262260437],[0.75,-2.819977049950829e-23,-9.437237480369731e-08,-0.3125],[0.0,0.0,0.0,1.0]]。保留原先平移、旋转和正缩放路径，不代表任意负缩放、任意父级、UV 或 Phong 等价。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_斜切",
+      "revision": "20261104-shear-parent-negative-z2-candidate-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "斜切"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「样条约束」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_样条约束",
+      "revision": "20261214-constraint-negative-fit-v953",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条约束"
+      ]
+    },
+    {
+      "author": "",
+      "description": "XL C4D 工具节点组「样条蒙版」：使用中文接口完成对应的生成、建模或动画处理。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_样条蒙版",
+      "revision": "20261027-spline-mask-semantic-mode-menu-r8",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条蒙版"
+      ]
+    },
+    {
+      "author": "",
+      "description": "XL C4D 工具节点组「浮雕」：使用中文接口完成对应的生成、建模或动画处理。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_浮雕",
+      "revision": "20261214-source60-content-compat-relief-float-twolevel-v1559",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "浮雕"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「爆炸」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_爆炸",
+      "revision": "20261024-explosion-topology-guard-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "爆炸"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「膨胀」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_膨胀",
+      "revision": "20261214-source60-content-compat-inflate-affine-v1-v1559",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "膨胀"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「融化」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_融化",
+      "revision": "20261219-melt-wide-gradient-v5643",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "融化"
+      ]
+    },
+    {
+      "author": "",
+      "description": "锥化变形：强度、曲率、圆角与三种范围模式；默认宿主局部空间，可启用控制对象的完整世界变换。旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_锥化",
+      "revision": "20261031-taper-native-interface115-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "锥化"
+      ]
+    },
+    {
+      "author": "",
+      "description": "接在克隆或实例生成器之后做逐实例后处理。间距模式：线性累加为步长×索引；比例累积为步长×(1+r+…+r^(索引-1))，r 为指数底数。r=1 等距，0<r<1 间隔递减。无法以 Float32 表示的额外间距回退为零，并输出间距计算溢出；极端坐标的下游求值仍受 Float32 范围限制。这是自定义实例增强器，不代表 Cinema 4D 的三套实例资源策略。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆增强器",
+      "revision": "20261027-enhancer-spacing-stable-pair-r6c",
+      "tags": []
+    },
+    {
+      "author": "",
+      "description": "接在克隆或实例生成器之后，按六种范围权重施加位移、旋转与缩放。样条距离需要指定效果器样条；实例索引按实例序号计算，衰减半径表示索引跨度。复用已有计算核心。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "34398a38-5acf-594f-a34b-0830abd46548",
+      "name": "XL_衰减效果器",
+      "revision": "20261027-falloff-six-shape-menu-r1",
+      "tags": []
+    },
+    {
+      "author": "",
+      "description": "",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "name": "XL_球化",
+      "revision": "20261029-spherify-gn-interface112-r1",
+      "tags": []
+    },
+    {
+      "author": "",
+      "description": "默认关闭有限轮廓旋转候选；关闭或不符合条件时保持旧路径。其他控件为默认时，轮廓P1本地米坐标[(0.25,0,0),(0.48,0,0.30),(0.35,0,0.77),(0.16,0,1.21)]仅支持360°或255°且32段；轮廓P2[(0.31,0,0),(0.53,0,0.24),(0.37,0,0.86),(0.20,0,1.39)]仅支持203°且32至64段。仅限上述开放轮廓与单位矩阵，不代表任意轮廓或 C4D 通用等价。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_旋转",
+      "revision": "20261209-lathe-compound-welded-rigid-radial-offset-v23",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "旋转"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-local-returns-v8619",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格参数化生成器「球体」：通过中文修改器接口生成几何并控制细分与着色。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "球体"
+      ],
+      "name": "球体",
+      "revision": "20261029-sphere-unused-geometry-interface113-r1"
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「收缩包裹」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "收缩包裹"
+      ],
+      "name": "收缩包裹",
+      "revision": "20261030-shrinkwrap-native-interface114-r1"
+    },
+    {
+      "author": "",
+      "description": "人形素体：默认姿态与14分段的候选；身高通过统一缩放控制，已对180cm与137cm样本验证。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_人形素体",
+      "revision": "20261214-figure-sections-v1383",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "人形素体"
+      ]
+    },
+    {
+      "name": "XL_贝塞尔曲面",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "默认 3×3 二次开放贝塞尔曲面；扩展模式支持 5×3、4×4、4×3 和 3×4 开放二次B样条，默认使用标准平面。启用自定义后按行读取扩展控制点绝对坐标；每轴采样 3 至 128，不支持任意控制网或封闭曲面。12点模式开启时使用其独立网格选择。",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "贝塞尔曲面",
+        "候选"
+      ],
+      "revision": "20261214-source60-content-compat-bezier-grid-v4-v1559"
+    },
+    {
+      "name": "XL_连接",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "默认保持旧连接焊接路径；可选不超过16个网格点的非传递代表点焊接候选，仅有限样例验证，UV和法线尚未全面验证。",
+      "catalog_id": "e68dae2c-acd7-5f62-b0dc-e2e07b51c69f",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "连接"
+      ],
+      "revision": "20261104-connect-star16"
+    },
+    {
+      "name": "XL_扫描",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "默认沿用旧扫描；受限候选要求单位矩阵、无混合组件、开放 POLY3 路径 [(0,0,0),(0,-0.7,0),(0.3,-1.4,0.2)]，闭合 POLY4 截面仅限以下本地米坐标：P1 [(-0.2,0,-0.12),(0.2,0,-0.12),(0.2,0,0.12),(-0.2,0,0.12)]；P2 [(-0.13,0,-0.09),(0.24,0,-0.07),(0.18,0,0.16),(-0.11,0,0.2)]；P3 [(-0.17,0,-0.15),(0.27,0,-0.1),(0.22,0,0.13),(-0.09,0,0.22)]。宽度 1→0.5、范围 0→1、闭合线条关闭且平滑着色禁用；其他输入回退旧路径。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "扫描"
+      ],
+      "revision": "20261214-source60-content-compat-sweep-growth-v41-v1586"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-rect-atlas-v6360"
+    },
+    {
+      "name": "XL_混合域",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D Fields 风格「混合域」：组合命名域权重，并将混合结果写入自定义域属性，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "混合域"
+      ],
+      "revision": "20261105-mixfield-capture-enabled-candidate-v1"
+    },
+    {
+      "name": "XL_域修改_映射范围",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D Fields 风格「域修改 · 映射范围」：将命名域权重从输入范围映射到输出范围，并将结果写入自定义域属性，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ],
+      "revision": "20261214-source60-content-compat-numeric-v6-v1410"
+    },
+    {
+      "name": "XL_域修改_曲线",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D Fields 风格「域修改 · 曲线」：使用可编辑曲线重映射命名域权重，并将结果写入自定义域属性，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ],
+      "revision": "20261105-curvefield-once-capture-candidate-v1"
+    },
+    {
+      "name": "XL_域修改_反转",
+      "description": "C4D Fields 风格「域修改 · 反转」：反转命名域权重，并将结果写入自定义域属性，供效果器与散布系统联动。",
+      "revision": "20261214-source60-content-compat-numeric-v6-v1410",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ]
+    },
+    {
+      "name": "C4D_样条_螺旋",
+      "revision": "20261214-source60-content-compat-helix-phase-bounded-v2-v1403",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ],
+      "description": "螺旋样条：可选 C4D 原生参数化，当前验证范围为无插值、起始半径0.5米、结束半径0米、高度1米、3圈、分辨率64、Blender XY（原生 XZ）平面、不反转；默认关闭并沿用原路径。",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_公式域",
+      "revision": "20261102-formula-manual-time-cont116-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "公式域"
+      ],
+      "description": "公式域保留旧路径和序号比例候选；默认关闭的手动时间候选仅支持固定默认表达式、空子域、手动秒与倍率，不自动读取场景时间。Hard 保持旧路径，不解析任意公式。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_图像域",
+      "revision": "20261214-source60-content-compat-image-field-v5-v1550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "图像域"
+      ],
+      "description": "C4D Fields 风格「图像域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_域修改_色板",
+      "revision": "20261214-source60-content-compat-palette-v5-v1410",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ],
+      "description": "C4D Fields 风格「域修改 · 色板」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_域修改_量化",
+      "revision": "20261214-source60-content-compat-numeric-v7-v1410",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ],
+      "description": "C4D Fields 风格「域修改 · 量化」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_域修改_钳制",
+      "revision": "20261214-source60-content-compat-clamp-v10-v1410",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ],
+      "description": "C4D Fields 风格「域修改 · 钳制」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_声音域",
+      "revision": "20261214-source60-content-compat-sound-field-v4-v1550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "声音域"
+      ],
+      "description": "C4D Fields 风格「声音域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_对象邻近域",
+      "revision": "20261214-source60-content-compat-object-proximity-v16-v1550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "对象邻近域"
+      ],
+      "description": "C4D Fields 风格「对象邻近域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_布尔",
+      "revision": "20261102-boolean-split-exact-experimental116-v2",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "布尔"
+      ],
+      "description": "C4D布尔Boole: 并/差/交/补 ×精确/浮点/流形解算器; 单物体/集合操作模式; B4D+Frame+着色修复；实验布尔对象拆分默认关闭；开启仅在单物体、交集、精确解算且相对矩阵可逆时进入实验分支；浮点/流形解算保留原路径。仅两组低面立方体含旋转案例已验，其他输入未验。",
+      "catalog_id": "e68dae2c-acd7-5f62-b0dc-e2e07b51c69f",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_散布_体积分布",
+      "revision": "20261214-volume-preview-v1197",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "散布",
+        "体积分布"
+      ],
+      "description": "在封闭网格体积内按密度散布，可单独减少视口显示的实例，保留完整渲染。",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_散布_完整系统",
+      "revision": "20261214-scatter-ratio-v1003",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "散布",
+        "完整系统"
+      ],
+      "description": "C4D 风格完整散布系统：包含来源、分布、变换、遮罩、代理、LOD、负载和相机剔除。「仅视口减量」让显示百分比仅影响预览。",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_散布_边分布",
+      "revision": "20261214-edge-normal-v1329",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "散布",
+        "边分布"
+      ],
+      "description": "每条边一个实例。对齐法线默认沿用端点平滑方向。折角处可切换为相邻面的方向，孤立边保留原行为。",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_散布_随机分布",
+      "revision": "20261214-random-spacing-v1109",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "散布",
+        "随机分布"
+      ],
+      "description": "在网格表面按密度随机散布，可设最小间距、数量上限和仅视口减量。",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_散布_面分布",
+      "revision": "20261214-scatter-normal-v1314",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "散布",
+        "面分布"
+      ],
+      "description": "每面一个实例。按面积缩放时，本地面积 1 保持原尺寸，面积 4 对应两倍边长。开启「仅视口限制」可在渲染时保留全部实例。",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_散布_顶点分布",
+      "revision": "20261214-scatter-normal-v1314",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "散布",
+        "顶点分布"
+      ],
+      "description": "按顶点分布实例。开启“仅视口限制”可降低预览数量，渲染保留全部实例。",
+      "catalog_id": "00000000-0000-0000-0000-000000000000",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_时间域",
+      "revision": "20261214-source60-content-compat-time-v14-v1550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "时间域"
+      ],
+      "description": "C4D Fields 风格「时间域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_样条域",
+      "revision": "20261209-spline-protect-stable-id-alias-v5",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条域"
+      ],
+      "description": "C4D Fields 风格「样条域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_步进域",
+      "revision": "20261214-source60-content-compat-step-v10-v1550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "步进域"
+      ],
+      "description": "C4D Fields 风格「步进域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_细分曲面",
+      "revision": "20261031-subdivision-render-level115-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "细分曲面"
+      ],
+      "description": "C4D细分曲面Subdivision: 原生Catmull-Clark; 细分级别+平滑着色; B4D+Frame",
+      "catalog_id": "e68dae2c-acd7-5f62-b0dc-e2e07b51c69f",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_置换",
+      "revision": "20261214-source60-content-compat-displace-v5-v1559",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "置换"
+      ],
+      "description": "图像驱动的非破坏置换：支持 UV/位置坐标、平铺偏移、灰度或 Alpha、黑白场重映射、中心、高度、细分与方向。",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_融球",
+      "revision": "20261214-metaball-signed-grid-v1573",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "融球"
+      ],
+      "description": "C4D融球Metaball复刻: 集合输入 MeshToVolume→VolumeToMesh 有机融合; 外壳数值/体素大小/B4D按钮组/Frame注释",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_运动文本",
+      "revision": "20261214-source60-content-compat-motion-text-v6-v1559",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "运动文本"
+      ],
+      "description": "C4D运动文本MoText: 文本/字号/对齐/平面XYZ/挤出开关/厚度/字间距/行间距/曲线平直贝塞尔; B4D+Frame",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    },
+    {
+      "name": "XL_随机域",
+      "revision": "20261214-source60-content-compat-random-field-v14-v1550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "随机域"
+      ],
+      "description": "C4D Fields 风格「随机域」：生成或修改域权重，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "author": "",
+      "copyright": "",
+      "license": ""
+    }
+  ],
+  "legacy_groups": [
+    {
+      "author": "",
+      "description": "参数化圆锥与截锥，支持开闭端盖、端盖分段与UV；关闭封顶时忽略端盖分段。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆锥",
+      "revision": "20261027-cone-native-default-index-lattice-r92",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆锥"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261028-honeycomb-native-transform-panel-r107",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261209-basic-linear-raw-clip-v16-candidate",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "扭曲变形：默认宿主局部空间；可启用控制对象并绑定其完整世界变换，未指定时为世界原点。角度方向与右手坐标下的原生 C4D 输入一致。旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_扭曲",
+      "revision": "20261027-twist-native-local-controller-angle-r93",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "扭曲"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261213-extrude-author-plane-v301",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「样条约束」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_样条约束",
+      "revision": "20261208-constraint-inclusive-start-v3",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条约束"
+      ]
+    },
+    {
+      "author": "",
+      "description": "锥化变形：强度、曲率、圆角与三种范围模式；默认宿主局部空间，可启用控制对象的完整世界变换。旧工程实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_锥化",
+      "revision": "20261027-taper-native-local-controller-interface-r93",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "锥化"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-rect-plain-v1263",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-rect-plain-tri-v1286",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-rect-plain-project-v1295",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-uv-negative-pair-v1637",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-z-pair-seam-v1666",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-axis-pair-seam-v1675",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-axis-pair-concave-v1684",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-pair-origin-v1692",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-segment-iso-v1711",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261214-extrude-cap-only-iso-v1719",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-solid-negative-depth-v1826",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-solid-plane-v1834",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261209-loft-realize-direct-curve-ingress-v20"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-solid-winding-v1839",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-three-solid-v1977",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-three-open-walls-v1989",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格参数化圆柱生成器：可控制半径、高度、高度/旋转/封顶分段与平滑着色。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆柱",
+      "revision": "20261029-cylinder-six-axis-112-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆柱"
+      ]
+    },
+    {
+      "author": "",
+      "description": "圆环：六轴方向，默认C4D+Y对应Blender局部+Z；保留环半径、管半径、两种分段、平滑与原UV。方向只改变生成几何；切片尚未提供，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆环",
+      "revision": "20261028-torus-native-six-direction-menu-r105",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆环"
+      ]
+    },
+    {
+      "author": "",
+      "description": "圆锥切片兼容候选：保持旧圆锥默认输出；切片仅对三组已验证参数启用，其他输入使用旧路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_圆锥",
+      "revision": "20261103-cone-three-tuples-slice-candidate-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "圆锥"
+      ]
+    },
+    {
+      "author": "",
+      "description": "弧形样条：新建直接使用已验证的无插值Bezier控制点路径；保留扇形、半径、起止角、平面、反转、圆角与插值等艺术控件，其他模式沿原实现。非扇形开弧五点、扇形闭合六点，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_弧形",
+      "revision": "20261027-arc-native-default-interface-r97",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "花形样条：新建直接使用已验证的无插值控制点和自然插值求值采样路径；原自动适应默认、其他插值及扭曲/圆角回退保持。保留全部艺术控件，旧保存实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "9dd9ea03-4804-5c52-8eea-7a0c451c39c1",
+      "name": "C4D_样条_花形",
+      "revision": "20261027-flower-native-default-interface-r98",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "样条"
+      ]
+    },
+    {
+      "author": "",
+      "description": "油罐：六轴方向，默认+Y对应Blender局部+Z；保留总高度、封盖高度、分段和平滑。方向只调整生成结果，不改变物体变换。切片尚未提供，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_油罐",
+      "revision": "20261028-oiltank-native-six-direction-menu-r103",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "油罐"
+      ]
+    },
+    {
+      "author": "",
+      "description": "管体生成器：创建空心圆管，保留原参数与兼容开关；UV兼容路径修正侧壁与端盖的映射方向。当前新增验证范围为0.7/0.3/0.9米、旋转4段、高度1段。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_管",
+      "revision": "20261106-tube-properC-uv-candidate-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "管"
+      ]
+    },
+    {
+      "author": "",
+      "description": "胶囊：六轴方向，默认+Y对应Blender局部+Z；保留尺寸、分段、顶底盖和字段输出。方向只调整生成结果，不改变物体变换。切片尚未提供，旧实例保持。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_胶囊",
+      "revision": "20261028-capsule-native-six-direction-menu-r103",
+      "tags": []
+    },
+    {
+      "author": "Manellopgar",
+      "description": "对象克隆：新增逐克隆位置、HPB旋转和带符号缩放；共享/实现输出及原艺术路径保留。旧保存实例保持原根。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_对象",
+      "revision": "20261028-object-native-transform-setml-panel-r110",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "放射克隆：每个克隆的位置、HPB旋转与带符号缩放。保留原分布布局与几何输出；旧保存实例保留原路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_放射",
+      "revision": "20261028-radial-native-transform-setml-panel-r109",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "C4D MoGraph 风格「克隆 · 沿样条」：生成或处理克隆实例，支持中文分区接口与视口代理。\n新增基础位置、C4D HPB旋转和带符号基础缩放；默认0/0/1保留旧输出。原生受限验证：闭合POLY四点、7个自身克隆、owner/path恒等、未对齐、已审signed PHS。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_沿样条",
+      "revision": "20261107-spline-cloner-base-transform-r123",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "线性克隆：每个克隆的位置、HPB旋转与带符号缩放。保留Step-End布局、几何输出和原视口渲染支持门；旧保存实例保留原路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_线性",
+      "revision": "20261028-linear-native-transform-setml-panel-r109",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "网格克隆：新增每个克隆的位置、HPB旋转与缩放，保持原分布布局和几何输出方式。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_网格",
+      "revision": "20261028-grid-native-transform-panel-r108",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261214-honey-source-v775",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "",
+      "description": "XL C4D 工具节点组「浮雕」：使用中文接口完成对应的生成、建模或动画处理。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_浮雕",
+      "revision": "20261024-relief-spherical-optin-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "浮雕"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「膨胀」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_膨胀",
+      "revision": "20261024-bulge-c4d-basic-r1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "膨胀"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「融化」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_融化",
+      "revision": "20261213-melt-point-mask-v165",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "融化"
+      ]
+    },
+    {
+      "author": "",
+      "description": "人形素体：默认姿态与14分段的候选；身高通过统一缩放控制，已对180cm与137cm样本验证。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "name": "C4D_人形素体",
+      "revision": "20261102-figure-height-defaultpose-cont116-v1",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "人形素体"
+      ]
+    },
+    {
+      "name": "XL_贝塞尔曲面",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "默认 3×3 二次开放贝塞尔曲面；扩展模式支持 5×3、4×4、4×3 和 3×4 开放二次B样条，默认使用标准平面。启用自定义后按行读取扩展控制点绝对坐标；每轴采样 3 至 128，不支持任意控制网或封闭曲面。12点模式开启时使用其独立网格选择。",
+      "catalog_id": "dab5f521-048d-566a-b8a8-d73748ad8b67",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "贝塞尔曲面",
+        "候选"
+      ],
+      "revision": "20261104-bezier-bspline-four-open-grids-candidate-v1"
+    },
+    {
+      "name": "XL_扫描",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "默认沿用旧扫描；受限候选要求单位矩阵、无混合组件、开放 POLY3 路径 [(0,0,0),(0,-0.7,0),(0.3,-1.4,0.2)]，闭合 POLY4 截面仅限以下本地米坐标：P1 [(-0.2,0,-0.12),(0.2,0,-0.12),(0.2,0,0.12),(-0.2,0,0.12)]；P2 [(-0.13,0,-0.09),(0.24,0,-0.07),(0.18,0,0.16),(-0.11,0,0.2)]；P3 [(-0.17,0,-0.15),(0.27,0,-0.1),(0.22,0,0.13),(-0.09,0,0.22)]。宽度 1→0.5、范围 0→1、闭合线条关闭且平滑着色禁用；其他输入回退旧路径。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "扫描"
+      ],
+      "revision": "20261104-sweep-open-poly3-finite-candidate-v1"
+    },
+    {
+      "name": "XL_域修改_映射范围",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D Fields 风格「域修改 · 映射范围」：将命名域权重从输入范围映射到输出范围，并将结果写入自定义域属性，供效果器与散布系统联动。",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ],
+      "revision": "20261105-rangefield-once-capture-candidate-v1"
+    },
+    {
+      "name": "XL_域修改_反转",
+      "description": "C4D Fields 风格「域修改 · 反转」：反转命名域权重，并将结果写入自定义域属性，供效果器与散布系统联动。",
+      "revision": "20261105-invertfield-once-capture-candidate-v1",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "域修改"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-open-walls-v2000",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-multi-solid-v2057",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-single-cap-uv-v2077",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-uncapped-preserve-v2098",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-xz-default-v2122",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-xz-both-v2134",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-thin-annulus-v2147",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-three-profile-unfold-v1807"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-empty-profile-v2176"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-reverse-collection-v2191"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-matching-rails-v2209"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-thin-segmented-v2160",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-uv-precedence-v2226"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-four-sections-v2413"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-mixed-section-rails-v2447"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-triangle-split-v2335",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-polygon-rails-v2475"
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261214-source60-content-compat-honey-v32-v1468",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-paired-profile-uv-v2572"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-pair-cap-projection-v2522",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-concave-pair-preserve-v2742",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-detach-cap-v2752",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-four-section-v2653"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-legacy-wall-carrier-v2766",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-concave-wall-v2818",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261215-extrude-concave-winding-v2834",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261215-loft-multiple-section-v2788"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-oriented-cap-v3002",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-signed-template-v3050",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-smooth-v3011"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-vector-stage-v3076"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-wall-u-v3087"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-center-v-v3097"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-cap-chart-v4283"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-signed-windings-v3071",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-axial-seam-v4313",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-first-bridge-v4321",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-bridge-walk-v4340",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-aligned-bridge-v4354",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-rim-transition-v4372",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-eccentric-contact-v4388",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-cyclic-ramp-v4397",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-rim-reflection-v4411",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-seam-arc-v4424",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-arc-return-v4437",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-follow-open-v4294"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-ear-pair-v4488"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-unequal-return-v4458",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-sampled-rings-v4542",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261216-loft-order-v4516"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261219-loft-opt-in-v4670"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261216-extrude-round-caps-v4574",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-axis-chart-v4758",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-cap-seam-v4782",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-author-xy-v4824",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-six-cap-v4849",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-axis-priority-v4874",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-single-step-v4896",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-single-step-v4916",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-frame-caps-v4941",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261219-loft-mixed-order-v4742"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261219-loft-turnback-v5002"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261219-loft-direct-index-v5029"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-quad-space-v4983",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-sphere-no-remap-v5104",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-default-curve-v5160",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-radial-end-v5167",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-radial-start-v5202",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-explicit-axis-v5144",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-sphere-range-v5216",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-box-isolate-helper-v5314",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-factor-preserve-v5343",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-named-single-v5360",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-torus-full-v5382",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-sector-integer-v5399",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "",
+      "description": "Sphere optional coordinate object; None and identity legacy path verified in the same process. Two sampled ideal coordinate frames only.",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "f56ab00a-fe74-5533-bfac-637ce76552d7",
+      "name": "XL_基础域",
+      "revision": "20261219-basic-preview-mesh-v5435",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "基础域"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "放射克隆：每个克隆的位置、HPB旋转与带符号缩放。保留原分布布局与几何输出；旧保存实例保留原路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_放射",
+      "revision": "20261214-source60-content-compat-radial-assets-v16-v1426",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-annulus-return-v5269",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「融化」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_融化",
+      "revision": "20261216-melt-gradient-8cells-v2981",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "融化"
+      ]
+    },
+    {
+      "author": "",
+      "description": "C4D 风格变形器「融化」：以非破坏方式处理输入几何，参数在修改器面板中调节。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "83b9ae7e-2a5e-5d94-b796-7bba0626b135",
+      "name": "XL_融化",
+      "revision": "20261219-melt-field-product-v5611",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "融化"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261219-extrude-annulus-pin-priority-v5550",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261219-loft-even-phong-v5086"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-return-contact-v5702",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-rect-diagonals-slot-v5747"
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261215-honey-gizmo-preserve-layout-v2608",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-direct-validation-v5790"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-approach-lift-v5762",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-mixed-corners-v5874"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-hole-budget-v5900",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-corner-walk-v5910"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-end-projection-v5946"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-native-flat-uv-v5934",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-projected-disks-v5966"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-single-fill-v6012"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-terminal-open-v6036"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-poly-loop-v6050"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-collection-validation-v6067"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-poly-keep-cap-uv-v6076"
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-affine-ngon-v6111"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-cap-groups-v6004",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-station-fresh-v6151"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-multi-axial-v6160",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-xy-frame-v6200",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-ring-ref-uv-v6210",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-signed-cap-map-v6224",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "name": "XL_放样",
+      "author": "",
+      "copyright": "",
+      "license": "",
+      "description": "C4D 风格「放样」：连接轮廓生成曲面，并在已验收的双轮廓 U8/V5、U8/V7 范围内保持几何与 UV 对齐。",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "放样"
+      ],
+      "revision": "20261220-loft-closed-seam-v6185"
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-reject-six-v6241",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-equal-ring-seam-v6388",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-split-entry-v6425",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261220-honey-slider-origin-v5809",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-inner-index-v6468",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-projected-strip-v6529",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-local-projection-v6575",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-paired-projection-v6623",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-return-cell-v6665",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-return-spoke-v6675",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-return-strip-v6724",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-seam-stable-v6765",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-end-support-v6801",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-seam-foot-v6877",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-end-foot-v6926",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-front-grid-v6978",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-entry-chords-v7044",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-end-ears-v7240",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-both-strips-v7330",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-return-fan-v7556",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-adjacent-v7615",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-projected-returns-v7660",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-double-seam-v7753",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-opposed-return-v7822",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-competing-ear-v7892",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-boundary-seam-v7926",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-opening-and-return-v7975",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-strip-seam-v8023",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-projected-run-v8080",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-ear-competition-v8180",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-equal-return-v8216",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "蜂窝克隆：保留原布局与输出方式，新增每个克隆的位置、HPB旋转和缩放。位置采用C4D轴序，长度遵循Blender场景单位；旧实例不自动迁移。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_蜂窝",
+      "revision": "20261220-honey-realign-x-v6478",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "Manellopgar",
+      "description": "放射克隆：每个克隆的位置、HPB旋转与带符号缩放。保留原分布布局与几何输出；旧保存实例保留原路径。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "067f895c-8ecb-596b-9655-5038f271ed9c",
+      "name": "XL_克隆_放射",
+      "revision": "20261219-radial-preserve-layout-gizmos-v5539",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "克隆"
+      ]
+    },
+    {
+      "author": "",
+      "description": "默认关闭生成器坐标，保持Source36挤压路径。使用时需开启分离封盖和UV、世界距离补偿及生成器坐标，并指定生成器对象；生成器与对象挤出轴均须精确正对世界负Y且尺度有限，距离按生成器轴尺度与对象轴尺度之比补偿。仅有限3个原生样例和4个回退案例验证，不代表任意层级或变换。",
+      "copyright": "",
+      "license": "",
+      "catalog_id": "2bc9ca2b-4dbb-5801-a7b9-6c0041878d9c",
+      "name": "XL_挤压",
+      "revision": "20261220-extrude-corner-crossing-v8266",
+      "tags": [
+        "XL C4D",
+        "中文接口",
+        "挤压"
+      ]
+    }
+  ]
+}

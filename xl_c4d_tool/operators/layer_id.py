@@ -1,6 +1,7 @@
 import bpy
 from ..utils.logger import logger
 from ..utils.shading import generate_random_color, get_all_collections, set_shading_for_all_areas
+from ..utils.modifier_inputs import set_modifier_input
 
 
 def _sync_gn_material_if_plane(obj, material):
@@ -22,7 +23,7 @@ def _sync_gn_material_if_plane(obj, material):
         return False
 
     try:
-        mod[mat_socket_id] = material
+        set_modifier_input(mod, mat_socket_id, material)
         logger.debug(f"GN平面[{obj.name}]材质槽同步为 {material.name}")
         return True
     except Exception as e:

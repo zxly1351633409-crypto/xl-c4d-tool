@@ -1,4 +1,4 @@
-"""【xl_c4d_tool — C4D风格Blender工具集 v3.4】
+"""【xl_c4d_tool — C4D风格 Blender 工具集 v3.5.125】
 整合功能模块:
     C4D修改器库       — 选择物体后一键赋予项目节点组，按功能分类与搜索
     四边重拓扑        — QuadWild/QuadPatches 中文安全界面
@@ -16,27 +16,27 @@
 bl_info = {
     "name": "xl_c4d_tool",
     "author": "xl",
-    "version": (3, 4, 0),
-    "blender": (5, 1, 0),
+    "version": (3, 5, 125),
+    "blender": (5, 2, 0),
     "location": "3D View > c4d小工具 / Node Editor > c4d小工具 / 编辑器菜单栏",
     "description": "C4D风格工具集：莫兰迪节点库、四边重拓扑、场景整理与完整节点浏览器",
     "category": "3D View",
 }
 
-import bpy
-from . import panels
-from . import operators
-from . import properties
-from . import utils
-from . import preferences
-from . import handlers
-
-from . import node_to_code
-from . import node_preview
-from . import material_nodes
+from . import formula_expression
+from . import collection_materials
 from . import geo_nodes
-from . import 集合实例转材质
-from . import 重拓扑
+from . import handlers
+from . import material_nodes
+from . import xl_oc_masks
+from . import node_preview
+from . import node_to_code
+from . import operators
+from . import panels
+from . import preferences
+from . import properties
+from . import retopology
+from . import utils
 
 try:
     from . import node_arrange
@@ -46,29 +46,52 @@ except Exception as e:
     print(f"[xl_c4d_tool] 自动排列节点模块加载失败: {e}")
     print("[xl_c4d_tool]   不影响其他功能使用")
 
-sub_modules = [
+SUBMODULES = [
     utils,
     preferences,
     properties,
     operators,
     handlers,
-    重拓扑,
+    retopology,
     node_to_code,
     node_preview,
     material_nodes,
+    xl_oc_masks,
     geo_nodes,
-    集合实例转材质,
+    collection_materials,
     panels,
+    formula_expression,
 ]
 if HAS_NODE_ARRANGE:
-    sub_modules.append(node_arrange)
+    SUBMODULES.append(node_arrange)
+
+_registered_modules = []
 
 
 def register():
-    for mod in sub_modules:
-        mod.register()
+    """按依赖顺序注册；失败时回滚已注册模块，避免半启用状态。"""
+    if _registered_modules:
+        return
+    try:
+        for module in SUBMODULES:
+            module.register()
+            _registered_modules.append(module)
+    except Exception:
+        for module in reversed(_registered_modules):
+            try:
+                module.unregister()
+            except Exception:
+                pass
+        _registered_modules.clear()
+        raise
 
 
 def unregister():
-    for mod in reversed(sub_modules):
-        mod.unregister()
+    """严格按注册的反向顺序注销。"""
+    modules = tuple(_registered_modules) or tuple(SUBMODULES)
+    for module in reversed(modules):
+        try:
+            module.unregister()
+        except Exception as exc:
+            print(f"[xl_c4d_tool] 模块注销失败 {module.__name__}: {exc}")
+    _registered_modules.clear()

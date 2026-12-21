@@ -3,14 +3,24 @@
 from __future__ import annotations
 
 import json
-import os
 import hashlib
 
 import bpy
 
+from .paths import CATALOGS_DIR
 
 _data_cache = None
 _registered_cache = None
+
+VERSIONED_NODE_DATA = (
+    ((5, 2, 0), "node_data_blender_5_2.json"),
+)
+
+INTERNAL_NODE_TYPES = {
+    "NodeEnableOutput",
+    "NodeGetNestedBundlePaths",
+    "NodeImplicitConversion",
+}
 
 CATEGORY_NAMES = {
     "Input": "输入", "Output": "输出", "Shader": "着色器", "Texture": "纹理",
@@ -99,12 +109,22 @@ def _load_static_data():
     global _data_cache
     if _data_cache is not None:
         return _data_cache
-    path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "node_data.json"))
+    path = CATALOGS_DIR / "node_data.json"
     try:
         with open(path, "r", encoding="utf-8") as stream:
             raw = json.load(stream)
     except (OSError, ValueError, TypeError):
         raw = {}
+    for minimum_version, filename in VERSIONED_NODE_DATA:
+        if bpy.app.version < minimum_version:
+            continue
+        overlay_path = CATALOGS_DIR / filename
+        try:
+            with open(overlay_path, "r", encoding="utf-8") as stream:
+                overlay = json.load(stream)
+        except (OSError, ValueError, TypeError):
+            continue
+        _merge_node_data(raw, overlay)
     localized = {}
     for tree_type, categories in raw.items():
         localized[tree_type] = {}
@@ -113,6 +133,25 @@ def _load_static_data():
             localized[tree_type][name] = payload
     _data_cache = localized
     return _data_cache
+
+
+def _merge_node_data(base, overlay):
+    """Merge a version overlay while preserving category and node order."""
+    for tree_type, categories in overlay.items():
+        target_tree = base.setdefault(tree_type, {})
+        for category, payload in categories.items():
+            target = target_tree.setdefault(category, {"nodes": []})
+            if "color" in payload:
+                target["color"] = payload["color"]
+            existing = {node_id: index for index, (node_id, _label) in enumerate(target.get("nodes", ())) }
+            nodes = list(target.get("nodes", ()))
+            for node_id, label in payload.get("nodes", ()):
+                if node_id in existing:
+                    nodes[existing[node_id]] = [node_id, label]
+                else:
+                    existing[node_id] = len(nodes)
+                    nodes.append([node_id, label])
+            target["nodes"] = nodes
 
 
 def _registered_node_types():
@@ -128,7 +167,7 @@ def _registered_node_types():
             if not cls.is_registered_node_type():
                 continue
             node_id = cls.bl_rna.identifier
-            if node_id in {"Node", "NodeInternal"}:
+            if node_id in {"Node", "NodeInternal"} or node_id in INTERNAL_NODE_TYPES:
                 continue
             label = bpy.app.translations.pgettext_iface(getattr(cls, "bl_label", "") or node_id)
             result[node_id] = label

@@ -1,0 +1,8 @@
+xl_c4d_tool/** -text whitespace=cr-at-eol
+addons/xl_oc_masks/** -text
+*.blend binary
+*.png binary
+*.whl binary
+*.exe binary
+*.dll binary
+docs/3.5.125/** text eol=lf

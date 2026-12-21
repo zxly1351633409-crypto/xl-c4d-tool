@@ -64,11 +64,34 @@ def _draw_nodes(layout, nodes, favorites, columns, category="其他"):
         _draw_node_button(grid, node_id, label, category, favorites)
 
 
-def draw_browser(layout, context):
+def _draw_active_tools(layout, context, *, compact=False):
+    from ..operators.object_field_node import draw_object_field_node
+    has_field = draw_object_field_node(layout, context)
+    from ..utils.scatter_node_controls import draw_scatter_controls
+    has_scatter = draw_scatter_controls(layout, context, compact=compact)
+    from .main_panel import draw_extrude_node_controls
+    has_extrude = draw_extrude_node_controls(layout, context)
+    from ..operators.node_bind_rails import draw_binding
+    has_binding = draw_binding(layout, context)
+    from ..operators import spline_cloner_presets as presets
+    has_cloner = presets.draw_node_cloner(layout, context)
+    from ..operators.loft_c4d_defaults_v2 import draw_loft_node_path
+    from ..geo_nodes.loft_revision import draw_revision
+    draw_revision(layout, context)
+    draw_loft_node_path(layout, context)
+    from ..utils.compat_notes import draw_compat_node
+    has_compat = draw_compat_node(layout, context)
+    presets.node_buttons(layout, context, context.window_manager.xl_node_search_query.strip().casefold())
+    return any((has_field, has_extrude, has_scatter, has_binding, has_cloner, has_compat))
+
+
+def draw_browser(layout, context, *, popover=False):
+    active = False if popover else _draw_active_tools(layout, context)
     prefs = get_addon_preferences(context)
     catalog = _catalog(context)
     if prefs is None or not catalog:
-        layout.label(text="当前编辑器没有可用节点", icon="INFO")
+        if not active:
+            layout.label(text="当前编辑器没有可用节点", icon="INFO")
         return
     search = layout.row(align=True)
     search.prop(context.window_manager, "xl_node_search_query", text="", icon="VIEWZOOM")
@@ -83,9 +106,38 @@ def draw_browser(layout, context):
         ]
         nodes.sort(key=lambda item: item[0].casefold())
         nodes = nodes[:prefs.node_max_search_results]
-        box = layout.box()
-        box.label(text=f"搜索结果 · {len(nodes)}", icon="VIEWZOOM")
-        _draw_nodes(box, nodes, favorites, prefs.node_columns, "搜索")
+        # Use the geometry assistant's original placement path for XL hits.
+        # Normal native results retain their own favorites and search budget.
+        tree = getattr(getattr(context, "space_data", None), "edit_tree", None)
+        assets = []
+        if (tree and tree.bl_idname == "GeometryNodeTree" and tree.is_editable
+                and getattr(context.space_data, "tree_type", None) == "GeometryNodeTree"):
+            from ..utils.modifier_library import matching_assets
+            assets = list(matching_assets(query))
+        if assets:
+            from ..geo_nodes.panel import _draw_button
+            group = layout.box()
+            group.label(text=f"XL 节点组 · {len(assets)}", icon="GEOMETRY_NODES")
+            grid = group.grid_flow(row_major=True, columns=1 if len(assets)==1 else 2,
+                                   even_columns=True, align=True)
+            for item in assets[:prefs.node_max_search_results]:
+                _draw_button(grid, item)
+        if nodes or not assets:
+            box = layout.box()
+            heading = "原生节点" if assets else "搜索结果"
+            box.label(text=f"{heading} · {len(nodes)}", icon="VIEWZOOM")
+            _draw_nodes(box, nodes, favorites, prefs.node_columns, "搜索")
+        return
+
+    if popover:
+        # Region panels are unavailable inside popovers. Keep the compact
+        # view short and use Blender's own category browser for all entries.
+        layout.menu("NODE_MT_add", text="浏览原生节点", icon="NODETREE")
+        for label, ids in (("收藏", prefs.node_favorites), ("最近", prefs.node_recent)):
+            items = [(key, lookup[key][0]) for key in _ids(ids) if key in lookup]
+            if items:
+                layout.label(text=label)
+                _draw_nodes(layout, items[:4], favorites, 2, label)
         return
 
     for special, ids, icon, closed in (
@@ -125,12 +177,52 @@ class XlNodeToolsNPanel(Panel):
         draw_browser(self.layout, context)
 
 
-def add_to_node_tools_active(self, context):
-    prefs = get_addon_preferences(context)
-    if prefs is None or not prefs.node_show_in_t_panel or not resolve_tree_type(context):
-        return
-    self.layout.separator()
-    draw_browser(self.layout, context)
+class XlNodeQuickPopover(Panel):
+    bl_idname = "NODE_EDITOR_PT_xl_quick_popover"
+    bl_label = "快捷节点"
+    bl_space_type = "NODE_EDITOR"
+    bl_region_type = "HEADER"
+    bl_ui_units_x = 17
+
+    def draw(self, context):
+        draw_browser(self.layout, context, popover=True)
+
+
+class XlNodeToolsPopover(Panel):
+    bl_idname = "NODE_EDITOR_PT_xl_active_tools"
+    bl_label = "当前节点设置"
+    bl_space_type = "NODE_EDITOR"
+    bl_region_type = "HEADER"
+    bl_ui_units_x = 17
+
+    def draw(self, context):
+        if not _draw_active_tools(self.layout, context, compact=True):
+            self.layout.label(text="选择 XL 节点组可查看设置", icon="INFO")
+
+
+class XlNodeToolsTPanel(Panel):
+    """Standalone T-toolbar panel; deliberately does not inherit HIDE_BACK."""
+
+    bl_label = "快捷节点浏览器"
+    bl_idname = "NODE_EDITOR_PT_xl_node_tools_toolbar"
+    bl_space_type = "NODE_EDITOR"
+    bl_region_type = "TOOLS"
+
+    @classmethod
+    def poll(cls, context):
+        prefs = get_addon_preferences(context)
+        return bool(prefs and prefs.node_show_in_t_panel and resolve_tree_type(context))
+
+    def draw(self, context):
+        ui_scale = context.preferences.system.ui_scale
+        if context.region.width < 204 * ui_scale:
+            col = self.layout.column(align=True)
+            col.scale_y = 1.45
+            col.popover(panel=XlNodeQuickPopover.bl_idname, text="", icon="VIEWZOOM")
+            if resolve_tree_type(context) == "GeometryNodeTree":
+                col.popover(panel=XlNodeToolsPopover.bl_idname, text="", icon="PREFERENCES")
+            return
+        draw_browser(self.layout, context)
 
 
 def add_auto_show_button(self, context):
@@ -143,7 +235,7 @@ def add_auto_show_button(self, context):
     op.enable = not prefs.auto_show_toolbar
 
 
-classes = (XlNodeToolsNPanel,)
+classes = (XlNodeToolsNPanel, XlNodeQuickPopover, XlNodeToolsPopover, XlNodeToolsTPanel)
 
 
 def register():
@@ -151,17 +243,10 @@ def register():
         if not cls.is_registered:
             bpy.utils.register_class(cls)
     bpy.types.WindowManager.xl_node_search_query = StringProperty(name="节点搜索", default="")
-    if hasattr(bpy.types, "NODE_PT_tools_active"):
-        bpy.types.NODE_PT_tools_active.append(add_to_node_tools_active)
     bpy.types.NODE_HT_header.append(add_auto_show_button)
 
 
 def unregister():
-    if hasattr(bpy.types, "NODE_PT_tools_active"):
-        try:
-            bpy.types.NODE_PT_tools_active.remove(add_to_node_tools_active)
-        except (ValueError, RuntimeError):
-            pass
     try:
         bpy.types.NODE_HT_header.remove(add_auto_show_button)
     except (ValueError, RuntimeError):

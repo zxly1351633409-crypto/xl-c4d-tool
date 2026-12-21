@@ -10,18 +10,10 @@ from ..utils.modifier_library import grouped_modifier_manifest, load_modifier_ma
 
 
 def _draw_button(layout, item):
+    layout.operator_context = "INVOKE_DEFAULT"
     layout.scale_y = 1.55
-    kwargs = {"text": item.get("label") or item["name"]}
-    # 优先使用分类彩色方块图标
-    cat_key = item.get("category_key", "other")
-    btn_icon = icon_value(f"__cat_btn_{cat_key}")
-    if btn_icon:
-        kwargs["icon_value"] = btn_icon
-    else:
-        kwargs["icon"] = item.get("fallback_icon", "GEOMETRY_NODES")
-    op = layout.operator("node.xl_place_asset_group", **kwargs)
-    op.group_name = item["name"]
-    op.tooltip = item.get("description", "")
+    from ..panels.xl_shelf import button
+    button(layout,item,node=True)
 
 
 class NODE_PT_xl_geo_assistant(bpy.types.Panel):
@@ -42,17 +34,38 @@ class NODE_PT_xl_geo_assistant(bpy.types.Panel):
 
         search = layout.row(align=True)
         search.prop(props, "modifier_search", text="", icon="VIEWZOOM")
-        search.label(text=f"{len(load_modifier_manifest())} 组")
+        if not props.modifier_search.strip():
+            search.label(text=f"{len(load_modifier_manifest())} 项",icon="NODETREE")
         query = props.modifier_search.strip().casefold()
+        from ..operators.spline_cloner_presets import node_buttons
+        from ..panels.xl_shelf import shelf, quick, status
+        filtered = shelf(layout,context,props,node=True) if not query else False
+        if query:status(layout,context,True)
+        preset_found = node_buttons(layout, context, query)
+        quick(layout,context,node=True)
+        from ..utils.scatter_node_controls import draw_scatter_controls
+        draw_scatter_controls(layout, context)
+        from ..panels.main_panel import draw_extrude_node_controls
+        draw_extrude_node_controls(layout, context)
+        from ..operators.spline_cloner_presets import draw_node_cloner
+        draw_node_cloner(layout, context)
+        from ..operators.loft_c4d_defaults_v2 import draw_loft_node_path
+        draw_loft_node_path(layout, context)
+        from ..utils.compat_notes import draw_compat_node
+        draw_compat_node(layout, context)
+        from ..operators.node_bind_rails import draw_binding
+        draw_binding(layout, context)
+        if filtered:
+            return
         if query:
-            items = []
-            for item in load_modifier_manifest():
-                text = " ".join((item.get("name", ""), item.get("label", ""), item.get("description", ""))).casefold()
-                if query in text:
-                    items.append(item)
+            from ..utils.modifier_library import matching_assets
+            items = list(matching_assets(query))
+            if preset_found and not items:
+                return
             box = layout.box()
             box.label(text=f"搜索结果 · {len(items)}", icon="VIEWZOOM")
             grid = box.grid_flow(row_major=True, columns=2, even_columns=True, align=True)
+            if not items:box.label(text="试试工具名或参数名",icon="INFO")
             for item in items:
                 _draw_button(grid, item)
             return

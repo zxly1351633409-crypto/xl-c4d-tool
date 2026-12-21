@@ -12,19 +12,6 @@ from .operators import (
     NODE_OT_xl_add_oc_rgbspectrum,
     NODE_OT_xl_add_c4d_cloud_layer,
 )
-from .cycles_operators import OP_DEFS
-
-
-_CY_CATEGORIES = [
-    ("BL_金属", [0, 1, 2, 3, 4, 5], 'MATPLANE'),
-    ("BL_油漆", [6, 7, 8, 9, 10, 11], 'BRUSH_DATA'),
-    ("BL_玻璃", [12, 13, 14], 'SHADING_BBOX'),
-    ("BL_塑料/橡胶", [15, 16, 17], 'MESH_CYLINDER'),
-    ("BL_生锈/边缘", [18, 19], 'EDGESEL'),
-    ("BL_脏污", [20, 21], 'MATERIAL'),
-    ("BL_凹凸", [22], 'MOD_BUILD'),
-    ("BL_迷彩", [23, 24, 25, 26], 'COLOR'),
-]
 
 
 class NODE_PT_xl_material_assistant(bpy.types.Panel):
@@ -37,10 +24,13 @@ class NODE_PT_xl_material_assistant(bpy.types.Panel):
 
     @classmethod
     def poll(cls, context):
-        return context.space_data.type == 'NODE_EDITOR' and context.space_data.tree_type is not None
+        return context.space_data.type == 'NODE_EDITOR' and context.space_data.tree_type == 'ShaderNodeTree'
 
     def draw(self, context):
         layout = self.layout
+        # The sidebar must invoke, rather than execute, every node button so
+        # the operator receives the cursor event for modal node placement.
+        layout.operator_context = "INVOKE_DEFAULT"
         props = context.scene.xl_c4d_tool_props
         tree_type = context.space_data.tree_type
 
@@ -86,17 +76,6 @@ class NODE_PT_xl_material_assistant(bpy.types.Panel):
             grid.operator(NODE_OT_xl_add_oc_gaussian_spectrum.bl_idname, text="高斯光谱", icon="LIGHT_SUN")
             grid.operator(NODE_OT_xl_add_oc_rgbspectrum.bl_idname, text="RGB光谱", icon="COLOR")
             grid.operator(NODE_OT_xl_add_c4d_gradient.bl_idname, text="渐变", icon="COLOR")
-
-        # BL 类别 - 可折叠
-        for cat_name, indices, icon_name in _CY_CATEGORIES:
-            header, panel = layout.panel(f"bl_{cat_name}", default_closed=True)
-            header.label(text=cat_name, icon=icon_name)
-            if panel:
-                grid = panel.grid_flow(row_major=True, columns=2, even_columns=True, even_rows=True, align=True)
-                for idx in indices:
-                    bl_idname, bl_label, bl_desc, _ = OP_DEFS[idx]
-                    display_name = bl_label.replace("BL_", "")
-                    grid.operator(bl_idname, text=display_name)
 
         # 节点交互控件 — 点击已创建的OC节点后在N面板显示操作控件
         active_node = context.active_node

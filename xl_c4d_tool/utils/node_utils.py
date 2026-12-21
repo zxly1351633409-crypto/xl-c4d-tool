@@ -24,6 +24,15 @@ def create_frame(nodes, name, label, color=(0.3, 0.3, 0.3), parent=None):
 
 def label_node(node, label, parent_frame=None):
     """给节点设置标签并挂到指定Frame下"""
+    if (
+        getattr(node, "bl_idname", "") == "NodeReroute"
+        and bool(node.get("xl_auto_reroute", False))
+    ):
+        # Automatic wire points are implementation details.  Giving them a
+        # translated "Reroute/转接" label makes ownership ambiguous and can
+        # cause annotation tools to wrap them recursively on later passes.
+        node.label = ""
+        return node
     node.label = label
     if parent_frame is not None:
         node.parent = parent_frame

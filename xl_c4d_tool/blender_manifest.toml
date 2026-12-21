@@ -1,0 +1,27 @@
+schema_version = "1.0.0"
+
+id = "xl_c4d_tool"
+version = "3.5.125"
+name = "XL C4D Tool"
+tagline = "C4D style generators, node tools and scene utilities"
+maintainer = "XL"
+type = "add-on"
+
+blender_version_min = "5.2.0"
+platforms = ["windows-x64"]
+license = ["SPDX: GPL-3.0-or-later"]
+wheels = ["./node_arrange/wheels/networkx-3.4.2-py3-none-any.whl"]
+
+[permissions]
+files = "Read bundled assets and write user-selected exports and logs"
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "*.pyc",
+  "*.pyo",
+  "*.blend1",
+  "logs/",
+  "DEVELOPMENT_LOG.md",
+  "UPSTREAM_MANIFEST.toml",
+]

@@ -1,0 +1,93 @@
+bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,15,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
+import bpy
+from pathlib import Path
+LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标')
+KEYS=['XL_OC_'+s for s in LABELS]
+HELP=('使用原生射线分离遮挡。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角或方向衰减，0 视角，1 半球，2 整球','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似，模式见输入提示','截面年轮与纵向纤维','默认读取 UV。未展开时可启用自动投影','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
+def tree(ctx):
+ sp=ctx.space_data
+ if sp and sp.type=='NODE_EDITOR':
+  if sp.tree_type!='ShaderNodeTree':return None
+  t=sp.edit_tree
+  return t if t and t.is_editable else None
+ mat=getattr(ctx.object,'active_material',None)
+ return mat.node_tree if mat and mat.node_tree and mat.node_tree.is_editable else None
+def asset(i):
+ name=KEYS[i]
+ for group in bpy.data.node_groups:
+  if (i!=0 or group.get("xl_oc_variant")=="I") and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r15' if i==0 else 'oc2027.1-r6' if i==1 else 'oc2027.1-r5'):return group,False
+ with bpy.data.libraries.load(str(Path(__file__).with_name("XL_OC_Assets.blend")),link=False) as (src,dst):
+  if name not in src.node_groups:raise RuntimeError('节点库中未找到 '+name)
+  dst.node_groups=[name]
+ group=dst.node_groups[0];group.asset_clear();group.use_fake_user=False
+ return group,True
+class NODE_OT_xl_cycles_oc_material(bpy.types.Operator):
+ bl_idname='node.xl_cycles_oc_material'
+ bl_label='放置 XL 材质组'
+ bl_options={'REGISTER','UNDO','BLOCKING'}
+ idx:bpy.props.IntProperty(min=0,max=8,options={'SKIP_SAVE'})
+ @classmethod
+ def description(cls,context,properties):return HELP[properties.idx]
+ @classmethod
+ def poll(cls,context):return tree(context) is not None
+ def add(self,ctx):
+  t=tree(ctx);self.t=t;self.sel=[x for x in t.nodes if x.select];self.active=t.nodes.active
+  self.g,self.fresh=asset(self.idx)
+  if self.g==t or self.g.contains_tree(t):
+   if self.fresh and not self.g.users:bpy.data.node_groups.remove(self.g)
+   self.report({'WARNING'},'不可将组放进自身');return False
+  for x in self.sel:x.select=False
+  self.n=t.nodes.new('ShaderNodeGroup');self.n.node_tree=self.g;self.n.width=270
+  self.n.select=True;t.nodes.active=self.n
+  return True
+ def execute(self,context):
+  if not self.add(context):return {'CANCELLED'}
+  if context.space_data and context.space_data.type=='NODE_EDITOR':self.n.location=context.space_data.cursor_location
+  else:self.n.location=(-620-330*(self.idx%3),540-850*(self.idx//3))
+  return {'FINISHED'}
+ def move(self,e):
+  r=self.region;self.n.location=r.view2d.region_to_view(e.mouse_x-r.x,e.mouse_y-r.y)
+ def invoke(self,context,event):
+  self.region=next((r for r in context.area.regions if r.type=='WINDOW'),None)
+  if not self.region or not self.add(context):return {'CANCELLED'}
+  self.move(event);context.window_manager.modal_handler_add(self)
+  context.area.header_text_set("左键放置  ·  右键或 Esc 取消")
+  return {'RUNNING_MODAL'}
+ def cancel(self,context):
+  if self.n:
+   self.t.nodes.remove(self.n);self.n=None
+   for x in self.sel:x.select=True
+   self.t.nodes.active=self.active
+   if self.fresh and self.g.users==0:
+    children={n.node_tree for n in self.g.nodes if n.type=='GROUP' and n.node_tree and n.node_tree.get('xl_dirt_ray')}
+    bpy.data.node_groups.remove(self.g)
+    for tree in children:
+     if tree.users==0:bpy.data.node_groups.remove(tree)
+  context.area.header_text_set(None)
+ def modal(self,context,event):
+  if event.type in {'RIGHTMOUSE','ESC','WINDOW_DEACTIVATE'}:
+   self.cancel(context);return {'CANCELLED'}
+  if event.type=='MOUSEMOVE':self.move(event);context.area.tag_redraw()
+  if event.type=='LEFTMOUSE' and event.value=='PRESS':
+   self.move(event);context.area.header_text_set(None);return {'FINISHED'}
+  return {'RUNNING_MODAL'}
+class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
+ bl_label="XL · Cycles 材质"
+ bl_space_type="NODE_EDITOR"
+ bl_region_type="UI"
+ bl_category="c4d小工具"
+ @classmethod
+ def poll(cls,context):return context.space_data.tree_type=='ShaderNodeTree'
+ def draw(self,context):
+  lay=self.layout;lay.operator_context='INVOKE_DEFAULT'
+  if not tree(context):
+   lay.label(text='请先打开可编辑材质',icon='INFO');return
+  grid=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
+  icons=['MOD_MASK','SHADING_RENDERED','MOD_BEVEL','ORIENTATION_NORMAL','MOD_NOISE','MATCUBE','TEXTURE','MATERIAL']
+  for i,label in enumerate(LABELS[:8]):
+   grid.operator('node.xl_cycles_oc_material',text=label,icon=icons[i]).idx=i
+  lay.operator('node.xl_cycles_oc_material',text='三平面 · 投影坐标',icon='UV').idx=8
+def register():
+ for cls in (NODE_OT_xl_cycles_oc_material,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+def unregister():
+ for cls in (NODE_PT_xl_cycles_oc_materials,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)

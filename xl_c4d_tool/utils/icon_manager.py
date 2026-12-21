@@ -11,6 +11,7 @@ import bpy
 
 from .library_catalog import icon_filename, CATEGORY_DEFS
 from .node_discovery import NATIVE_CATEGORY_COLORS
+from .paths import ICONS_DIR
 
 
 _previews = None
@@ -177,9 +178,7 @@ def register():
     import bpy.utils.previews
     _previews = bpy.utils.previews.new()
 
-    icon_dir = os.path.normpath(
-        os.path.join(os.path.dirname(__file__), "..", "icons", "node_groups")
-    )
+    icon_dir = str(ICONS_DIR / "node_groups")
     if os.path.isdir(icon_dir):
         for filename in os.listdir(icon_dir):
             if not filename.lower().endswith(".png"):

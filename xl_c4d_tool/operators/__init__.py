@@ -13,7 +13,9 @@ from .modifier_library import register as register_modifier_library, unregister 
 from .node_description import register as register_node_description, unregister as unregister_node_description
 from .encoding_tools import register as register_encoding_tools, unregister as unregister_encoding_tools
 from .scene_organization import register as register_scene_organization, unregister as unregister_scene_organization
-from .claymate import register as register_claymate, unregister as unregister_claymate
+from .loft_c4d_defaults_v2 import register as register_loft_c4d_defaults, unregister as unregister_loft_c4d_defaults
+from .spline_eval import register as register_spline_eval, unregister as unregister_spline_eval
+from .scatter_preview_preset import register as register_scatter_preview_preset, unregister as unregister_scatter_preview_preset
 
 
 def register():
@@ -26,11 +28,15 @@ def register():
     register_node_description()
     register_encoding_tools()
     register_scene_organization()
-    register_claymate()
+    register_loft_c4d_defaults()
+    register_spline_eval()
+    register_scatter_preview_preset()
 
 
 def unregister():
-    unregister_claymate()
+    unregister_scatter_preview_preset()
+    unregister_spline_eval()
+    unregister_loft_c4d_defaults()
     unregister_scene_organization()
     unregister_encoding_tools()
     unregister_node_description()

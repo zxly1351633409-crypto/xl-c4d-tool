@@ -50,7 +50,9 @@ REROUTE_DIM = Vector((8, 8))
 def dimensions(node: Node) -> Vector:
     if node.bl_idname != 'NodeReroute':
         assert bpy.context
-        return node.dimensions / bpy.context.preferences.system.ui_scale
+        # Blender background mode reports ui_scale as 0.0. The original add-on
+        # is UI-driven, but headless audits still need finite sizes.
+        return node.dimensions / (bpy.context.preferences.system.ui_scale or 1.0)
     else:
         return REROUTE_DIM
 
@@ -78,8 +80,9 @@ def get_bottom(node: Node, y_loc: float | None = None) -> float:
 def frame_padding() -> float:
     assert bpy.context
     prefs = bpy.context.preferences.system
-    widget_unit = int(18 * prefs.ui_scale) + (2 * prefs.pixel_size)
-    return 1.5 * widget_unit / prefs.ui_scale
+    ui_scale = prefs.ui_scale or 1.0
+    widget_unit = int(18 * ui_scale) + (2 * prefs.pixel_size)
+    return 1.5 * widget_unit / ui_scale
 
 
 _MAX_LOC = 100_000
@@ -88,6 +91,10 @@ _MAX_LOC = 100_000
 def move(node: Node, *, x: float = 0, y: float = 0) -> None:
     if x == 0 and y == 0:
         return
+
+    # If the (absolute) value of a node's X/Y axis exceeds 100k,
+    # `node.location` can't be affected directly. (This often happens with
+    # frames since their locations are relative.)
 
     loc = node.location
     if abs(loc.x + x) <= _MAX_LOC and abs(loc.y + y) <= _MAX_LOC:

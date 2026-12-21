@@ -28,7 +28,7 @@ CATEGORY_DEFS = OrderedDict((
 
 MESH_PRIMITIVES = {
     "C4D_圆柱", "C4D_圆环", "C4D_圆盘", "C4D_圆锥", "C4D_平面", "C4D_柏拉图体",
-    "C4D_油罐", "C4D_球体", "C4D_立方体", "C4D_管", "C4D_胶囊", "C4D_金字塔",
+    "球体", "C4D_人形素体", "XL_贝塞尔曲面", "C4D_油罐", "C4D_球体", "C4D_立方体", "C4D_管", "C4D_胶囊", "C4D_金字塔",
 }
 SPLINE_GENERATORS = {"XL_扫描", "XL_挤压", "XL_放样", "XL_旋转", "XL_样条蒙版"}
 MOGRAPH_GENERATORS = {

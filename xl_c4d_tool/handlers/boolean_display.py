@@ -5,6 +5,8 @@ from __future__ import annotations
 import bpy
 from bpy.app.handlers import persistent
 
+from ..utils.modifier_inputs import get_modifier_input
+
 
 FLAG = "_xl_c4d_boolean_operand"
 ORIGINAL_DISPLAY = "_xl_c4d_boolean_display"
@@ -28,7 +30,7 @@ def _boolean_operands():
             for item in group.interface.items_tree:
                 if getattr(item, "item_type", "") != "SOCKET" or item.in_out != "INPUT":
                     continue
-                value = modifier.get(item.identifier)
+                value = get_modifier_input(modifier, item.identifier)
                 if item.socket_type == "NodeSocketObject" and value is not None:
                     operands.add(value)
                 elif item.socket_type == "NodeSocketCollection" and value is not None:

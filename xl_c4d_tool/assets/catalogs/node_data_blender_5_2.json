@@ -1,0 +1,187 @@
+{
+  "ShaderNodeTree": {
+    "Input": {
+      "nodes": [
+        ["FunctionNodeInputBool", "布尔值"],
+        ["FunctionNodeInputInt", "整数"],
+        ["FunctionNodeInputMenu", "菜单"],
+        ["FunctionNodeInputVector", "矢量"],
+        ["GeometryNodeInputSceneTime", "场景时间"]
+      ]
+    },
+    "Converter": {
+      "nodes": [
+        ["GeometryNodeMenuSwitch", "菜单切换"]
+      ]
+    },
+    "Bundle": {
+      "color": [0.3, 0.4, 0.5, 1.0],
+      "nodes": [
+        ["NodeCombineBundle", "合并集束"],
+        ["NodeJoinBundle", "连接集束"],
+        ["NodeSeparateBundle", "分离集束"]
+      ]
+    },
+    "Repeat": {
+      "color": [0.3, 0.4, 0.5, 1.0],
+      "nodes": [
+        ["GeometryNodeRepeatInput", "重复输入"],
+        ["GeometryNodeRepeatOutput", "重复输出"]
+      ]
+    }
+  },
+  "GeometryNodeTree": {
+    "Input": {
+      "nodes": [
+        ["FunctionNodeInputIntVector", "整数向量"],
+        ["FunctionNodeInputMenu", "菜单"],
+        ["GeometryNodeCollectionChildren", "集合子项"],
+        ["GeometryNodeInputFont", "字体"],
+        ["GeometryNodeInputInstanceReference", "实例引用"]
+      ]
+    },
+    "Attribute": {
+      "nodes": [
+        ["GeometryNodeGetAttributeNames", "获取属性名称"],
+        ["GeometryNodeRenameAttribute", "重命名属性"],
+        ["GeometryNodeTransferAttributes", "传递属性"]
+      ]
+    },
+    "Geometry": {
+      "nodes": [
+        ["GeometryNodeClusterByConnected", "按连接聚类"],
+        ["GeometryNodeClusterByDistance", "按距离聚类"],
+        ["GeometryNodeGetGeometryComponent", "获取几何组件"]
+      ]
+    },
+    "Mesh": {
+      "nodes": [
+        ["GeometryNodeMeshBevel", "网格倒角"]
+      ]
+    },
+    "Point": {
+      "nodes": [
+        ["GeometryNodeMergePoints", "合并点"]
+      ]
+    },
+    "Curve": {
+      "nodes": [
+        ["GeometryNodeSetNURBSOrder", "设置 NURBS 阶数"],
+        ["GeometryNodeSetNURBSWeight", "设置 NURBS 权重"]
+      ]
+    },
+    "Utilities": {
+      "nodes": [
+        ["FunctionNodeReverseString", "反转字符串"],
+        ["FunctionNodeSetStringCase", "设置字符串大小写"],
+        ["FunctionNodeSplitString", "拆分字符串"],
+        ["FunctionNodeTrimString", "修剪字符串"],
+        ["GeometryNodeSampleSoundFrequencies", "采样声音频率"],
+        ["GeometryNodeTagFilter", "标签过滤"],
+        ["GeometryNodeXPBDSolver", "XPBD 求解器"]
+      ]
+    },
+    "List": {
+      "nodes": [
+        ["GeometryNodeClosureToList", "闭包转列表"],
+        ["GeometryNodeFilterList", "过滤列表"],
+        ["GeometryNodeSortList", "列表排序"]
+      ]
+    }
+  },
+  "CompositorNodeTree": {
+    "Input": {
+      "nodes": [
+        ["CompositorNodeBlankImage", "空白图像"],
+        ["FunctionNodeInputBool", "布尔值"],
+        ["FunctionNodeInputInt", "整数"],
+        ["FunctionNodeInputIntVector", "整数向量"],
+        ["FunctionNodeInputMenu", "菜单"],
+        ["FunctionNodeInputRotation", "旋转"],
+        ["FunctionNodeInputSpecialCharacters", "特殊字符"],
+        ["FunctionNodeInputString", "字符串"],
+        ["FunctionNodeInputVector", "矢量"],
+        ["GeometryNodeCameraInfo", "相机信息"],
+        ["GeometryNodeInputActiveCamera", "活动相机"],
+        ["GeometryNodeInputFont", "字体"],
+        ["GeometryNodeInputObject", "物体"],
+        ["GeometryNodeObjectInfo", "物体信息"],
+        ["ShaderNodeValue", "值"]
+      ]
+    },
+    "Color": {
+      "nodes": [
+        ["ShaderNodeBlackbody", "黑体"],
+        ["ShaderNodeGamma", "伽马"],
+        ["ShaderNodeMix", "混合"],
+        ["ShaderNodeMixRGB", "混合颜色（旧版）"],
+        ["ShaderNodeRGBCurve", "RGB 曲线"],
+        ["ShaderNodeValToRGB", "颜色渐变"],
+        ["ShaderNodeVectorCurve", "矢量曲线"]
+      ]
+    },
+    "Texture": {
+      "color": [0.8, 0.14, 0.0, 1.0],
+      "nodes": [
+        ["ShaderNodeRadialTiling", "径向平铺"],
+        ["ShaderNodeTexBrick", "砖墙纹理"],
+        ["ShaderNodeTexChecker", "棋盘格纹理"],
+        ["ShaderNodeTexGabor", "Gabor 纹理"],
+        ["ShaderNodeTexGradient", "渐变纹理"],
+        ["ShaderNodeTexMagic", "魔幻纹理"],
+        ["ShaderNodeTexNoise", "噪波纹理"],
+        ["ShaderNodeTexVoronoi", "沃罗诺伊纹理"],
+        ["ShaderNodeTexWave", "波浪纹理"],
+        ["ShaderNodeTexWhiteNoise", "白噪波纹理"]
+      ]
+    },
+    "Converter": {
+      "nodes": [
+        ["CompositorNodeStringToImage", "字符串转图像"],
+        ["FunctionNodeAlignRotationToVector", "对齐旋转到矢量"],
+        ["FunctionNodeAxesToRotation", "轴向转旋转"],
+        ["FunctionNodeAxisAngleToRotation", "轴角转旋转"],
+        ["FunctionNodeCombineMatrix", "合并矩阵"],
+        ["FunctionNodeEulerToRotation", "欧拉转旋转"],
+        ["FunctionNodeFindInString", "在字符串中查找"],
+        ["FunctionNodeFormatString", "格式化字符串"],
+        ["FunctionNodeInvertMatrix", "反转矩阵"],
+        ["FunctionNodeInvertRotation", "反转旋转"],
+        ["FunctionNodeMatchString", "匹配字符串"],
+        ["FunctionNodeMatrixDeterminant", "矩阵行列式"],
+        ["FunctionNodeMatrixMultiply", "矩阵相乘"],
+        ["FunctionNodeProjectPoint", "投影点"],
+        ["FunctionNodeQuaternionToRotation", "四元数转旋转"],
+        ["FunctionNodeReplaceString", "替换字符串"],
+        ["FunctionNodeReverseString", "反转字符串"],
+        ["FunctionNodeRotateRotation", "旋转旋转"],
+        ["FunctionNodeRotateVector", "旋转矢量"],
+        ["FunctionNodeRotationToAxisAngle", "旋转转轴角"],
+        ["FunctionNodeRotationToEuler", "旋转转欧拉"],
+        ["FunctionNodeRotationToQuaternion", "旋转转四元数"],
+        ["FunctionNodeSeparateMatrix", "分离矩阵"],
+        ["FunctionNodeSetStringCase", "设置字符串大小写"],
+        ["FunctionNodeSliceString", "截取字符串"],
+        ["FunctionNodeStringLength", "字符串长度"],
+        ["FunctionNodeStringToValue", "字符串转值"],
+        ["FunctionNodeTransformDirection", "变换方向"],
+        ["FunctionNodeTransformPoint", "变换点"],
+        ["FunctionNodeTransposeMatrix", "转置矩阵"],
+        ["FunctionNodeTrimString", "修剪字符串"],
+        ["FunctionNodeValueToString", "值转字符串"],
+        ["GeometryNodeIndexSwitch", "索引切换"],
+        ["GeometryNodeMenuSwitch", "菜单切换"],
+        ["GeometryNodeSwitch", "切换"],
+        ["GeometryNodeWarning", "警告"],
+        ["ShaderNodeClamp", "钳制"],
+        ["ShaderNodeCombineXYZ", "合并 XYZ"],
+        ["ShaderNodeFloatCurve", "浮点曲线"],
+        ["ShaderNodeMapRange", "映射范围"],
+        ["ShaderNodeMath", "运算"],
+        ["ShaderNodeSeparateXYZ", "分离 XYZ"],
+        ["ShaderNodeVectorMath", "矢量运算"],
+        ["ShaderNodeVectorRotate", "矢量旋转"]
+      ]
+    }
+  }
+}
