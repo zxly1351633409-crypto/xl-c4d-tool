@@ -84,7 +84,8 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
    lay.label(text='请先打开可编辑材质',icon='INFO');return
   grid=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
   icons=['MOD_MASK','SHADING_RENDERED','MOD_BEVEL','ORIENTATION_NORMAL','MOD_NOISE','MATCUBE','TEXTURE','MATERIAL']
-  for i,label in enumerate(LABELS[:8]):
+  # The original OC texture section owns Dirt and Falloff. Keep asset indices stable.
+  for i,label in enumerate(LABELS[2:8], start=2):
    grid.operator('node.xl_cycles_oc_material',text=label,icon=icons[i]).idx=i
   lay.operator('node.xl_cycles_oc_material',text='三平面 · 投影坐标',icon='UV').idx=8
 def register():

@@ -162,7 +162,14 @@ def _invoke_group_placement(operator, context, event, create_group, width=None):
     previous_active = tree.nodes.active
     try:
         node = tree.nodes.new("ShaderNodeGroup")
-        node.node_tree = create_group()
+        group = create_group()
+        if group == tree or group.contains_tree(tree):
+            tree.nodes.remove(node)
+            operator._track_new_groups(groups_before)
+            operator._cleanup_created_groups()
+            operator.report({"WARNING"}, "不可将组放进自身")
+            return {"CANCELLED"}
+        node.node_tree = group
         if width is not None:
             node.width = width
         try:
@@ -184,28 +191,14 @@ class NODE_OT_xl_add_oc_dirt(_ShaderNodePlacementMixin, bpy.types.Operator):
     """【操作符：OC_污渍】在光标位置添加Octane风格污垢/脏旧噪声节点组"""
     bl_idname = "node.xl_add_oc_dirt"
     bl_label = "OC_污渍"
-    bl_description = "添加OC_污渍节点组（脏旧/磨损效果）"
+    bl_description = "添加污渍。平滑遮罩使用污渍输出，颗粒混色接混色系数。"
     bl_options = {'REGISTER', 'UNDO'}
 
     def invoke(self, context, event):
-        return _invoke_group_placement(self, context, event, create_oc_dirt_noise_group)
+        return _invoke_group_placement(self, context, event, create_oc_dirt_noise_group, 270)
 
     def execute(self, context):
-        mat = context.object.active_material
-        if not mat:
-            self.report({"WARNING"}, "请先选择带有材质的物体")
-            return {"CANCELLED"}
-        mat.use_nodes = True
-        node = mat.node_tree.nodes.new("ShaderNodeGroup")
-        node.node_tree = create_oc_dirt_noise_group()
-        try:
-            node.node_tree.color_tag = 'TEXTURE'
-        except Exception:
-            pass
-        node.location = context.space_data.cursor_location
-        node.select = True
-        mat.node_tree.nodes.active = node
-        return {'FINISHED'}
+        return bpy.ops.node.xl_cycles_oc_material("EXEC_DEFAULT", idx=0)
 
 
 class NODE_OT_xl_add_oc_curvature(_ShaderNodePlacementMixin, bpy.types.Operator):
@@ -270,29 +263,14 @@ class NODE_OT_xl_add_oc_falloff(_ShaderNodePlacementMixin, bpy.types.Operator):
     """【操作符：OC_衰减】法线与视角/自定义方向的衰减效果"""
     bl_idname = "node.xl_add_oc_falloff"
     bl_label = "OC_衰减"
-    bl_description = "添加OC_衰减节点组（法线/视角方向衰减）"
+    bl_description = "添加衰减。可选视角、方向 90° 和方向 180°，可接入凹凸法线。"
     bl_options = {'REGISTER', 'UNDO'}
 
     def invoke(self, context, event):
-        return _invoke_group_placement(self, context, event, create_oc_falloff_group, 220)
+        return _invoke_group_placement(self, context, event, create_oc_falloff_group, 270)
 
     def execute(self, context):
-        mat = context.object.active_material
-        if not mat:
-            self.report({"WARNING"}, "请先选择带有材质的物体")
-            return {"CANCELLED"}
-        mat.use_nodes = True
-        node = mat.node_tree.nodes.new("ShaderNodeGroup")
-        node.node_tree = create_oc_falloff_group()
-        try:
-            node.node_tree.color_tag = 'TEXTURE'
-        except Exception:
-            pass
-        node.location = context.space_data.cursor_location
-        node.width = 220
-        node.select = True
-        mat.node_tree.nodes.active = node
-        return {'FINISHED'}
+        return bpy.ops.node.xl_cycles_oc_material("EXEC_DEFAULT", idx=1)
 
 
 class NODE_OT_xl_add_oc_gaussian_spectrum(_ShaderNodePlacementMixin, bpy.types.Operator):

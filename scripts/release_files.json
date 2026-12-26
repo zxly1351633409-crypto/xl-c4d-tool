@@ -1,7 +1,7 @@
 {
   "LICENSE": "c61f12da7cdad526bdcbed47a4c0a603e60dbbfdaf8b66933cd088e9132c303f",
   "THIRD_PARTY_LICENSES.md": "f8c2645a38eac78634b8c1e730e8c489e5a44c910e015075a2957bdf1cda8f81",
-  "__init__.py": "ad64afc09d6a25902b77ca2cb3b54eec0c44398481da6afd0ba491516c111968",
+  "__init__.py": "3ca193338e82a4a24ef27d9648ef40c1de26e1504f1940cda984eb0c4071acf7",
   "assets/catalogs/asset_metadata.json": "d02680571a523a7800d1696975af43264c56c2696bcc96f57062c741d59e1a38",
   "assets/catalogs/node_data.json": "516ce762f514680d53ab767a1db3357c666738dad96718db15f838a7a35d9723",
   "assets/catalogs/node_data_blender_5_2.json": "713715758d04782e6ec5094fb5f1424147eb69e7411ba8ab3fd5556f56b6b514",
@@ -30,7 +30,7 @@
   "assets/node_libraries/scatter_viewport.blend": "974fb05bc85e2b6607bb035918532179f297db9eb3657fdbfa7cc19550b53a71",
   "assets/node_libraries/scatter_volume_v1197.blend": "e1acbdd1d9d77a79ec6811c8096f6b53f0ae459bda1be5bb410a9dd605168161",
   "assets/node_libraries/sweep_v1376.blend": "5a65449179ab6f4b770331a907301c05ccca330c9fdaaf2dfc667ab96ca7c0cc",
-  "blender_manifest.toml": "3f3399cc17c5eeb78f21b20452e077621468794c3a3d8202103bfd39bf7490e1",
+  "blender_manifest.toml": "ce4e65f27e6596ecb19fc4b8105015c6a1aa3854e37aed19772662d3fb80c56e",
   "c4d_scripts/XL_Radial_Export.py": "c59150658f73c205adb216c22d82908a1fcce1288c621a38b4ba08d181679221",
   "collection_materials/__init__.py": "890409e0e9de9dac9ccc29e7a8bdf65fb44776d61b2b1744d2b1408770be2e59",
   "collection_materials/operators.py": "a802cb66bb849bc63aa69585aeae6726a4e85506f8985ce36cec431280e98674",
@@ -240,10 +240,10 @@
   "material_nodes/cloud_layer.py": "d2947f7751ddf762e04938ce8d1c023271294dfa73a8d0a01512c334c51c5b94",
   "material_nodes/color_correction.py": "929a9192477b5ae9e84858541652316e7ac75e5fa8b8579cdf1f90a6e8d7a7b0",
   "material_nodes/curvature.py": "a3f126730ed627f9e061fbaa9b5905adbe55285e638b420ae3eddb8b0bbc69c5",
-  "material_nodes/dirt.py": "b66a061d7403183cc0623a90edfde714c7e39aa19cf63f311439e7948ad1cdc9",
-  "material_nodes/falloff.py": "297eae05777b2eb7c09ff0702a4a17ce6c32884a45a9fcbd2d991920881ed5ec",
+  "material_nodes/dirt.py": "2dd6613e403ee7f2c3ff5953872cab7d191c307b9579f9287b58596046f53c1c",
+  "material_nodes/falloff.py": "6dc4152e07df42775c42d844adea9af8eeecb94a0ce23f5416e34b483c5f9c48",
   "material_nodes/gaussian.py": "732018233b3e4a03335e57e81fec1058b6ef2c223ca53bd1a86ba39c2367d425",
-  "material_nodes/operators.py": "6e6a08e759b0226c8dd48e88f44f1a97ab6a7b691561b29ec5979faedaee7d9c",
+  "material_nodes/operators.py": "c9a0526ba71652f287da205f03ddcd78dbba6a5a4c8d87ea9a06dc77ef308544",
   "material_nodes/panel.py": "09e5e447c24fac7de4cdd4676f1aa7c66cfb7da395b785457474502fcc2c6f4f",
   "material_nodes/properties.py": "258a4a286bb65d9fde4c5e51b85f1470ee81a0f058fd04bd886e46869323caa8",
   "material_nodes/rgbspectrum.py": "5aa07f4421b76f475733be8ff641b0b3e0758e290b6c6742bf196c2a871d79bd",
@@ -378,5 +378,5 @@
   "utils/scatter_node_controls.py": "3c350e87e9dda054f2f6c45de230df3a4b2b3fa1fca47cc61aadf5dacb359f03",
   "utils/shading.py": "78957e3817b0720eeac021c79f30bf3f85c9fff16cf45a5d40849ff6abb61ec7",
   "xl_oc_masks/XL_OC_Assets.blend": "845436a432fcbb0fdf16ad75ffe6aa7ced2c08ddcbc49884e319245e4dd6baa2",
-  "xl_oc_masks/__init__.py": "e1a91ddf088b63d9b72a38f2712e70803fa08dc09c591c38a0a59189beb9bb28"
+  "xl_oc_masks/__init__.py": "f52017af2b8e81198fa47882c4f583dae4fabaaee93d365b9c3f7afca5400dff"
 }
