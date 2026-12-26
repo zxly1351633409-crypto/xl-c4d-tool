@@ -1,9 +1,9 @@
-bl_info={"name":"XL · OC 材质研究版 0.17","author":"XL","version":(0,17,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
+bl_info={"name":"XL · OC 材质研究版 0.18","author":"XL","version":(0,18,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
 import bpy
 from pathlib import Path
 LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标')
 KEYS=['XL_OC_'+s for s in LABELS]
-HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角或方向衰减，0 视角，1 半球，2 整球','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似，模式见输入提示','截面年轮与纵向纤维','默认读取 UV。未展开时可启用自动投影','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
+HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似，模式见输入提示','截面年轮与纵向纤维','默认读取 UV。未展开时可启用自动投影','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
 def tree(ctx):
  sp=ctx.space_data
  if sp and sp.type=='NODE_EDITOR':
@@ -15,7 +15,7 @@ def tree(ctx):
 def asset(i):
  name=KEYS[i]
  for group in bpy.data.node_groups:
-  if (i!=0 or group.get("xl_oc_variant")=='Q') and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r17' if i==0 else 'oc2027.1-r6' if i==1 else 'oc2027.1-r5'):return group,False
+  if (i!=0 or group.get("xl_oc_variant")=='Q') and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r17' if i==0 else 'oc2027.1-r18' if i==1 else 'oc2027.1-r5'):return group,False
  with bpy.data.libraries.load(str(Path(__file__).with_name("XL_OC_Assets.blend")),link=False) as (src,dst):
   if name not in src.node_groups:raise RuntimeError('节点库中未找到 '+name)
   dst.node_groups=[name]
@@ -72,7 +72,7 @@ class NODE_OT_xl_oc_material(bpy.types.Operator):
    self.move(event);context.area.header_text_set(None);return {'FINISHED'}
   return {'RUNNING_MODAL'}
 class NODE_PT_xl_oc_materials(bpy.types.Panel):
- bl_label="XL · OC 材质研究版 0.17"
+ bl_label="XL · OC 材质研究版 0.18"
  bl_space_type="NODE_EDITOR"
  bl_region_type="UI"
  bl_category="c4d小工具"

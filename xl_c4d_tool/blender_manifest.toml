@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "xl_c4d_tool"
-version = "3.5.126"
+version = "3.5.127"
 name = "XL C4D Tool"
 tagline = "C4D style generators, node tools and scene utilities"
 maintainer = "XL"

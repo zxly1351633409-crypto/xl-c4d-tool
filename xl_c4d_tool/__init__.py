@@ -1,4 +1,4 @@
-"""【xl_c4d_tool — C4D风格 Blender 工具集 v3.5.126】
+"""【xl_c4d_tool — C4D风格 Blender 工具集 v3.5.127】
 整合功能模块:
     C4D修改器库       — 选择物体后一键赋予项目节点组，按功能分类与搜索
     四边重拓扑        — QuadWild/QuadPatches 中文安全界面
@@ -16,7 +16,7 @@
 bl_info = {
     "name": "xl_c4d_tool",
     "author": "xl",
-    "version": (3, 5, 126),
+    "version": (3, 5, 127),
     "blender": (5, 2, 0),
     "location": "3D View > c4d小工具 / Node Editor > c4d小工具 / 编辑器菜单栏",
     "description": "C4D风格工具集：莫兰迪节点库、四边重拓扑、场景整理与完整节点浏览器",
