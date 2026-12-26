@@ -44,6 +44,17 @@ def rebuild(folder,output):
     group=masks.dirt()
     report=polish.layout(group)
     assert group.get('xl_oc_revision')=='oc2027.1-r15'
+    from contact import adjust
+    import material
+    changes = json.loads((folder / 'contact.json').read_bytes())
+    assert graph_id(group) == changes['start']
+    adjust(group, changes)
+    assert graph_id(group) == changes['finish']
+    material.apply(group)
+    report = polish.layout(group)
+    group['xl_oc_revision'] = 'oc2027.1-r17'
+    expected = json.loads((folder.parent / 'results.json').read_bytes())
+    assert graph_id(group) == expected['structure']
     group.asset_mark()
     group.asset_data.description=group.description
     report['structure']=graph_id(group)

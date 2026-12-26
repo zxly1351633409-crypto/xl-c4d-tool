@@ -1,12 +1,16 @@
-# XL C4D Tool 3.5.125
+# XL C4D Tool 3.5.126
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.125 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.125/xl_c4d_tool-3.5.125.zip) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.126 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.126/xl_c4d_tool-3.5.126.zip) · [上一版 3.5.125](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.125) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.126 材质更新
+
+污渍新增可选的「颗粒混色」输出。需要细颗粒时，将它接到混色节点的系数。制作遮罩、凹凸或粗糙度时，仍可使用「污渍」。已保存的节点组不会被替换。单独取用新版污渍可直接下载 [XL_Dirt_17.blend](addons/xl_oc_masks/XL_Dirt_17.blend)。[原生节点说明和实测](addons/xl_oc_masks/README.md)
 
 ## 安装
 
-在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.125.zip` 并启用。安装包内含主插件、节点库，以及 9 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.126 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.126.zip` 并启用。安装包内含主插件、节点库，以及 9 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 已有日常测试构建 3.5.135 的用户请先保留原版。这次沿用公开发布序号，包含该构建的 69 项节点库与第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 

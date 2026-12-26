@@ -14,13 +14,13 @@ def validate(root):
         digest, relative = item.split('  ', 1)
         path = (root / relative).resolve()
         assert root in path.parents and hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
-    for folder, file, count in (('', 'XL_Dirt_15.blend', 1), ('xl_oc_masks', 'XL_OC_Assets.blend', 9)):
+    for folder, file, count in (('', 'XL_Dirt_17.blend', 1), ('xl_oc_masks', 'XL_OC_Assets.blend', 9)):
         with bpy.data.libraries.load(str(root / folder / file), link=False) as (src, dst):
             names = [name for name in src.node_groups if name.startswith('XL_OC_')]
             assert len(names) == count and 'XL_OC_污渍' in names
             dst.node_groups = list(names)
         group = dst.node_groups[names.index('XL_OC_污渍')]
-        assert group['xl_oc_revision'] == 'oc2027.1-r15'
+        assert group['xl_oc_revision'] == 'oc2027.1-r17'
         assert not group.library and not group.animation_data
         assert graph_id(group) == expected['structure'], file
         assert all(n.type != 'UNDEFINED' for g in dst.node_groups for n in g.nodes)
