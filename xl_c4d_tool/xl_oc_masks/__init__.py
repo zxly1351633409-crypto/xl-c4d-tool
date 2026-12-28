@@ -15,8 +15,8 @@ def tree(ctx):
  return mat.node_tree if mat and mat.node_tree and mat.node_tree.is_editable else None
 def asset(i):
  name=KEYS[i]
- if i in (3,4,6,7,8) or i>=9:
-  files={7:('XL_Marble.blend','xl-marble-1'),8:('XL_Projection.blend','xl-projection-2'),3:('XL_Triplanar.blend','xl-triplanar-2'),4:('XL_Noise.blend','xl-noise-1'),6:('XL_Tiles.blend','xl-tiles-2')}
+ if i in (1,3,4,6,7,8) or i>=9:
+  files={1:('XL_Falloff.blend','oc2027.1-r19'),7:('XL_Marble.blend','xl-marble-1'),8:('XL_Projection.blend','xl-projection-2'),3:('XL_Triplanar.blend','xl-triplanar-2'),4:('XL_Noise.blend','xl-noise-1'),6:('XL_Tiles.blend','xl-tiles-2')}
   filename,revision=files.get(i,('XL_Instance.blend','xl-instance-1'))
   for group in bpy.data.node_groups:
    if (group.library is None and group.bl_idname=='ShaderNodeTree'
@@ -29,7 +29,7 @@ def asset(i):
   group.use_fake_user=False
   return group,True
  for group in bpy.data.node_groups:
-  if (i!=0 or group.get("xl_oc_variant")=="Q") and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r17' if i==0 else 'oc2027.1-r18' if i==1 else 'oc2027.1-r5'):return group,False
+  if (i!=0 or group.get("xl_oc_variant")=="Q") and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r17' if i==0 else 'oc2027.1-r5'):return group,False
  with bpy.data.libraries.load(str(Path(__file__).with_name("XL_OC_Assets.blend")),link=False) as (src,dst):
   if name not in src.node_groups:raise RuntimeError('节点库中未找到 '+name)
   dst.node_groups=[name]
