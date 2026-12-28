@@ -1,9 +1,10 @@
-bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,18,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
+bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,19,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
 import bpy
 from pathlib import Path
-LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标')
+LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标','实例范围','实例随机','实例颜色','实例图像坐标')
 KEYS=['XL_OC_'+s for s in LABELS]
-HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似，模式见输入提示','截面年轮与纵向纤维','默认读取 UV。未展开时可启用自动投影','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
+HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似，模式见输入提示','截面年轮与纵向纤维','默认读取 UV，未展开时可启用自动投影。六角按行分色，鱼鳞和三角按缝隙宽度收边。','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
+HELP+=('按散布编号生成灰度，超过最大编号后从 0 循环。','同一编号和种子生成相同随机值，重排后保留差异。','自动读取散布点的线性颜色和透明度，缺色时使用回退值。','填写图片像素宽高，接图像纹理的矢量，插值用最近邻，延伸用扩展。')
 def tree(ctx):
  sp=ctx.space_data
  if sp and sp.type=='NODE_EDITOR':
@@ -14,6 +15,18 @@ def tree(ctx):
  return mat.node_tree if mat and mat.node_tree and mat.node_tree.is_editable else None
 def asset(i):
  name=KEYS[i]
+ if i==6 or i>=9:
+  filename,revision=('XL_Tiles.blend','xl-tiles-2') if i==6 else ('XL_Instance.blend','xl-instance-1')
+  for group in bpy.data.node_groups:
+   if (group.library is None and group.bl_idname=='ShaderNodeTree'
+       and group.name.split('.')[0]==name and group.get('xl_oc_revision')==revision):
+    return group,False
+  with bpy.data.libraries.load(str(Path(__file__).with_name(filename)),link=False) as (src,dst):
+   if name not in src.node_groups:raise RuntimeError('材质库中未找到 '+name)
+   dst.node_groups=[name]
+  group=dst.node_groups[0]
+  group.use_fake_user=False
+  return group,True
  for group in bpy.data.node_groups:
   if (i!=0 or group.get("xl_oc_variant")=="Q") and group.library is None and group.name.split('.')[0]==name and group.get('xl_oc_revision')==('oc2027.1-r17' if i==0 else 'oc2027.1-r18' if i==1 else 'oc2027.1-r5'):return group,False
  with bpy.data.libraries.load(str(Path(__file__).with_name("XL_OC_Assets.blend")),link=False) as (src,dst):
@@ -25,7 +38,7 @@ class NODE_OT_xl_cycles_oc_material(bpy.types.Operator):
  bl_idname='node.xl_cycles_oc_material'
  bl_label='放置 XL 材质组'
  bl_options={'REGISTER','UNDO','BLOCKING'}
- idx:bpy.props.IntProperty(min=0,max=8,options={'SKIP_SAVE'})
+ idx:bpy.props.IntProperty(min=0,max=len(LABELS)-1,options={'SKIP_SAVE'})
  @classmethod
  def description(cls,context,properties):return HELP[properties.idx]
  @classmethod
@@ -88,6 +101,11 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
   for i,label in enumerate(LABELS[2:8], start=2):
    grid.operator('node.xl_cycles_oc_material',text=label,icon=icons[i]).idx=i
   lay.operator('node.xl_cycles_oc_material',text='三平面 · 投影坐标',icon='UV').idx=8
+  lay.separator()
+  lay.label(text='散布 · 实例着色')
+  instances=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
+  for idx,icon in enumerate(('IPO_LINEAR','RNDCURVE','COLOR','IMAGE_DATA'),start=9):
+   instances.operator('node.xl_cycles_oc_material',text=LABELS[idx],icon=icon).idx=idx
 def register():
  for cls in (NODE_OT_xl_cycles_oc_material,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():

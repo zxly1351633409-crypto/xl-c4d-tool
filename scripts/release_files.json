@@ -1,7 +1,7 @@
 {
  "LICENSE": "c61f12da7cdad526bdcbed47a4c0a603e60dbbfdaf8b66933cd088e9132c303f",
  "THIRD_PARTY_LICENSES.md": "f8c2645a38eac78634b8c1e730e8c489e5a44c910e015075a2957bdf1cda8f81",
- "__init__.py": "804f7324711b57e6acf267c999c7fc98095996ec8037e98213ba788268639267",
+ "__init__.py": "8c224c08aa0474296f2c62b6056f718f7340124639b233bd5292cfeaab1a74f8",
  "adjacent_collision_guard.py": "a09d39e5dfcee73ea28b5f43edaad99846452025767d9f9dc579b7ab30da2b76",
  "affine_scalar_exact.py": "ec0d0f948fb343cbd9e41cbe13fc11e2806c7be8e9a7104242154e12e7b293dd",
  "assets/catalogs/asset_metadata.json": "d02680571a523a7800d1696975af43264c56c2696bcc96f57062c741d59e1a38",
@@ -32,7 +32,7 @@
  "assets/node_libraries/scatter_viewport.blend": "974fb05bc85e2b6607bb035918532179f297db9eb3657fdbfa7cc19550b53a71",
  "assets/node_libraries/scatter_volume_v1197.blend": "e1acbdd1d9d77a79ec6811c8096f6b53f0ae459bda1be5bb410a9dd605168161",
  "assets/node_libraries/sweep_v1376.blend": "5a65449179ab6f4b770331a907301c05ccca330c9fdaaf2dfc667ab96ca7c0cc",
- "blender_manifest.toml": "6f4a9e11a9530c226925c488125db87561bcc3bee39cfde3992f78ca44781e51",
+ "blender_manifest.toml": "f6738b022ce025bf693e73d9f96627d1d54d3f2455e7ff014df6f0abbc90066d",
  "blossom_matching.py": "1b2da7f3ad1fdfd865942222a0e8637e00b5df42b9e8bdf39a3596947e928e09",
  "branch_affine_pair_v2.py": "3dff9f40dc441a74347835e5b3706ba40334eeeec33733795bd37ab2b34fd4c9",
  "branch_near_guard.py": "34d4a5e86b0d19964706e6c8f6b953ca541237a0100cb318ec4aba78506bee24",
@@ -416,6 +416,8 @@
  "voronoi.py": "65ece554f2d72d1167e16c3528bddc3c13c5c554c732a7ad771902309d242ce6",
  "voronoi_mesh.py": "a9dd0b52735f6b481ffba6bb1286de09bd5f6289553d887671ab235b9f4c06c1",
  "world_space_remesh.py": "499bfbfdf37a357d2f84332941d1802a7dfe917b06a1c6e6b940101a9f795602",
+ "xl_oc_masks/XL_Instance.blend": "ad70dd0b8caceb94aabea909c6ebd7b544bbfb5395b671e1141bca3604268459",
  "xl_oc_masks/XL_OC_Assets.blend": "845436a432fcbb0fdf16ad75ffe6aa7ced2c08ddcbc49884e319245e4dd6baa2",
- "xl_oc_masks/__init__.py": "f52017af2b8e81198fa47882c4f583dae4fabaaee93d365b9c3f7afca5400dff"
+ "xl_oc_masks/XL_Tiles.blend": "dad85424ea387f08c97da9abf51d2d7291d5fcf6c7475a2ea4c80062515905b4",
+ "xl_oc_masks/__init__.py": "765a773beeda162f6d156226a62e2591c8591340427556bc019ad2b48d817376"
 }

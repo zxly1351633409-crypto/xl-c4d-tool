@@ -1,8 +1,16 @@
-# XL C4D Tool 3.5.129
+# XL C4D Tool 3.5.130
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.129 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.129/xl_c4d_tool-3.5.129.zip) · [上一版 3.5.128](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.128) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.130 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.130/xl_c4d_tool-3.5.130.zip) · [上一版 3.5.129](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.129) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.130 · 散布实例着色与砖瓦修正
+
+- 在着色器编辑器「c4d小工具 → XL · Cycles 材质」加入实例范围、实例随机、实例颜色和实例图像坐标。可用点位编号稳定分色，并区分透明黑与未填写的颜色。
+- 砖瓦图案修正六角色号、鱼鳞接缝和三角缝宽。重新放置时使用新版，已有工程保留原组和接线。
+- 两款原破碎与独立破碎 2.0、保形网格重构和散布仍可使用。原有污渍和衰减按钮保持不变。
+
+[操作示例与对照数据](docs/3.5.130/README.md) · [散布 CSV 样例](docs/3.5.129/scatter.csv)
 
 ## 3.5.129 · 破碎 2.0、保形网格重构与散布
 
@@ -28,7 +36,7 @@
 
 ## 安装
 
-下载本页的 3.5.129 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.129.zip` 并启用。安装包内含主插件、节点库，以及 9 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.130 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.130.zip` 并启用。安装包内含主插件、节点库，以及 13 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 已有日常测试构建 3.5.135 的用户请先保留原版。这次沿用公开发布序号，包含该构建的 69 项节点库与第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 
