@@ -183,6 +183,9 @@ def shelf(layout,context,props,node=False,columns=2):
     grid.enabled=ok
     grid.scale_y=1.36
     for item in items:button(grid,item,node,True)
+    if family=='MODEL' and not node:
+        from .. import xl_bevel
+        xl_bevel.button(grid)
     return True
 
 def identity(group):
@@ -204,6 +207,10 @@ def quick(layout,context,node=False):
         obj=context.active_object
         if not obj or not obj.select_get() or not getattr(obj,'modifiers',None):return None
         m=obj.modifiers.active
+        if m and m.type=='BEVEL' and m.name.split('.')[0]=='XL_倒角':
+            from .. import xl_bevel
+            xl_bevel.quick(layout,m)
+            return m
         if not m or m.type!='NODES':return None
         group=m.node_group
     name=identity(group)

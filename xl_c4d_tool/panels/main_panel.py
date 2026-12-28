@@ -747,6 +747,10 @@ class XlC4dToolPanel(bpy.types.Panel):
         current_tool = quick(layout, context) if early else None
         filtered = shelf(layout, context, props, columns=columns) if not query else False
         preset_found = presets.quick_add(layout, context, query)
+        if query.casefold() in {'倒角','xl_倒角','bevel','xl_bevel'}:
+            from .. import xl_bevel
+            xl_bevel.button(layout)
+            preset_found=True
         if query in {'基础域', '径向', '径向域', '原始坐标', 'xl_基础域'}:
             layout.operator("object.xl_radial_coordinates", text="导入径向原始坐标…", icon="IMPORT")
 

@@ -1,9 +1,9 @@
-bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,19,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
+bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,20,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
 import bpy
 from pathlib import Path
 LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标','实例范围','实例随机','实例颜色','实例图像坐标')
 KEYS=['XL_OC_'+s for s in LABELS]
-HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似，模式见输入提示','截面年轮与纵向纤维','默认读取 UV，未展开时可启用自动投影。六角按行分色，鱼鳞和三角按缝隙宽度收边。','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
+HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似。脊状模式 5 的八度从 0 到 1 连续增强。','截面年轮与纵向纤维','默认读取 UV，未展开时可启用自动投影。六角按行分色，鱼鳞和三角按缝隙宽度收边。','灰度可接色带，另有颜色输出','无需 UV，图像模式默认尺寸 2。X Y Z 各接一张图像，再接三平面')
 HELP+=('按散布编号生成灰度，超过最大编号后从 0 循环。','同一编号和种子生成相同随机值，重排后保留差异。','自动读取散布点的线性颜色和透明度，缺色时使用回退值。','填写图片像素宽高，接图像纹理的矢量，插值用最近邻，延伸用扩展。')
 def tree(ctx):
  sp=ctx.space_data
@@ -15,8 +15,9 @@ def tree(ctx):
  return mat.node_tree if mat and mat.node_tree and mat.node_tree.is_editable else None
 def asset(i):
  name=KEYS[i]
- if i==6 or i>=9:
-  filename,revision=('XL_Tiles.blend','xl-tiles-2') if i==6 else ('XL_Instance.blend','xl-instance-1')
+ if i in (3,4,6) or i>=9:
+  files={3:('XL_Triplanar.blend','xl-triplanar-2'),4:('XL_Noise.blend','xl-noise-1'),6:('XL_Tiles.blend','xl-tiles-2')}
+  filename,revision=files.get(i,('XL_Instance.blend','xl-instance-1'))
   for group in bpy.data.node_groups:
    if (group.library is None and group.bl_idname=='ShaderNodeTree'
        and group.name.split('.')[0]==name and group.get('xl_oc_revision')==revision):
