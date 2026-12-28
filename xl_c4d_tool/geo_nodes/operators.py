@@ -7,7 +7,7 @@ from bpy.props import StringProperty
 
 from ..utils.library_catalog import category_definition, classify_group
 from ..utils.modifier_library import ensure_node_group, with_scene_selection
-from ..formula_candidate import resolve as resolve_for_creation
+from ..scatter_flow import resolve as resolve_for_creation
 
 
 import colorsys

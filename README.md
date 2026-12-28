@@ -1,8 +1,16 @@
-# XL C4D Tool 3.5.128
+# XL C4D Tool 3.5.129
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.128 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.128/xl_c4d_tool-3.5.128.zip) · [上一版 3.5.127](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.127) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.129 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.129/xl_c4d_tool-3.5.129.zip) · [上一版 3.5.128](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.128) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.129 · 破碎 2.0、保形网格重构与散布
+
+- **破碎 2.0** 位于 3D 视口 N 面板的「修改器 → 建模」，紧跟原「破碎」按钮。生成独立碎块，可重建或还原源对象。「精确破碎」「破碎」及其几何节点入口保留，已有工程不会自动迁移。
+- **保形网格重构** 位于「四边重网格」旁。根据拓扑选择规则环带、双壁弯管、保形接头、配对曲面或开放平面。结果另建对象，遇到无法安全保留的数据会取消。面数受几何与属性约束，近似模式可能产生 UV 偏移。
+- **散布** 沿用六个入口。随机分布和完整系统增加目标数量、连续朝向和遮罩控制。完整系统支持冻结、恢复实时分布，以及带可选实例编号和线性 RGBA 的本地矩阵 CSV。
+
+[操作示例与限制](docs/3.5.129/README.md) · [散布 CSV 样例](docs/3.5.129/scatter.csv)
 
 ## 3.5.128 · 原有材质按钮
 
@@ -20,7 +28,7 @@
 
 ## 安装
 
-下载本页的 3.5.128 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.128.zip` 并启用。安装包内含主插件、节点库，以及 9 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.129 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.129.zip` 并启用。安装包内含主插件、节点库，以及 9 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 已有日常测试构建 3.5.135 的用户请先保留原版。这次沿用公开发布序号，包含该构建的 69 项节点库与第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 

@@ -91,6 +91,25 @@ def button(layout,item,node=False,short=False):
         action='在 3D 游标处新建独立对象，保留当前对象'
     op.tooltip=full+' · '+action+'\n'+(item.get('description') or name)
 
+
+    if not node and name == 'XL_四边重网格':
+        sub = layout.row(align=True)
+        sub.operator_context = 'INVOKE_DEFAULT'
+        extra = sub.operator(route, text='保形网格重构', icon='MESH_TORUS')
+        extra.group_name = name
+        extra.remesh_candidate = True
+        extra.tooltip = '选择规则环带、双壁弯管、保形接头、配对曲面或开放平面，生成独立对象并保留源网格'
+
+    if not node and name == 'XL_破碎2.001（勉强算完成版）':
+        sub = layout.row(align=True)
+        sub.operator_context = 'INVOKE_DEFAULT'
+        sub.operator('object.xl_fracture_v2', text='破碎 2.0', icon='MOD_EXPLODE')
+        if bpy.context.active_object and bpy.context.active_object.get('_xl_fracture_source'):
+            if bpy.context.active_object.get('_xl_voronoi_batch'):
+                redo = sub.operator('object.xl_fracture_v2', text='重建', icon='FILE_REFRESH')
+                redo.voronoi_rebuild = True
+            sub.operator('object.xl_restore_fracture_source', text='', icon='HIDE_OFF')
+
 def status(layout,context,node):
     if node:
         t=getattr(context.space_data,'edit_tree',None)

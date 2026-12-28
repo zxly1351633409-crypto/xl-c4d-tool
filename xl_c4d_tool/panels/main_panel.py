@@ -415,6 +415,14 @@ def _extrude_surface_controls(layout, context):
 
 
 def _scatter_preview_controls(layout, modifier):
+    _draw_existing_scatter_controls(layout, modifier)
+    group = getattr(modifier, "node_group", None)
+    if group and group.get("xl_scatter_extension"):
+        from ..scatter_controls import draw
+        draw(layout, modifier, group)
+
+
+def _draw_existing_scatter_controls(layout, modifier):
     """Expose the live proxy controls without changing modifier settings on draw."""
     group = getattr(modifier, "node_group", None)
     if group is None:
@@ -459,7 +467,9 @@ def _scatter_preview_controls(layout, modifier):
         from ..utils.modifier_library import GROUP_REVISION_KEY, expected_group_revision
         if group.get(GROUP_REVISION_KEY) == expected_group_revision(name):
             use_collection = get_modifier_input(modifier, ports["使用集合"])
+            from ..scatter_controls import inactive
             for key in SOURCE:
+                if inactive(modifier,group,key):continue
                 if key == "实例物体" and use_collection:
                     continue
                 if key in ("实例集合", "集合种子") and not use_collection:

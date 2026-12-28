@@ -8,7 +8,7 @@ from mathutils import Vector
 
 from ..handlers.boolean_display import TARGET_PREFIXES, update_boolean_operand_display
 from ..utils.modifier_library import ensure_node_group
-from ..formula_candidate import resolve as resolve_for_creation
+from ..scatter_flow import resolve as resolve_for_creation
 from ..utils.modifier_inputs import set_modifier_input
 
 
@@ -1041,6 +1041,56 @@ class OBJECT_OT_xl_create_primitive(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class OBJECT_OT_xl_fracture_v2(bpy.types.Operator):
+    """Independent mesh result. No settings or data are shared with the two legacy operators."""
+    bl_idname = "object.xl_fracture_v2"
+    bl_label = "破碎 2.0"
+    bl_description = "将活动网格切成独立碎块，保留源对象。可指定点源和内面材质"
+    bl_options = {"REGISTER", "UNDO"}
+
+    # The mesh engine checks these two constants. They are not configurable or saved.
+    group_name = "XL_精确破碎"
+    voronoi_static = True
+    voronoi_rebuild: BoolProperty(options={'HIDDEN','SKIP_SAVE'}, default=False)
+    voronoi_points: StringProperty(name="点源网格", description="留空时在实体内取样，也可指定另一网格的原始顶点", options={'SKIP_SAVE'})
+    voronoi_material: StringProperty(name="内面材质", description="留空时自动使用或新建 XL 破碎内面", options={'SKIP_SAVE'})
+    voronoi_count: bpy.props.IntProperty(name="种子数量", min=1, max=32, default=5)
+    voronoi_seed: bpy.props.IntProperty(name="随机种子", default=0)
+    voronoi_gap: bpy.props.FloatProperty(name="间隙半宽", description="每片向内退让的世界距离，两侧总宽为此值的两倍", min=0, default=0, subtype='DISTANCE')
+    voronoi_merge: bpy.props.FloatProperty(name="近点合并距离", description="比较世界距离，0 仅合并完全重合点", min=0, default=0.0007071067811865476, precision=6)
+    voronoi_tangent: BoolProperty(name="保留相切微片", description="仅用于双点零间隙凸体，按实测近似调节相切位置", default=True)
+    voronoi_hide: BoolProperty(name="隐藏源对象并保留还原信息", default=True)
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.voronoi_rebuild:
+            return "从保留的源网格重建整批碎块，旧批次隐藏备份"
+        return cls.bl_description
+
+    @classmethod
+    def poll(cls, context):
+        obj = context.active_object
+        return context.mode == 'OBJECT' and obj is not None and obj.type == 'MESH' and obj.select_get()
+
+    def invoke(self, context, event):
+        if self.voronoi_rebuild:
+            from ..voronoi import load_settings
+            try:
+                load_settings(self, context.active_object)
+            except ValueError as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+        return context.window_manager.invoke_props_dialog(self, width=390, title="重建破碎 2.0" if self.voronoi_rebuild else "破碎 2.0")
+
+    def draw(self, context):
+        from ..voronoi import draw
+        draw(self, context)
+
+    def execute(self, context):
+        from ..voronoi import run
+        return run(self, context)
+
+
 class OBJECT_OT_xl_apply_c4d_node_group(bpy.types.Operator):
     bl_idname = "object.xl_apply_c4d_node_group"
     bl_label = "赋予 C4D 节点组"
@@ -1049,6 +1099,36 @@ class OBJECT_OT_xl_apply_c4d_node_group(bpy.types.Operator):
 
     group_name: StringProperty(name="节点组")
     tooltip: StringProperty(options={"HIDDEN"})
+
+
+    remesh_candidate: BoolProperty(name="环带重构候选", default=False, options={'HIDDEN'})
+    remesh_strategy: EnumProperty(name='重构方式', items=[('RING','规则环带','保留环带 UV 参数化'),('TUBE','双壁弯管','识别闭合双壁及端部锐边'),('BRANCH','保形接头','共面冗余点和可证明四边面'),('CURVED','配对曲面','三角面薄壁近似减点'),('OPEN','开放平面','开放三角或共面四边区域；输出可能混合面，密度过低时安全取消')], default='RING')
+    remesh_density: bpy.props.FloatProperty(name="目标密度", default=.75, min=.01, max=.9999)
+    remesh_order: EnumProperty(name='接头消解顺序', items=[('FORWARD','默认','保留既有顺序'),('REVERSE','反序','尝试不同的非相邻顶点批次，结果可能更好或更差')], default='FORWARD')
+    remesh_pair_method: EnumProperty(name='接头配对', items=[('LEGACY','默认','保留既有配对'),('MAX','最大匹配实验','优先尝试更多符合约束的配对，失败自动回退')], default='LEGACY')
+    remesh_map_stable: BoolProperty(name='优先映回稳定', description='预筛映回世界空间后仍共面的配对，可能减少可用配对', default=False)
+    remesh_direction: EnumProperty(name="环带方向", items=[('AUTO','自动','等长时要求指定'),('A','方向 A','按顶点索引第一环'),('B','方向 B','按顶点索引另一环')], default='AUTO')
+    remesh_mode: EnumProperty(name="精度", items=[('STRICT','严格','严格 UV 与表面检查'),('NORMAL','近似','参数化 UV 保持，最近点 UV 允许偏移')], default='STRICT')
+
+    def invoke(self, context, event):
+        if self.remesh_candidate:
+            return context.window_manager.invoke_props_dialog(self, width=365, title="保形网格重构")
+        return self.execute(context)
+
+    def draw(self, context):
+        if self.remesh_candidate:
+            self.layout.prop(self, "remesh_strategy")
+            self.layout.prop(self, "remesh_density")
+            if self.remesh_strategy == "BRANCH":
+                self.layout.prop(self, "remesh_order")
+                self.layout.prop(self, "remesh_pair_method")
+                if self.remesh_pair_method == "MAX":
+                    self.layout.prop(self, "remesh_map_stable")
+            if self.remesh_strategy == "RING":
+                self.layout.prop(self, "remesh_direction")
+                self.layout.prop(self, "remesh_mode")
+        else:
+            self.layout.prop(self, "group_name")
 
     @classmethod
     def description(cls, _context, properties):
@@ -1061,6 +1141,101 @@ class OBJECT_OT_xl_apply_c4d_node_group(bpy.types.Operator):
         )
 
     def execute(self, context):
+        if self.remesh_candidate:
+            import json
+            selected = list(context.selected_objects)
+            active = context.view_layer.objects.active
+            meshes = [o for o in selected if o.type == 'MESH']
+            if len(meshes) != 1:
+                self.report({'WARNING'}, '请选择一个网格'); return {'CANCELLED'}
+            try:
+                source = meshes[0]
+                if source.modifiers:
+                    raise ValueError('源对象含修改器，请先在副本上应用或移除修改器')
+                from ..world_space_remesh import run as world_run
+                target = max(4, round(len(source.data.polygons)*self.remesh_density))
+                if self.remesh_strategy == 'RING':
+                    from ..ring_band_operator_v2 import candidate
+                    from ..named_attribute_candidate import run as attribute_run
+                    obj, evidence = attribute_run(context, source, candidate, target, self.remesh_mode, self.remesh_direction)
+                elif self.remesh_strategy == 'TUBE':
+                    from ..unordered_tri_tube_candidate_v2 import reduce_unordered_triangle_tube
+                    from ..named_attribute_candidate import run as attribute_run
+                    obj, evidence = attribute_run(context, source, reduce_unordered_triangle_tube, target)
+                elif self.remesh_strategy == 'BRANCH':
+                    from ..branch_vertex_candidate_v3 import candidate
+                    from ..named_attribute_candidate import run as branch_run
+                    try:
+                        obj, evidence = branch_run(context, source, candidate, target, self.remesh_order, self.remesh_pair_method, self.remesh_map_stable)
+                    except (ValueError, RuntimeError, TypeError) as stable_exc:
+                        if self.remesh_pair_method != 'MAX' or not self.remesh_map_stable: raise
+                        obj, evidence = branch_run(context, source, candidate, target, self.remesh_order, self.remesh_pair_method, False)
+                        evidence['roundtrip_filter_fallback_reason'] = str(stable_exc)
+                elif self.remesh_strategy == 'OPEN':
+                    from ..open_surface_candidate import candidate
+                    from ..named_attribute_candidate import run as attribute_run
+                    obj, evidence = attribute_run(context, source, candidate, target, corner_colors_enabled=True, affine_scalars_enabled=True)
+                elif self.remesh_strategy == 'CURVED':
+                    from ..curved_paired_candidate_v3 import candidate
+                    from ..curved_uniform_attributes import run as curved_attribute_run
+                    obj, evidence = curved_attribute_run(context, source, candidate, target)
+                else:
+                    raise ValueError('未知重构方式')
+                if self.remesh_strategy == 'BRANCH' and self.remesh_pair_method == 'MAX' and len(obj.data.polygons) != target and not evidence.get('pair_stage', {}).get('matching_fallback_reason'):
+                    alternative = None
+                    try:
+                        alternative, alternate_evidence = branch_run(context, source, candidate, target, self.remesh_order, 'LEGACY', False)
+                        if abs(len(alternative.data.polygons)-target) < abs(len(obj.data.polygons)-target):
+                            discarded = obj.data
+                            bpy.data.objects.remove(obj, do_unlink=True)
+                            if discarded.users == 0: bpy.data.meshes.remove(discarded)
+                            obj, evidence = alternative, alternate_evidence
+                            alternative = None
+                            evidence.setdefault('pair_stage', {})['matching_fallback_reason'] = '默认配对经世界空间验证后更接近目标'
+                        else:
+                            evidence['legacy_comparison_faces'] = len(alternative.data.polygons)
+                    except (ValueError, RuntimeError, TypeError) as compare_exc:
+                        evidence['legacy_comparison_failure'] = str(compare_exc)
+                    finally:
+                        if alternative is not None:
+                            discarded = alternative.data
+                            bpy.data.objects.remove(alternative, do_unlink=True)
+                            if discarded.users == 0: bpy.data.meshes.remove(discarded)
+                obj['quality_evidence'] = json.dumps(evidence, ensure_ascii=False)
+                actual = len(obj.data.polygons)
+                ring_note = '；环带近似模式下最近点 UV 可能偏移' if self.remesh_strategy == 'RING' and self.remesh_mode == 'NORMAL' and source.data.uv_layers else ''
+                fallback_note = '；最大匹配未采用，已回退默认配对' if self.remesh_strategy == 'BRANCH' and self.remesh_pair_method == 'MAX' and evidence.get('pair_stage', {}).get('matching_fallback_reason') else ''
+                if evidence.get('roundtrip_filter_fallback_reason'): fallback_note += '；映回预筛未采用，已回退普通匹配'
+                if actual != target:
+                    self.report({'WARNING'}, f'重构完成：目标 {target} 面，实际 {actual} 面；受几何及数据保护限制，未精确达到目标{ring_note}{fallback_note}')
+                else:
+                    self.report({'INFO'}, f'重构完成：{actual} 面{ring_note}{fallback_note}')
+                return {'FINISHED'}
+            except (ValueError, RuntimeError, TypeError) as exc:
+                for item in context.selected_objects: item.select_set(False)
+                for item in selected: item.select_set(True)
+                context.view_layer.objects.active = active
+                reason = str(exc)
+                if '点色彩在同一连通区域内不一致' in reason:
+                    advice = '当前只支持每个连通区域内同值的点颜色；请保留原网格或使用其他保真方式。'
+                elif '面分类在同一连通区域的材质区不一致' in reason:
+                    advice = '当前只支持每个连通区域的材质区分类值一致；请检查分类和材质区。'
+                elif '曲面面分类不是全局同值' in reason:
+                    advice = '曲面模式目前只能无损保留全局同值的面分类；请保留原网格或使用其他保真方式。'
+                elif '面角颜色在同一连通区域的材质区内不一致' in reason:
+                    advice = '开放面只支持每个连通区域的材质区内色值完全一致的面角颜色；请保留原网格。'
+                elif '点域浮点属性在同一连通区域内不一致' in reason:
+                    advice = '当前只支持每个连通区域内同值的点域浮点属性；请保留原网格。'
+                elif '点域浮点渐变无法证明' in reason or '渐变映射' in reason or '渐变输出顶点' in reason:
+                    advice = '请保持单个精确平面和仿射渐变，或保留原网格；变换导致顶点无法精确对应时可使用应用变换的副本。'
+                elif '同名属性冲突' in reason:
+                    advice = '请检查冲突属性名称后重试。'
+                elif '点色彩映射' in reason or '色彩区域' in reason or '属性区域' in reason:
+                    advice = '请检查重合或距离过近的顶点；无法唯一对应时请保留原网格。'
+                else:
+                    advice = '请检查模型和接缝、材质、锐边。' if any(k in reason for k in ('UV','拓扑','修改器','属性','非流形','相交','仅','配对','封闭')) else '可尝试提高目标密度；仍失败时检查模型与边界。'
+                self.report({'WARNING'}, f'重构已取消：{reason}。{advice} 原对象和选择已保留。')
+                return {'CANCELLED'}
         selected = [obj for obj in context.selected_objects if supports_geometry_nodes_modifier(obj)]
         active = context.view_layer.objects.active
         # Resolve Constraint ownership before the first library append alters context.
@@ -2002,6 +2177,7 @@ classes = (
     NODE_OT_xl_relative_guide,
     OBJECT_OT_xl_create_primitive,
     OBJECT_OT_xl_apply_c4d_node_group,
+    OBJECT_OT_xl_fracture_v2,
     OBJECT_OT_xl_spline_cloner_preset,
     NODE_OT_xl_along_spline_preset,
     NODE_OT_xl_change_spline_range,

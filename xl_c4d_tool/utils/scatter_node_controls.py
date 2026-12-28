@@ -137,7 +137,9 @@ def draw_distribution_stack(layout, modifier, name):
     def get(key):
         return None if field_driven(modifier, ports[key]) else get_modifier_input(modifier, ports[key])
     mode = get("使用集合") if "使用集合" in fields else False
+    from ..scatter_controls import inactive
     for key in fields:
+        if inactive(modifier,group,key):continue
         if key == "按相邻面法线" and get("对齐法线") is False:
             continue
         if key == "数量" and get(LIMIT) is False:
@@ -154,7 +156,7 @@ def draw_distribution_stack(layout, modifier, name):
             box.prop(modifier, '["%s"]' % bpy.utils.escape_identifier(ports[key]), text=key)
         if key in ("实例集合", "实例物体") and get(key) is None:
             box.label(text="请选择" + key, icon="INFO")
-    if LIMIT in ports and get(LIMIT) and get("数量") == 0:
+    if LIMIT in ports and not inactive(modifier,group,LIMIT) and get(LIMIT) and get("数量") == 0:
         box.label(text="数量上限为 0，不生成实例", icon="INFO")
     modifier_status(box, modifier)
     key = _preview_key(name)
@@ -297,7 +299,9 @@ def draw_scatter_controls(layout, context, *, compact=False):
     )
     density_row = None
     fields_layout = box.column(align=True) if compact else box
+    from ..scatter_controls import inactive
     for key in fields:
+        if inactive(node,group,key):continue
         if (key == "实例物体" and mode is True) or (key in ("实例集合", "集合种子") and mode is False):
             continue
         if key == "按相邻面法线" and values.get("对齐法线") is False:
@@ -357,4 +361,7 @@ def draw_scatter_controls(layout, context, *, compact=False):
     if name == ROOT and scope is True:
         draw_proxy_notes(box, values.get("代理模式"), values.get("仅视口代理"), ratio, values.get(preview), context)
     draw_preview_notes(box, ratio, values.get(preview), preview, render=scope is True, loaded=loaded)
+    if group.get("xl_scatter_extension"):
+        from ..scatter_controls import draw
+        draw(layout, node, group, compact=compact)
     return True
