@@ -42,6 +42,8 @@ class XL_OT_add_bevel(bpy.types.Operator):
 
 def button(layout):
     layout.operator('object.xl_add_bevel_deformer', text='倒角', icon='MOD_BEVEL')
+    from . import xl_face_bevel
+    xl_face_bevel.button(layout)
 
 
 def quick(layout, mod):
