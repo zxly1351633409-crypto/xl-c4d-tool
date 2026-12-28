@@ -4,7 +4,7 @@ import ast, hashlib, json, sys, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / 'xl_c4d_tool'
-VERSION = '3.5.132'
+VERSION = '3.5.133'
 
 
 def sha(data):
