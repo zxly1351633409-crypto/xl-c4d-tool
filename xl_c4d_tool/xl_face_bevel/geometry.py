@@ -483,6 +483,19 @@ def _make_polygon_mesh_once(
                                 stack.append(other)
                     groups.append(group)
                 groups.sort(key=lambda group: min(f.index for f in group))
+                # A boundary elsewhere in the mesh must not hide a closed,
+                # smooth group that would only inflate without adding a bevel.
+                if len(groups) > 1:
+                    for region in groups:
+                        if len(region) < 2:
+                            continue
+                        members = set(region)
+                        if all(
+                            len(edge.link_faces) == 2
+                            and all(neighbor in members for neighbor in edge.link_faces)
+                            for face in region for edge in face.edges
+                        ):
+                            raise ValueError("部分选区没有可倒角的边界，请在封闭曲面上改选局部面")
                 # Sampling copies the full mesh once per group and ring. Fail before
                 # expensive work when this measured proxy exceeds the tested budget.
                 if (

@@ -1,8 +1,15 @@
-# XL C4D Tool 3.5.134
+# XL C4D Tool 3.5.135
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.134 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.134/xl_c4d_tool-3.5.134.zip) · [上一版 3.5.133](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.133) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.135 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.135/xl_c4d_tool-3.5.135.zip) · [上一版 3.5.134](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.134) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.135 · 面倒角修复
+
+- 修复同一网格内开放面产生倒角时，平滑封闭区域可能随挤出量意外膨胀的问题。
+- 遇到没有边界的连续区域会取消生成并提示改选局部面。源网格、原有选择和边点倒角入口保留。
+
+[使用方法与实测范围](docs/3.5.135/README.md)
 
 ## 3.5.134 · 面倒角
 
@@ -65,7 +72,7 @@
 
 ## 安装
 
-下载本页的 3.5.134 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.134.zip` 并启用。安装包内含主插件、节点库，以及 13 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.135 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.135.zip` 并启用。安装包内含主插件、节点库，以及 13 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 已有日常测试构建 3.5.135 的用户请先保留原版。这次沿用公开发布序号，包含该构建的 69 项节点库与第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 
