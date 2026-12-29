@@ -1,8 +1,14 @@
-# XL C4D Tool 3.5.151
+# XL C4D Tool 3.5.152
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.151 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.151/xl_c4d_tool-3.5.151-public.zip) · [上一版 3.5.150](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.150) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.152 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.152/xl_c4d_tool-3.5.152-public.zip) · [上一版 3.5.151](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.151) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.152 · 散布法线阈值与 CSV 重载
+
+表面散布新增按本地法线角度筛选、可选补足和筛选后计数。完整系统支持安全复用原点位物体重载 XL 矩阵 CSV。
+
+[操作方法与验证范围](docs/3.5.152/README.md)
 
 ## 3.5.151 · 破碎 2.0 图片表面采样
 
@@ -125,7 +131,7 @@
 
 ## 安装
 
-下载本页的 3.5.151 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.151-public.zip` 并启用。安装包内含主插件、节点库，以及 20 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.152 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.152-public.zip` 并启用。安装包内含主插件、节点库，以及 20 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 升级前请备份当前插件。保留 69 项节点库及第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 

@@ -85,8 +85,18 @@ def draw(layout,slot,group,*,compact=False):
             limit=val('目标数量')
             if actual is not None and limit is not None:
                 box.label(text=f'有效点数  {actual} / {limit}',icon='INFO' if actual<limit else 'CHECKMARK')
-                if actual<limit:box.label(text='检查间距、遮罩或采样倍率')
+                if actual<limit:
+                    if val('启用法线阈值') and not val('阈值后补足'):box.label(text='角度筛选后保留原点位')
+                    else:box.label(text='检查间距、遮罩或采样倍率')
             control(box,'采样倍率')
+        if group.get('xl_normal_angle_v1'):
+            control(box,'启用法线阈值','法线阈值 · 本地 +Z')
+            if val('启用法线阈值'):
+                control(box,'法线最小角')
+                control(box,'法线最大角')
+                if val('按数量'):control(box,'阈值后补足')
+                lo,hi=val('法线最小角'),val('法线最大角')
+                if lo is not None and hi is not None and lo>hi:box.label(text='最小角大于最大角，无有效点',icon='INFO')
         if full:
             control(box,'最小距离')
             control(box,'启用碰撞保护')

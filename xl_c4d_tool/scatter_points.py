@@ -152,21 +152,82 @@ def freeze_mesh(ctx,owner,slot,group):
         for t in groups:
             if not t.users or t.users==int(t.use_fake_user):bpy.data.node_groups.remove(t)
 
+def _point_digest(mesh):
+    from array import array
+    from hashlib import sha256
+    if mesh.library or mesh.override_library or mesh.shape_keys or mesh.animation_data or mesh.materials or mesh.edges or mesh.polygons or mesh.keys():
+        return ''
+    h=sha256()
+    for a in sorted(mesh.attributes,key=lambda a:a.name):
+        fmt={'FLOAT_VECTOR':('f',3,'vector'),'FLOAT_COLOR':('f',4,'color'),
+             'INT':('i',1,'value'),'FLOAT':('f',1,'value'),'BOOLEAN':('b',1,'value')}.get(a.data_type)
+        if not fmt:return ''
+        code,width,prop=fmt
+        values=array(code,[0])*(width*len(a.data))
+        if values:a.data.foreach_get(prop,values)
+        h.update(repr((a.name,a.domain,a.data_type,len(a.data))).encode())
+        h.update(values)
+    return h.hexdigest()
+
+
+def _csv_stamp(owner,slot,obj,path):
+    # A copied, renamed, edited or re-bound carrier is no longer our private buffer.
+    import os
+    from hashlib import sha256
+    signature=_point_digest(obj.data)
+    if not signature:return ''
+    key=(owner.name,slot.name,obj.name,obj.data.name,os.path.normcase(os.path.abspath(bpy.path.abspath(str(path)))),signature)
+    return sha256(repr(key).encode()).hexdigest()
+
+
+def _private_csv(ctx,owner,slot,obj,path):
+    if not obj or obj.type!='MESH' or obj.get('xl_points_source')!='CSV' or not obj.get('xl_csv_stamp'):return False
+    if (obj.users!=2 or obj.data.users!=1 or obj.library or obj.override_library or obj.mode!='OBJECT'
+        or obj.parent or obj.children or obj.animation_data or obj.constraints or obj.modifiers or obj.vertex_groups
+        or not obj.hide_render or obj.users_collection!=(ctx.scene.collection,) or not obj.hide_get()
+        or obj.matrix_world.is_identity is False or set(obj.keys())!={'xl_csv_file','xl_csv_stamp','xl_points_source'}):
+        return False
+    if bpy.data.user_map(subset={obj})[obj]!={ctx.scene,owner}:return False
+    return obj.get('xl_csv_file')==str(path) and obj['xl_csv_stamp']==_csv_stamp(owner,slot,obj,path)
+
+
+
 def apply(ctx,modname='',tree='',node='',path=None):
     owner,slot,group,io=target(ctx,modname,tree,node)
     previous={k:io(k) for k in BINDINGS}
     legacy=group.get(TAG)!=VERSION
     ext=previous['使用外部点位']
     if not path and ext and legacy:raise ValueError('请先切回表面分布')
+    current=previous['点位物体']
+    reuse=path and _private_csv(ctx,owner,slot,current,path)
     mesh=csv_mesh(path,legacy) if path else freeze_mesh(ctx,owner,slot,group)
     use_transform=bool(path or (ext and previous['使用点位变换']))
+    if reuse:
+        old=current.data
+        stamp=current['xl_csv_stamp']
+        try:
+            current.data=mesh
+            current['xl_csv_stamp']=_csv_stamp(owner,slot,current,path)
+            io('使用点位变换',True)
+            io('使用外部点位',True)
+            owner.update_tag()
+        except Exception:
+            current.data=old
+            current['xl_csv_stamp']=stamp
+            for k,v in previous.items():io(k,v)
+            if not mesh.users:bpy.data.meshes.remove(mesh)
+            raise
+        if not old.users:bpy.data.meshes.remove(old)
+        return current
     obj=None
     try:
         obj=bpy.data.objects.new(mesh.name,mesh)
         ctx.scene.collection.objects.link(obj)
         obj.hide_render=True;obj.hide_set(True)
         obj['xl_points_source']='CSV' if path else '冻结'
-        if path:obj['xl_csv_file']=str(path)
+        if path:
+            obj['xl_csv_file']=str(path)
+            obj['xl_csv_stamp']=_csv_stamp(owner,slot,obj,path)
         for k,v in zip(BINDINGS,(obj,use_transform,True)):io(k,v)
         owner.update_tag()
         return obj

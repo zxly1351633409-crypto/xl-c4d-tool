@@ -50,6 +50,24 @@ def sampled_points(g,p,full):
         g.put(ns['XL 需要抽样'].inputs[0],g.boolean('AND',p['启用数量上限'],g.boolean('NOT',p['按数量'])))
         base=ns['XL 不超限时保持点序'].outputs[0]
         dest=targets(base)
+    # C4D local +Y corresponds to Blender local +Z. Never fold the underside.
+    normal=g.attr('xl_scatter_normal','FLOAT_VECTOR')
+    cross=g.fn('ShaderNodeVectorMath',{0:normal,1:Z},operation='CROSS_PRODUCT')
+    sine=g.fn('ShaderNodeVectorMath',{0:cross},'Value',operation='LENGTH')
+    cosine=g.fn('ShaderNodeVectorMath',{0:normal,1:Z},'Value',operation='DOT_PRODUCT')
+    angle=g.math('ARCTAN2',sine,cosine)
+    low=p['法线最小角'];high=p['法线最大角']
+    below=g.math('LESS_THAN',angle,g.math('SUBTRACT',low,1e-6))
+    above=g.math('GREATER_THAN',angle,g.math('ADD',high,1e-6))
+    skip=g.boolean('OR',g.math('GREATER_THAN',low,high),g.boolean('OR',below,above))
+    refill=g.boolean('AND',p['按数量'],p['阈值后补足'])
+    early=g.boolean('AND',p['启用法线阈值'],refill)
+    late=g.boolean('AND',p['启用法线阈值'],g.boolean('NOT',refill))
+    if full:late=g.boolean('AND',late,g.boolean('NOT',p['使用外部点位']))
+    def filtered(points,enabled,label):
+        kept=g.fn('GeometryNodeDeleteGeometry',{'Geometry':points,'Selection':skip},domain='POINT',label=label)
+        return g.sw('GEOMETRY',enabled,points,kept,label)
+    base=filtered(base,early,'先按本地法线筛选，再按目标数抽样')
     core=g.group('有效区域计数',[('点','G'),('按数量','B'),('目标数量','I'),('种子','I'),('点','>G')],trim)
     pts=g.sub(core,{'点':base,**{k:p[k] for k in ['按数量','目标数量','种子']}},'有效区域内按目标数量抽样')['点']
     use=p['按数量']
@@ -59,7 +77,7 @@ def sampled_points(g,p,full):
         pts=g.sw('GEOMETRY',p['使用外部点位'],pts,ext,'读入外部或冻结的本地点位')
         use=g.boolean('AND',use,g.boolean('NOT',p['使用外部点位']))
     count=g.count(pts)
-    g.send('有效点数',count)
+    use=g.boolean('AND',use,g.boolean('NOT',late))
     few=g.fn('FunctionNodeCompare',{'A':count,'B':p['目标数量']},data_type='INT',operation='LESS_THAN')
     warning=g.new('GeometryNodeWarning','数量不足')
     g.wire(warning,{'Show':g.boolean('AND',use,few),'Message':'未达到目标数量，请检查间距、遮罩、有效表面，或提高采样倍率。'})
@@ -69,6 +87,9 @@ def sampled_points(g,p,full):
         explicit=g.boolean('AND',p['使用外部点位'],upstream.node.outputs['Exists'])
         ident=g.sw('INT',explicit,ident,upstream,'保留外部点位编号')
     pts=g.store(pts,'xl_instance_id',ident,'INT')
+    pts=filtered(pts,late,'仅剔除超出角度的点，保留原编号')
+    final_count=g.count(pts)
+    g.send('有效点数',final_count)
     pts.node['xl_points_tap']=True
     g.replace(dest,pts)
     if full:
@@ -81,7 +102,7 @@ def sampled_points(g,p,full):
             g.put(sock,g.sw('INT',stable,src(sock),point_id,'剔除后保持模型与预览选择'))
     # Publish the count on the evaluated carrier mesh only, never the source data.
     output=g.output.inputs['几何数据']
-    g.put(output,g.store(src(output),'xl_scatter_count',count,'INT'))
+    g.put(output,g.store(src(output),'xl_scatter_count',final_count,'INT'))
 
 def mapped(g,p,k):
     w=g.attr('xl_scatter_weight')
@@ -144,7 +165,8 @@ def extend(name,stock):
     from .utils.modifier_library import GROUP_REVISION_KEY,expected_group_revision
     if stock.get(GROUP_REVISION_KEY)!=expected_group_revision(name):return stock
     for candidate in bpy.data.node_groups:
-        if (candidate.get(TAG)==VERSION and candidate.get('xl_scatter_base')==name
+        if (candidate.get(TAG)==VERSION
+            and (kind not in ('随机分布','完整系统') or candidate.get('xl_normal_angle_v1')) and candidate.get('xl_scatter_base')==name
             and candidate.name.rpartition('.')[0]==name and not candidate.library
             and candidate.get(GROUP_REVISION_KEY)==stock.get(GROUP_REVISION_KEY)):
             return candidate
@@ -165,6 +187,7 @@ def extend(name,stock):
         t.interface_update(bpy.context)
         bad=[(l.from_node.name,l.to_node.name) for l in t.links if not l.is_valid]
         if bad:raise RuntimeError('Invalid scatter links: '+str(bad[:5]))
+        if kind in ('随机分布','完整系统'):t['xl_normal_angle_v1']=True
         t[TAG]=VERSION;t['xl_scatter_base']=name
         return t
     except Exception:
