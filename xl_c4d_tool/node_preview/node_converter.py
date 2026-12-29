@@ -247,6 +247,10 @@ def _socket_interfaces_to_script_Blender4(interface, script):
     for item in interface.items_tree:
         if item.item_type == "SOCKET":
             valid_idnames = {"NodeSocketVector", "NodeSocketShader", "NodeSocketFloat", "NodeSocketColor"}
+            # Blender 5 shader groups can expose rotation menus. A float
+            # placeholder here breaks the link to the downstream menu switch.
+            if item.bl_socket_idname == "NodeSocketMenu":
+                valid_idnames.add("NodeSocketMenu")
             socket_idname = item.bl_socket_idname
 
             # Try to fix e.g. "NodeSocketFloatFactor" -> "NodeSocketFloat"
@@ -268,7 +272,7 @@ def _socket_interfaces_to_script_Blender4(interface, script):
                           f"socket_type={repr(socket_idname)})")
 
             # Not sure if this is needed, couldn't find a difference without it in some quick tests
-            if hasattr(item, "default_value"):
+            if socket_idname != "NodeSocketMenu" and hasattr(item, "default_value"):
                 value, success = _property_to_string(item.default_value)
                 if success:
                     script.append(f"with suppress(Exception): socket.default_value = {value}")
@@ -367,6 +371,15 @@ def node_groups_to_script(nodes):
                         group_script.append(f"node_tree.links.new(node_tree.nodes[{source_node_index}].outputs[{source_socket_identifier}], "
                                                                 f"node_tree.nodes[{target_node_index}].inputs[{target_socket_identifier}])")
 
+        # Menu definitions propagate from the switch through the links.
+        # Restore defaults only after those links exist, even in nested groups.
+        if bpy.app.version >= (4, 0, 0):
+            for pos, item in enumerate(group.interface.items_tree):
+                if item.item_type == "SOCKET" and item.bl_socket_idname == "NodeSocketMenu" and item.in_out == "INPUT":
+                    # Panel items are not recreated in the preview tree.
+                    idx = sum(it.item_type == "SOCKET" for j, it in enumerate(group.interface.items_tree) if j < pos)
+                    group_script.append(f"with suppress(Exception): node_tree.interface.items_tree[{idx}].default_value = {item.default_value!r}")
+
         group_script_joined = "\n".join(group_script)
         script.append(group_script_joined)
         group_hashes[unique_name] = hash(group_script_joined)
@@ -385,6 +398,15 @@ def _node_properties_to_script(node, node_identifier, is_OSL_node, script, group
     images_to_load = set()
     images_to_link = set()
     _is_group_node = is_group_node(node)
+
+    # GeometryNodeMenuSwitch is valid in a shader tree but is not a
+    # ShaderNode subclass. Recreate its dynamic sockets before wiring them.
+    if node.bl_idname == "GeometryNodeMenuSwitch":
+        script.append(f"{node_identifier}.data_type = {node.data_type!r}")
+        script.append(f"{node_identifier}.enum_items.clear()")
+        for item in node.enum_items:
+            script.append(f"{node_identifier}.enum_items.new({item.name!r})")
+        node_attributes_cache.setdefault(node.bl_idname, ("mute",))
 
     try:
         attributes = node_attributes_cache[node.bl_idname]

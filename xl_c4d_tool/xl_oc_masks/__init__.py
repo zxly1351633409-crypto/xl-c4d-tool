@@ -99,19 +99,58 @@ class NODE_OT_xl_cycles_oc_material(bpy.types.Operator):
  bl_idname='node.xl_cycles_oc_material'
  bl_label='放置 XL 材质组'
  bl_options={'REGISTER','UNDO','BLOCKING'}
+ depth_box:bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
+ animated_box:bpy.props.BoolProperty(default=False,options={'SKIP_SAVE','HIDDEN'})
  idx:bpy.props.IntProperty(min=0,max=len(LABELS)-1,options={'SKIP_SAVE'})
  @classmethod
- def description(cls,context,properties):return HELP[properties.idx]
+ def description(cls,context,properties):
+  if properties.idx==4 and properties.depth_box:return '四维方格专用，深度与时间连续，格内图案会改变。'
+  if properties.idx==4 and properties.animated_box:return '方格支持二维和四维动画。凹痕设类型 2，关闭四维后连续形变。两种模式均支持三轴近零尺度。'
+  return HELP[properties.idx]
  @classmethod
  def poll(cls,context):return tree(context) is not None
  def add(self,ctx):
   t=tree(ctx);self.t=t;self.sel=[x for x in t.nodes if x.select];self.active=t.nodes.active
-  self.g,self.fresh=asset(self.idx)
+  if self.idx==4 and (self.animated_box or self.depth_box):
+   from .motion2_coord import build as coordinates
+   if self.depth_box:
+    from .depth_edge import build
+    from .depth_core import clean_time
+   else:
+    from .motion_edge import build
+    from .motion2_time import clean_time
+   coord=source=None
+   added=created=False
+   try:
+    from .motion_check import find_complete
+    self.g=find_complete(bpy.data.node_groups,self.depth_box)
+    self.fresh=False
+    if self.g is None:
+     coord,added=coordinates()
+     source,created=clean_time(Path(__file__).with_name('XL_Noise.blend'),KEYS[4])
+     self.g,self.fresh=build(source,coord)
+   except Exception as exc:
+    for g,owned in ((source,created),(coord,added)):
+     if owned and g.users==0:bpy.data.node_groups.remove(g)
+    self.report({'WARNING'},'噪波组结构不兼容，未添加节点。'+type(exc).__name__)
+    return False
+   if self.fresh and not self.depth_box:
+    self.g.name='XL_OC_方格与凹痕动画'
+    self.g['xl_oc_revision']='xl-box-edge-time-16'
+    self.g.description='方格连续时间。凹痕选类型 2 并关闭四维，时间驱动连续形变。'
+   self.edge_children=[g for g,owned in ((source,created),(coord,added)) if owned]
+  else:self.g,self.fresh=asset(self.idx)
   if self.g==t or self.g.contains_tree(t):
-   if self.fresh and not self.g.users:bpy.data.node_groups.remove(self.g)
+   if self.fresh and not self.g.users:
+    bpy.data.node_groups.remove(self.g)
+    for owned in getattr(self,'edge_children',()):
+     if not owned.users:bpy.data.node_groups.remove(owned)
    self.report({'WARNING'},'不可将组放进自身');return False
   for x in self.sel:x.select=False
   self.n=t.nodes.new('ShaderNodeGroup');self.n.node_tree=self.g;self.n.width=270
+  if self.idx==4 and self.animated_box and not self.depth_box:
+   self.n.inputs['噪波类型'].default_value=0
+   self.n.inputs['使用四维噪波'].default_value=True
   self.n.select=True;t.nodes.active=self.n
   return True
  def execute(self,context):
@@ -135,6 +174,7 @@ class NODE_OT_xl_cycles_oc_material(bpy.types.Operator):
    if self.fresh and self.g.users==0:
     children={n.node_tree for n in self.g.nodes if n.type=='GROUP' and n.node_tree and n.node_tree.get('xl_dirt_ray')}
     bpy.data.node_groups.remove(self.g)
+    children.update(getattr(self,'edge_children',()))
     for tree in children:
      if tree.users==0:bpy.data.node_groups.remove(tree)
   if context.area:context.area.header_text_set(None)
@@ -190,6 +230,16 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
       row.prop(flag,'default_value',text='仅切面换侧')
      if not flip.is_linked and not flip.default_value:
       box.label(text='开启反转法线后可换侧')
+  motion=lay.operator('node.xl_cycles_oc_material',text='方格与凹痕动画',icon='NODETREE')
+  motion.idx=4
+  motion.animated_box=True
+  depth=lay.operator('node.xl_cycles_oc_material',text='四维方格 · 空间动画',icon='NODETREE')
+  depth.idx=4
+  depth.depth_box=True
+  if XL_OT_order_key.poll(context):
+   lay.operator('node.xl_noise_order_key',icon='KEY_HLT')
+  if XL_OT_depth_seed.poll(context):
+   lay.operator('node.xl_depth_seed',icon='DUPLICATE')
   draw_tools(lay,context)
   if wood_upgrade.XL_OT_wood_optional.poll(context):
    lay.operator('node.xl_wood_optional',text='木丝噪声控制',icon='NODETREE')
@@ -204,6 +254,8 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
   draw_reference(lay,context)
   draw_decode(lay,context)
   draw_sequence(lay,context)
+from .order_key import XL_OT_order_key
+from .depth_seed import XL_OT_depth_seed
 from .custom1163 import XL_OT_instance_attribute
 from .quick_tools import CLASSES, draw_tools, index as quick_index
 from .instance_reference_ui import CLASSES as REF_CLASSES, draw_reference
@@ -212,6 +264,6 @@ from .instance_sequence import XL_OT_instance_sequence, draw_sequence
 INSTANCE_EXTRA=(XL_OT_instance_decode,XL_OT_instance_snapshot,XL_OT_instance_sequence)
 from . import wood_upgrade, wood_cover, contact_adaptive, contact_first
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,contact_first.XL_OT_contact_first,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_depth_seed,XL_OT_order_key,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,contact_first.XL_OT_contact_first,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,contact_first.XL_OT_contact_first,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,contact_first.XL_OT_contact_first,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,XL_OT_order_key,XL_OT_depth_seed,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
