@@ -158,6 +158,10 @@ class XL_OT_wood_axis(bpy.types.Operator):
         if index(n)!=5:return {'CANCELLED'}
         coord=n.inputs.get('坐标');enabled=n.inputs.get('使用外接坐标')
         if not coord or not enabled or enabled.is_linked:return {'CANCELLED'}
+        from .wood_axis_guard import has_axis_animation
+        if has_axis_animation(t, coord, enabled, self.axis):
+            self.report({'WARNING'}, '木纹方向已有动画或驱动，已保留原设置')
+            return {'CANCELLED'}
         if self.axis=='WORLD':
             enabled.default_value=False
             return {'FINISHED'}

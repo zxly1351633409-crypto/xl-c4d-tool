@@ -1,7 +1,7 @@
 {
   "LICENSE": "c61f12da7cdad526bdcbed47a4c0a603e60dbbfdaf8b66933cd088e9132c303f",
   "THIRD_PARTY_LICENSES.md": "f8c2645a38eac78634b8c1e730e8c489e5a44c910e015075a2957bdf1cda8f81",
-  "__init__.py": "73051234ba9c11a61073de619deb160a89725ad7a390c2c8157a08c2fac90adb",
+  "__init__.py": "15e1dd65d55a57a0b6576fd6cd3b2df4e07054872c941445c97a5ffc9ec4b1dc",
   "adjacent_collision_guard.py": "a09d39e5dfcee73ea28b5f43edaad99846452025767d9f9dc579b7ab30da2b76",
   "affine_scalar_exact.py": "ec0d0f948fb343cbd9e41cbe13fc11e2806c7be8e9a7104242154e12e7b293dd",
   "assets/catalogs/asset_metadata.json": "d02680571a523a7800d1696975af43264c56c2696bcc96f57062c741d59e1a38",
@@ -32,7 +32,7 @@
   "assets/node_libraries/scatter_viewport.blend": "974fb05bc85e2b6607bb035918532179f297db9eb3657fdbfa7cc19550b53a71",
   "assets/node_libraries/scatter_volume_v1197.blend": "e1acbdd1d9d77a79ec6811c8096f6b53f0ae459bda1be5bb410a9dd605168161",
   "assets/node_libraries/sweep_v1376.blend": "5a65449179ab6f4b770331a907301c05ccca330c9fdaaf2dfc667ab96ca7c0cc",
-  "blender_manifest.toml": "ff320da8b7553bcc2661ef40f8427b3a175cab6b03b4e239d741b2f4c94b485b",
+  "blender_manifest.toml": "d7aa464fef3bd27e3aa2028a99e5505fbc861b0136dd50b13e81d5a76d45a09f",
   "blossom_matching.py": "1b2da7f3ad1fdfd865942222a0e8637e00b5df42b9e8bdf39a3596947e928e09",
   "branch_affine_pair_v2.py": "3dff9f40dc441a74347835e5b3706ba40334eeeec33733795bd37ab2b34fd4c9",
   "branch_near_guard.py": "34d4a5e86b0d19964706e6c8f6b953ca541237a0100cb318ec4aba78506bee24",
@@ -445,6 +445,7 @@
   "xl_oc_masks/XL_Tiles.blend": "dad85424ea387f08c97da9abf51d2d7291d5fcf6c7475a2ea4c80062515905b4",
   "xl_oc_masks/XL_Triplanar.blend": "d18b35c8c36f2fa2b9323818ea8e0eb711b3f8900d1fb4bf9ab007849b47df3e",
   "xl_oc_masks/__init__.py": "b303c88cabe44db4a61e7741c16e14a4d3d13090945a893c34f1086c2915e860",
+  "xl_oc_masks/animated_inputs.py": "6a497f7c58cb4a7c6e8e7bf2ecfb281a1519da0a477bb10bfb23b04b94b78756",
   "xl_oc_masks/animation_copy.py": "cd3cf4945c2f8cab8f858bc07039477937463c70c3ee33a64e1ff3aaa8898fec",
   "xl_oc_masks/contact_adaptive.py": "0892da873a07dbb24295d3d21a2563e0d41a05261322d9a3bfcbcc82a6b08782",
   "xl_oc_masks/contact_live.py": "690cd73c2c00443bdae2d288da5d428b66df377d5ae916aa993d722d76f2721e",
@@ -456,7 +457,7 @@
   "xl_oc_masks/instance_reference_ui.py": "bb3969781e1584b3692948b0ece72f5cd8eeb4ebe1f931417f9c437a6e71dd15",
   "xl_oc_masks/marble_direct.py": "23fd7e874e4532e0d58dcd3c6daba62d0aeb512222a8c969e30155ad8dcda2ff",
   "xl_oc_masks/noise_space.py": "e4e3bf02302f8f7907af19f3d2ffa1cfbaff3dc60f783844a1c544ce6918649a",
-  "xl_oc_masks/quick_tools.py": "7c45b1e5a34689cd0df5b45909e6c28c7c9b9a320d22437a86080869fc1ba3e6",
+  "xl_oc_masks/quick_tools.py": "39a0970e6b75b40185050348a45ebe700b8c6735ebd488e0de2842faf3754bf0",
   "xl_oc_masks/row_edge.py": "7180cda17abfea43c5885f8048c07833cc1cfb8206529657150e3f7329b25f70",
   "xl_oc_masks/seam_bump_safe.py": "381cf0bd2aeff4c7b3a4a68e34f5d6a22255efc999f69249c6ee39ee63e27757",
   "xl_oc_masks/tile_sync.py": "7add84960d7da87c65752e8a80f4034e048f9d4aef3d5acc902f3564b43c261b",
@@ -465,6 +466,7 @@
   "xl_oc_masks/triplanar_rgba.py": "e7858525034c6222ed056cfdc4999bd47afbf00afaf5b8e314f6a13c32062ff2",
   "xl_oc_masks/triplanar_wiring.py": "ecc96960a8152e2b55eac1531af12ec2f9045ce1a0775dcf0ac4fd019ad3c8bd",
   "xl_oc_masks/uvw_transform.py": "7ca4aeba8be1007d8b50ece1506a3cd7941070fa7258160cd70c18a986e9b35e",
+  "xl_oc_masks/wood_axis_guard.py": "9d13c379951c3c605e4720a60ed8ae0fe4e657c78ff0985d7eee42252f7b19ec",
   "xl_oc_masks/wood_cover.py": "ccb3b78b5401dc06a79bd1e23285b718935c24d8f2e35b7efd179059da35654b",
   "xl_oc_masks/wood_upgrade.py": "b988c270ad2f6980d7dc399a004f56841d84e9bd61793f221faccf58cee583f3"
 }
