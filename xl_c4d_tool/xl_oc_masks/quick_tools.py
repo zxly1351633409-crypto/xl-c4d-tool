@@ -227,6 +227,10 @@ class XL_OT_tile_layout(bpy.types.Operator):
         if index(n)!=6:return {'CANCELLED'}
         c=n.inputs.get('坐标');use=n.inputs.get('使用外接坐标')
         if not c or not use or use.is_linked:return {'CANCELLED'}
+        from .animated_inputs import has_animation
+        if has_animation(t,{s.path_from_id('default_value') for s in (c,use)}):
+            self.report({'WARNING'},'砖瓦坐标已有动画或驱动，已保留原设置')
+            return {'CANCELLED'}
         if c.is_linked:
             existing=c.links[0].from_node
             if existing.type=='GROUP' and existing.node_tree and existing.node_tree.get('xl_oc_revision')=='xl-tile-uv-1':
@@ -279,6 +283,9 @@ from .seam_bump_safe import XL_OT_seam_bump
 from .triplanar_surface import XL_OT_triplanar_surface
 from .corner_normals import XL_OT_corner_normal
 CLASSES=(XL_OT_marble_projection,XL_OT_corner_normal,XL_OT_triplanar_surface,XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync,XL_OT_triplanar_normal_clip,XL_OT_row_edge,XL_OT_seam_bump)
+
+from .cycle_ui import TILE_CLASSES, draw_tile_extras
+CLASSES=(*CLASSES,*TILE_CLASSES)
 
 def draw_tools(lay,ctx):
     t,node=active(ctx)
@@ -333,7 +340,7 @@ def draw_tools(lay,ctx):
     elif idx==6:
         box.operator('node.xl_oc_tile_layout',icon='UV')
         draw_sync(box,node)
-        draw_row(box,node)
+        draw_tile_extras(box,node,ctx)
         box.operator('node.xl_oc_seam_bump',icon='NORMALS_FACE')
     elif idx in (7,17):
         if idx==7 and node.inputs.get('坐标') and not node.inputs['坐标'].is_linked:

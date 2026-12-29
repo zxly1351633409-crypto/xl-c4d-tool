@@ -1,8 +1,14 @@
-# XL C4D Tool 3.5.153
+# XL C4D Tool 3.5.154
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.153 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.153/xl_c4d_tool-3.5.153-public.zip) · [上一版 3.5.152](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.152) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.154 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.154/xl_c4d_tool-3.5.154-public.zip) · [上一版 3.5.153](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.153) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.154 · 砖瓦纵缝与渐变法线
+
+错缝砖新增纵缝锚定、U 循环缝色、渐变法线和相对凹凸。增强操作保留其他节点共用的旧组。
+
+[操作方法与验证范围](docs/3.5.154/README.md)
 
 ## 3.5.153 · 大理石投影与缩放
 
@@ -137,7 +143,7 @@
 
 ## 安装
 
-下载本页的 3.5.153 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.153-public.zip` 并启用。安装包内含主插件、节点库，以及 20 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.154 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.154-public.zip` 并启用。安装包内含主插件、节点库，以及 20 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 升级前请备份当前插件。保留 69 项节点库及第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 
