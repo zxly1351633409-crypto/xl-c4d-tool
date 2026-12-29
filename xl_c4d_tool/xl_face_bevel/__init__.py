@@ -19,6 +19,30 @@ def _bounds(item, depsgraph):
     return [(min(c[i] for c in corners), max(c[i] for c in corners)) for i in range(3)]
 
 
+def _check_placement_precision(result):
+    """Check representability of the result at its proposed world location."""
+    mesh = result.data
+    world = result.matrix_world.copy()
+    vertices = mesh.vertices
+    linear = world.to_3x3()
+    # Disconnected surfaces can coincide without flattening any triangle.
+    seen = {}
+    for vertex in vertices:
+        key = tuple(world @ vertex.co)
+        prior = seen.setdefault(key, vertex.index)
+        if prior != vertex.index and tuple(vertices[prior].co) != tuple(vertex.co):
+            raise ValueError("并排位置精度不足，不同顶点会重合。请移近世界原点或调整场景尺度")
+    del seen
+    for tri in mesh.loop_triangles:
+        coords = [vertices[i].co for i in tri.vertices]
+        a, b, c = (world @ point for point in coords)
+        normal = (b - a).cross(c - a)
+        a, b, c = (linear @ point for point in coords)
+        reference = (b - a).cross(c - a)
+        if any(reference) and math.fsum(float(x) * y for x, y in zip(normal, reference)) <= 0:
+            raise ValueError("并排位置精度不足，倒角面会塌陷或翻转。请移近世界原点或调整场景尺度")
+
+
 def _place_beside(ctx, source, result):
     graph = ctx.evaluated_depsgraph_get()
     sb, rb = _bounds(source, graph), _bounds(result, graph)
@@ -41,25 +65,58 @@ def _place_beside(ctx, source, result):
             continue
         if all(rb[i][0] <= bounds[i][1] and rb[i][1] >= bounds[i][0] for i in (1, 2)):
             intervals.append(bounds[0])
-    # Walk the occupied intervals once, starting just to the right of the source.
+    # Reuse the evaluated bounds. A single float32 nudge may make a
+    # theoretically adequate gap too narrow. Try the next free gap once.
+    intervals.sort()
+    origin_x = result.location.x
     x = sb[0][1] + gap
-    for left, right in sorted(intervals):
-        if x + width <= left - gap:
+    for attempt in range(2):
+        for left, right in intervals:
+            if x + width <= left - gap:
+                break
+            if x < right + gap and x + width > left - gap:
+                x = right + gap
+        result.location.x = origin_x + (x - rb[0][0])
+        ctx.view_layer.update()
+        placed = _bounds(result, graph)
+        tolerance = max(1e-7, width * 1e-6)
+        if placed is None or placed[0][0] < sb[0][1] + gap * 0.5:
+            raise ValueError("坐标精度不足，无法安全并排摆放")
+        low, high = placed[0]
+        # A correctly computed gap can round down when Blender stores
+        # location as float32. Retry only a small, one-ULP left deficit.
+        # Revalidate every interval and all output triangles afterwards.
+        rounded = False
+        if low < x - tolerance and width > 0:
+            import struct
+
+            pos = result.location.x
+            bits = struct.unpack(">I", struct.pack(">f", pos))[0]
+            if 0 < abs(pos) < 3.4028234e38:
+                next_pos = struct.unpack(">f", struct.pack(">I", bits + (1 if pos > 0 else -1)))[0]
+                step = next_pos - pos
+                if x - low <= step and step < min(width, gap):
+                    rounded = True
+                    result.location.x = next_pos
+                    ctx.view_layer.update()
+                    placed = _bounds(result, graph)
+                    if placed is None:
+                        raise ValueError("无法计算包围盒")
+                    low, high = placed[0]
+                    if low < x - tolerance:
+                        raise ValueError("坐标精度不足，无法安全并排摆放")
+        conflicts = [
+            (a, b) for a, b in intervals
+            if (low < b and high > a)
+            or (low < b + gap - tolerance and high > a - gap + tolerance)
+        ]
+        if not conflicts:
             break
-        if x < right + gap and x + width > left - gap:
-            x = right + gap
-    result.location.x += x - rb[0][0]
-    ctx.view_layer.update()
-    placed = _bounds(result, graph)
-    tolerance = max(1e-7, width * 1e-6)
-    if placed is None or placed[0][0] < sb[0][1] + gap * 0.5:
-        raise ValueError("坐标精度不足，无法安全并排摆放")
-    low, high = placed[0]
-    if any(
-        (low < b and high > a) or (low < b + gap - tolerance and high > a - gap + tolerance)
-        for a, b in intervals
-    ):
-        raise ValueError("坐标精度不足，无法安全并排摆放")
+        if attempt or not rounded or any(a < x + width + gap for a, b in conflicts):
+            raise ValueError("坐标精度不足，无法安全并排摆放")
+        x = max(b for a, b in conflicts) + gap
+
+    _check_placement_precision(result)
 
 
 def _bevel(source, settings):
@@ -199,6 +256,12 @@ class XL_OT_polygon_bevel_static(bpy.types.Operator):
                 or abs(world[i][j] - obj.matrix_world[i][j]) > 1e-6 * max(1, abs(world[i][j]))
                 for i in range(4)
                 for j in range(4)
+            ) or any(
+                # A fixed absolute floor can hide large distortions on a
+                # tiny axis. Check each basis vector at its own scale.
+                math.dist(world.col[j][:3], obj.matrix_world.col[j][:3])
+                > 1e-6 * math.hypot(*world.col[j][:3])
+                for j in range(3)
             ):
                 raise ValueError("物体变换含剪切，无法无损复制")
             if not self.in_place:
