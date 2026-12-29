@@ -57,7 +57,17 @@ def force_node_editor_draw():
                         region.tag_redraw()
 
 
+def xl_frozen_preview(image):
+    # A newly packed snapshot need not exist in the on-disk project yet.
+    return (image.library is None and image.get("xl_frozen_lookup") == 1
+            and image.packed_file and image.is_float and image.channels == 4
+            and image.alpha_mode == 'PREMUL' and image.colorspace_settings.name == 'Linear Rec.709'
+            and min(image.size) > 0)
+
+
 def needs_linking(image):
+    if xl_frozen_preview(image):
+        return False
     return bool(image.packed_file) or image.source == "GENERATED"
 
 
@@ -66,6 +76,8 @@ def get_blend_abspath():
 
 
 def get_image_linking_info(image):
+    if xl_frozen_preview(image):
+        return "XL_frozen_" + str(image.session_uid), None
     # Note: for linking, we need the original image name as it appears in the library .blend file
     return image.name, bpy.path.abspath(image.library.filepath) if image.library else get_blend_abspath()
 

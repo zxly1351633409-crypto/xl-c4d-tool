@@ -220,6 +220,22 @@ def do(job):
 
         # Load images from disk
         for image_name, library_path, abspath, colorspace in images_to_load:
+            if isinstance(abspath, tuple) and abspath[0] == "XL_FROZEN_RGBA":
+                # Only the preview helper receives the reduced snapshot, never a project link.
+                _, w, h, raw = abspath
+                if not (1 <= w <= 128 and 1 <= h <= 128 and len(raw) == w * h * 16):
+                    raise ValueError("Invalid instance preview")
+                if (image_name, None) not in bpy.data.images:
+                    preview = bpy.data.images.new(image_name, w, h, alpha=True, float_buffer=True)
+                    try:
+                        preview.alpha_mode = 'PREMUL'
+                        preview.colorspace_settings.name = colorspace
+                        preview.pixels.foreach_set(np.frombuffer(raw, dtype=np.float32))
+                        preview.update()
+                    except Exception:
+                        bpy.data.images.remove(preview)
+                        raise
+                continue
             need_to_load = False
             if (image_name, library_path) not in bpy.data.images:
                 background_print("loading image", image_name, "for the first time")

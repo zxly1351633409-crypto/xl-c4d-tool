@@ -186,11 +186,16 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
    instances.operator('node.xl_cycles_oc_material',text=LABELS[idx],icon=icon).idx=idx
   lay.operator("node.xl_instance_attribute", icon='PROPERTIES')
   draw_reference(lay,context)
+  draw_decode(lay,context)
+  draw_sequence(lay,context)
 from .custom1163 import XL_OT_instance_attribute
 from .quick_tools import CLASSES, draw_tools, index as quick_index
 from .instance_reference_ui import CLASSES as REF_CLASSES, draw_reference
+from .instance_decode import XL_OT_instance_decode, XL_OT_instance_snapshot, draw_decode
+from .instance_sequence import XL_OT_instance_sequence, draw_sequence
+INSTANCE_EXTRA=(XL_OT_instance_decode,XL_OT_instance_snapshot,XL_OT_instance_sequence)
 from . import wood_upgrade, wood_cover, contact_adaptive
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)

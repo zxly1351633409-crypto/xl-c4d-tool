@@ -18,7 +18,33 @@
 import bpy
 from mathutils import Color, Vector, Euler
 
-from . import needs_linking, UnsupportedNodeException, is_group_node, get_image_linking_info, make_unique_image_name
+from . import xl_frozen_preview, needs_linking, UnsupportedNodeException, is_group_node, get_image_linking_info, make_unique_image_name
+
+
+from functools import lru_cache
+
+
+@lru_cache(maxsize=8)
+def _frozen_thumb(name, uid, width, height):
+    # A frozen lookup is immutable. Cache at most eight 128-square float thumbnails.
+    from array import array
+    image = bpy.data.images[name, None]
+    if image.session_uid != uid or not xl_frozen_preview(image):
+        raise UnsupportedNodeException("Missing instance snapshot")
+    dst_w, dst_h = min(128, width), min(128, height)
+    pixels = array('f')
+    data = image.pixels
+    for j in range(dst_h):
+        y = ((2 * j + 1) * height) // (2 * dst_h)
+        start = y * width * 4
+        row = data[start:start + width * 4]
+        if dst_w == width:
+            pixels.extend(row)
+        else:
+            for i in range(dst_w):
+                x = ((2 * i + 1) * width) // (2 * dst_w)
+                pixels.extend(row[x * 4:x * 4 + 4])
+    return ("XL_FROZEN_RGBA", dst_w, dst_h, pixels.tobytes())
 
 
 IGNORED_NODE_ATTRIBUTES = {
@@ -395,7 +421,12 @@ def _node_properties_to_script(node, node_identifier, is_OSL_node, script, group
             filepath = image.filepath
         abspath = bpy.path.abspath(filepath, library=image.library)
         background_image_name = image.name
-        images_to_load.add((background_image_name, library_path, abspath, image.colorspace_settings.name))
+        if xl_frozen_preview(image):
+            background_image_name, library_path = get_image_linking_info(image)
+            thumb = _frozen_thumb(image.name, image.session_uid, *image.size)
+            images_to_load.add((background_image_name, None, thumb, image.colorspace_settings.name))
+        else:
+            images_to_load.add((background_image_name, library_path, abspath, image.colorspace_settings.name))
 
         # TODO what about image sequences/other image user settings?
 
