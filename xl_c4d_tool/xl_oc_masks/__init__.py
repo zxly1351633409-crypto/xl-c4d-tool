@@ -11,6 +11,9 @@ HELP += ('把线性 RGB 转为 OC 颜色投影坐标 (R, −B, G)，接入大理
 LABELS += ('动态噪波',)
 KEYS.append('XL_OC_动态噪波')
 HELP += ('沿 XZ 平面采样原生三维噪波，调整时间或插入关键帧。图案与二维模式不同。',)
+LABELS += ('动态噪波 · 独立种子',)
+KEYS.append('XL_OC_动态噪波独立种子')
+HELP += ('新建四维切片，种子与平面位置独立。图案与原动态噪波不同，种子范围 ±32767。',)
 def rgb_to_uvw():
  for group in bpy.data.node_groups:
   if group.library is None and group.bl_idname=='ShaderNodeTree' and group.name.split('.')[0]==KEYS[13] and group.get('xl_oc_revision')=='xl-color-uvw-1':
@@ -42,7 +45,19 @@ def tree(ctx):
   return t if t and t.is_editable else None
  mat=getattr(ctx.object,'active_material',None)
  return mat.node_tree if mat and mat.node_tree and mat.node_tree.is_editable else None
+LABELS+=('曲率 · 单距','大理石 · 漫反射')
+KEYS.extend(['XL_OC_曲率_单距接触','XL_OC_大理石直连漫反射'])
+HELP+=('可选墙角、台阶接触输出。光滑曲面建议沿用原曲率。','仅新增直连漫反射输出，零八度为黑色。保留原大理石、颜色和脉络输出。')
 def asset(i):
+ if i==16:
+  from .contact_live import build
+  return build()
+ if i==17:
+  from .marble_direct import build
+  return build()
+ if i==15:
+  from .dynamic_seed import build
+  return build()
  if i==14:
   from .dynamic_noise import build
   return build()
@@ -138,16 +153,25 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
   coords.operator('node.xl_cycles_oc_material',text='投影坐标',icon='UV').idx=8
   coords.operator('node.xl_cycles_oc_material',text='颜色转 UVW',icon='COLOR').idx=13
   lay.operator('node.xl_cycles_oc_material',text='动态噪波',icon='MOD_NOISE').idx=14
+  lay.operator('node.xl_cycles_oc_material',text=LABELS[15],icon='MOD_NOISE').idx=15
+  alt=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
+  alt.operator('node.xl_cycles_oc_material',text=LABELS[16],icon='MOD_BEVEL').idx=16
+  alt.operator('node.xl_cycles_oc_material',text=LABELS[17],icon='MATERIAL').idx=17
   draw_tools(lay,context)
+  if wood_upgrade.XL_OT_wood_optional.poll(context):
+   lay.operator('node.xl_wood_optional',text='木丝噪声控制',icon='NODETREE')
   lay.separator()
   lay.label(text='散布 · 实例着色')
   instances=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
   for idx,icon in enumerate(('IPO_LINEAR','RNDCURVE','COLOR','IMAGE_DATA'),start=9):
    instances.operator('node.xl_cycles_oc_material',text=LABELS[idx],icon=icon).idx=idx
   lay.operator("node.xl_instance_attribute", icon='PROPERTIES')
+  draw_reference(lay,context)
 from .custom1163 import XL_OT_instance_attribute
 from .quick_tools import CLASSES, draw_tools
+from .instance_reference_ui import CLASSES as REF_CLASSES, draw_reference
+from . import wood_upgrade
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,wood_upgrade.XL_OT_wood_optional,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,wood_upgrade.XL_OT_wood_optional,*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)

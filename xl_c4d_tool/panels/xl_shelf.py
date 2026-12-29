@@ -40,6 +40,7 @@ NATIVE = {
     'XL_爆炸':'MOD_EXPLODE','XL_减面':'MOD_DECIM','收缩包裹':'MOD_SHRINKWRAP',
 }
 FOCUS = {
+    'XL_破碎 2.0':('碎块数量','随机种子','断缝宽度','碎块缩放','推开','断面材质','外部点源','点源对象','图片驱动','图片','采样精度','翻转','灰度对比度','减少薄板叠层'),
     'XL_弯曲':('强度','方向','保持长度'), 'XL_扭曲':('角度','尺寸'),
     'XL_锥化':('强度','曲率','圆角'), 'XL_膨胀':('上限因数','下限因数','轴向'),
     'XL_球化':('强度','半径'), 'XL_斜切':('强度','角度','曲率'), 'XL_融化':('强度',),
@@ -58,6 +59,13 @@ def choose(family, items):
 
 def button(layout,item,node=False,short=False):
     name=item['name']
+    if name == 'XL_破碎 2.0':
+        if node:layout.operator_context='INVOKE_DEFAULT'
+        route='node.xl_place_asset_group' if node else 'object.xl_apply_c4d_node_group'
+        live=layout.operator(route, text='破碎 2.0', icon='MOD_EXPLODE')
+        live.group_name=name
+        live.tooltip='实时破碎 · 几何节点。封闭网格支持图片、点源对象、断缝和推开。' + ('单击放置，Esc 取消' if node else '直接添加到选中网格，保留源对象与上游修改器')
+        return
     full=item.get('label') or name
     label=full
     if short:
@@ -100,15 +108,23 @@ def button(layout,item,node=False,short=False):
         extra.remesh_candidate = True
         extra.tooltip = '选择规则环带、双壁弯管、保形接头、配对曲面或开放平面，生成独立对象并保留源网格'
 
-    if not node and name == 'XL_破碎2.001（勉强算完成版）':
-        sub = layout.row(align=True)
-        sub.operator_context = 'INVOKE_DEFAULT'
-        sub.operator('object.xl_fracture_v2', text='破碎 2.0', icon='MOD_EXPLODE')
-        if bpy.context.active_object and bpy.context.active_object.get('_xl_fracture_source'):
-            if bpy.context.active_object.get('_xl_voronoi_batch'):
-                redo = sub.operator('object.xl_fracture_v2', text='重建', icon='FILE_REFRESH')
-                redo.voronoi_rebuild = True
-            sub.operator('object.xl_restore_fracture_source', text='', icon='HIDE_OFF')
+    if name == 'XL_破碎2.001（勉强算完成版）':
+        if not item.get('_separate_live'):
+            button(layout,{'name':'XL_破碎 2.0'},node=node)
+        if node:
+            return
+        # Each action needs its own grid cell, including in search and three-column layouts.
+        previous = layout.operator_context
+        layout.operator_context = 'INVOKE_DEFAULT'
+        try:
+            active = bpy.context.active_object
+            if active and active.get('_xl_fracture_source'):
+                if active.get('_xl_voronoi_batch'):
+                    redo = layout.operator('object.xl_fracture_v2', text='重建', icon='FILE_REFRESH')
+                    redo.voronoi_rebuild = True
+                layout.operator('object.xl_restore_fracture_source', text='恢复源', icon='HIDE_OFF').isolate_batch = bool(active.get('_xl_voronoi_batch') and '_xl_voronoi_slot' in active)
+        finally:
+            layout.operator_context = previous
 
 def status(layout,context,node):
     if node:
@@ -190,6 +206,7 @@ def shelf(layout,context,props,node=False,columns=2):
 
 def identity(group):
     if not group:return ''
+    if group.name=='XL_破碎 2.0' and group.get('xl_live_fracture_revision') in {'GN101','GN103','GN104'}:return group.name
     root,sep,tail=group.name.rpartition('.')
     name=root if sep and tail.isdigit() else group.name
     if name == CIRCLE and not expected_group_revision(name):
@@ -251,6 +268,18 @@ def quick(layout,context,node=False):
     captions={'挤出方向':'方向','起点封盖':'首盖','终点封盖':'尾盖',
               '上限因数':'上限','下限因数':'下限','操作模式':'操作','布尔对象B':'对象 B',
               '截面物体':'截面','U向分辨率':'U 段数','V向分辨率':'V 段数'} if small else {}
+    if name=='XL_破碎 2.0':
+        def live_on(k):
+            port=ports.get(k)
+            if not port:return False
+            if node:
+                value=m.inputs.get(k)
+                return bool(value and (value.is_linked or value.default_value))
+            return bool(get_modifier_input(m,port.identifier))
+        if not live_on('图片驱动'):
+            controls=tuple(k for k in controls if k not in ('图片','采样精度','翻转','灰度对比度','减少薄板叠层'))
+        if not live_on('外部点源'):
+            controls=tuple(k for k in controls if k!='点源对象')
     for key in controls:
         caption="身高" if key=="身高（默认姿态候选）" else captions.get(key,key)
         if profile_link and key=='截面物体':caption='备用'

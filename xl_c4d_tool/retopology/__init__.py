@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import json
 import os
 from pathlib import Path
 
@@ -51,7 +52,7 @@ class XLRT_Properties(bpy.types.PropertyGroup):
     )
     preprocess: bpy.props.BoolProperty(
         name="预处理",
-        description="先修复、简化并三角化输入，适合大多数网格",
+        description="先处理输入网格；预处理下特征引导是否保留取决于求解器，请对照检查",
         default=True,
     )
     smoothing: bpy.props.BoolProperty(
@@ -80,6 +81,19 @@ class XLRT_Properties(bpy.types.PropertyGroup):
         max=10.0,
         soft_min=0.25,
         soft_max=4.0,
+    )
+    density_mode: bpy.props.EnumProperty(
+        name="密度方式",
+        description="倍率沿用原行为；目标面数最多四次求解并返回最接近结果，不保证精确",
+        items=(("SCALE", "面尺寸倍率", "沿用原求解行为"), ("TARGET", "近似目标面数", "最多四次求解，返回尝试过的最接近结果")),
+        default="SCALE",
+    )
+    target_faces: bpy.props.IntProperty(
+        name="近似目标面数",
+        description="最多四次有界反馈，返回最接近结果；不保证精确",
+        default=1000,
+        min=4,
+        max=1000000,
     )
     apply_modifiers: bpy.props.BoolProperty(
         name="包含当前修改器",
@@ -111,6 +125,23 @@ class XLRT_Properties(bpy.types.PropertyGroup):
         min=5,
         max=3600,
         subtype="TIME",
+    )
+    transfer_mode: bpy.props.EnumProperty(
+        name="输出属性",
+        description="几何优先保留旧重拓扑行为，不保留 UV 和逐面材质",
+        items=(
+            ("GEOMETRY", "几何优先（旧行为）", "重建网格；UV 和逐面材质不保留"),
+
+        ),
+        default="GEOMETRY",
+    )
+    transfer_distance: bpy.props.FloatProperty(
+        name="来源距离上限",
+        description="重拓扑计算坐标中的最大投射距离",
+        default=0.001,
+        min=0.00000001,
+        max=1000.0,
+        precision=6,
     )
     show_advanced: bpy.props.BoolProperty(
         name="高级设置",
@@ -156,6 +187,7 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
         if obj is None or obj.type != "MESH" or not obj.data.polygons:
             self.report({"ERROR"}, "请选择一个包含面的网格对象")
             return {"CANCELLED"}
+
 
         sharp_degrees = math.degrees(props.sharp_angle)
         mesh_path = os.path.join(bpy.app.tempdir, f"XL_{_safe_mesh_name(obj.name)}.obj")
@@ -205,6 +237,10 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 # 注意：随包的 QuadWild 构建要求输入为纯三角网格，即使开启预处理，
                 # remeshAndField 也需要先三角化，否则会报 "remeshAndField failed"。
                 bmesh.ops.triangulate(bm, faces=list(bm.faces), quad_method="SHORT_EDGE", ngon_method="BEAUTY")
+                bm.verts.index_update()
+                bm.edges.index_update()
+                bm.faces.index_update()
+                bm.normal_update()
                 exporter.export_mesh(bm, mesh_path)
                 if props.detect_sharp:
                     exporter.export_sharp_features(bm, engine.sharp_path, sharp_degrees)
@@ -213,9 +249,10 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 if not engine.trace():
                     raise QWException("方向场路径追踪失败")
 
-            result_code = engine.quadrangulate(
+            def solve(scale):
+                result_code = engine.quadrangulate(
                 props.smoothing,
-                props.density,
+                scale,
                 0,
                 0.005,
                 "LEASTSQUARES",
@@ -238,11 +275,56 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 [3.0, 5.0, 10.0, 20.0, 30.0, 60.0, 90.0, 120.0],
                 [0.005, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30],
             )
-            if result_code < 0:
-                raise QWException(f"四边化求解返回错误码 {result_code}")
 
+                if result_code < 0:
+                    raise QWException(f"四边化求解返回错误码 {result_code}")
             final_path = engine.output_smoothed_path if props.smoothing else engine.output_path
-            final_mesh = importer.import_mesh(final_path)
+            used_scale = float(props.density)
+            baseline_faces = 0
+            attempts = []
+            if props.density_mode == "TARGET":
+                trial_meshes = []
+                try:
+                    low, high = 0.05, 10.0
+                    scale = max(low, min(high, float(props.density)))
+                    for _ in range(4):
+                        solve(scale)
+                        mesh_trial = importer.import_mesh(final_path)
+                        trial_meshes.append(mesh_trial)
+                        count = len(mesh_trial.polygons)
+                        if count <= 0:
+                            raise QWException("校正结果没有面")
+                        attempts.append((float(scale), count))
+                        if len(attempts) == 1:
+                            baseline_faces = count
+                        if count == props.target_faces:
+                            break
+                        if count < props.target_faces:
+                            high = min(high, scale)
+                        else:
+                            low = max(low, scale)
+                        if count < props.target_faces and not any(n > props.target_faces for _, n in attempts):
+                            next_scale = max(low, scale / 2.0)
+                        elif count > props.target_faces and not any(n < props.target_faces for _, n in attempts):
+                            next_scale = min(high, scale * 2.0)
+                        else:
+                            next_scale = math.exp((math.log(low) + math.log(high)) / 2.0)
+                        if any(abs(math.log(next_scale / previous)) < 1e-10 for previous, _ in attempts):
+                            break
+                        scale = next_scale
+                    best = min(range(len(attempts)), key=lambda index: abs(attempts[index][1] - props.target_faces))
+                    used_scale = attempts[best][0]
+                    final_mesh = trial_meshes[best]
+                    for mesh_trial in trial_meshes:
+                        if mesh_trial is not final_mesh:
+                            bpy.data.meshes.remove(mesh_trial)
+                    trial_meshes = []
+                finally:
+                    for mesh_trial in trial_meshes:
+                        bpy.data.meshes.remove(mesh_trial)
+            else:
+                solve(used_scale)
+                final_mesh = importer.import_mesh(final_path)
             final_mesh.name = f"{obj.data.name}_{props.output_suffix}"
             if props.smoothing:
                 for polygon in final_mesh.polygons:
@@ -252,6 +334,13 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
             for collection in target_collections:
                 collection.objects.link(final_obj)
             final_obj.location = obj.location
+            if props.density_mode == "TARGET":
+                final_obj["xl_target_faces_requested"] = props.target_faces
+                final_obj["xl_target_baseline_faces"] = baseline_faces
+                final_obj["xl_target_used_scale"] = used_scale
+                final_obj["xl_target_result_faces"] = len(final_mesh.polygons)
+                final_obj["xl_target_attempts"] = json.dumps(attempts)
+                final_obj["xl_target_relative_error"] = abs(len(final_mesh.polygons) - props.target_faces) / props.target_faces
 
             for slot in obj.material_slots:
                 if slot.material is not None:
@@ -273,6 +362,10 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 obj.hide_set(True)
 
             counts = _count_faces(final_mesh)
+            if props.density_mode == "TARGET":
+                self.report({"WARNING"}, f"目标 {props.target_faces} 面，最佳尝试 {len(final_mesh.polygons)} 面，偏差 {100 * abs(len(final_mesh.polygons) - props.target_faces) / props.target_faces:.1f}%")
+            if props.transfer_mode == "GEOMETRY":
+                self.report({"WARNING"}, "几何优先：未恢复 UV 与逐面材质，请使用原对象或自行检查属性")
             self.report(
                 {"INFO"},
                 f"完成：{len(final_mesh.vertices)}点 / {len(final_mesh.polygons)}面，"
@@ -299,7 +392,11 @@ def _draw_retopology_settings(layout, props):
     general.prop(props, "apply_modifiers")
     general.prop(props, "preprocess")
     general.prop(props, "smoothing")
+    general.prop(props, "density_mode")
     general.prop(props, "density")
+    if props.density_mode == "TARGET":
+        general.prop(props, "target_faces")
+        general.label(text="最多四次求解，返回尝试中的最接近值", icon="INFO")
     general.label(text="倍率越小，四边面越密；建议先用“快速预览”检查流向", icon="INFO")
 
     sharp = layout.box()
@@ -315,6 +412,8 @@ def _draw_retopology_settings(layout, props):
     output = layout.box()
     output.label(text="③ 输出", icon="OUTPUT")
     output.prop(props, "hide_original")
+    output.prop(props, "transfer_mode")
+    output.label(text="几何优先不保留 UV 和逐面材质", icon="ERROR")
     output.prop(props, "show_advanced", toggle=True)
     if props.show_advanced:
         output.prop(props, "output_suffix")
@@ -385,3 +484,10 @@ def unregister():
     for cls in reversed(CLASSES):
         if cls.is_registered:
             bpy.utils.unregister_class(cls)
+
+
+
+
+
+
+

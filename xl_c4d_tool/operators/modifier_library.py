@@ -1044,7 +1044,7 @@ class OBJECT_OT_xl_create_primitive(bpy.types.Operator):
 class OBJECT_OT_xl_fracture_v2(bpy.types.Operator):
     """Independent mesh result. No settings or data are shared with the two legacy operators."""
     bl_idname = "object.xl_fracture_v2"
-    bl_label = "破碎 2.0"
+    bl_label = "静态切割为独立碎块"
     bl_description = "将活动网格切成独立碎块，保留源对象。可指定点源和内面材质"
     bl_options = {"REGISTER", "UNDO"}
 
@@ -1054,7 +1054,7 @@ class OBJECT_OT_xl_fracture_v2(bpy.types.Operator):
     voronoi_rebuild: BoolProperty(options={'HIDDEN','SKIP_SAVE'}, default=False)
     voronoi_points: StringProperty(name="点源网格", description="留空时在实体内取样，也可指定另一网格的原始顶点", options={'SKIP_SAVE'})
     voronoi_material: StringProperty(name="内面材质", description="留空时自动使用或新建 XL 破碎内面", options={'SKIP_SAVE'})
-    voronoi_count: bpy.props.IntProperty(name="种子数量", min=1, max=32, default=5)
+    voronoi_count: bpy.props.IntProperty(name="种子数量", min=1, max=64, default=5)
     voronoi_seed: bpy.props.IntProperty(name="随机种子", default=0)
     voronoi_gap: bpy.props.FloatProperty(name="间隙半宽", description="每片向内退让的世界距离，两侧总宽为此值的两倍", min=0, default=0, subtype='DISTANCE')
     voronoi_merge: bpy.props.FloatProperty(name="近点合并距离", description="比较世界距离，0 仅合并完全重合点", min=0, default=0.0007071067811865476, precision=6)
@@ -1080,7 +1080,7 @@ class OBJECT_OT_xl_fracture_v2(bpy.types.Operator):
             except ValueError as exc:
                 self.report({'ERROR'}, str(exc))
                 return {'CANCELLED'}
-        return context.window_manager.invoke_props_dialog(self, width=390, title="重建破碎 2.0" if self.voronoi_rebuild else "破碎 2.0")
+        return context.window_manager.invoke_props_dialog(self, width=390, title="重建独立碎块" if self.voronoi_rebuild else "静态切割为独立碎块")
 
     def draw(self, context):
         from ..voronoi import draw
@@ -1238,6 +1238,9 @@ class OBJECT_OT_xl_apply_c4d_node_group(bpy.types.Operator):
                 return {'CANCELLED'}
         selected = [obj for obj in context.selected_objects if supports_geometry_nodes_modifier(obj)]
         active = context.view_layer.objects.active
+        if self.group_name == 'XL_破碎 2.0' and (not selected or any(o.type != 'MESH' or not o.is_editable for o in selected)):
+            self.report({'WARNING'}, '实时破碎仅支持选中的网格对象，请检查类型和可编辑状态')
+            return {'CANCELLED'}
         # Resolve Constraint ownership before the first library append alters context.
         spline_constraint = self.group_name == "XL_样条约束"
         targets = _spline_constraint_targets(selected, active) if spline_constraint else selected

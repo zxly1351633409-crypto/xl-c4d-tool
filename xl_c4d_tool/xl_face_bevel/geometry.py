@@ -688,6 +688,23 @@ def _make_polygon_mesh_once(
                         )
                         caps = {v for face in group for v in face.verts}
                         old = {v for side in op["faces"] for v in side.verts if v not in caps}
+                        # Inset may retain the source BMVert on the cap and
+                        # duplicate it on the stationary outer rim. Recover
+                        # only unambiguous rim keys, never nearest neighbours.
+                        if continuous_edges and (
+                            (len(group) == 2 and not seam_edges)
+                            or (3 <= len(group) <= 4
+                                and all(len(face.verts) == 4 for face in group)
+                                and len(old) == 2 * len(group) + 2
+                                and len({edge for _, _, edge, *_ in continuous_edges + seam_edges})
+                                == len(group) - 1)
+                        ):
+                            keys = set(original_vertex_keys.values())
+                            rim_keys = {v: coord_key(v.co) for v in old}
+                            if (len(keys) == len(original_vertex_keys)
+                                    and len(set(rim_keys.values())) == len(old)
+                                    and set(rim_keys.values()) == keys):
+                                original_vertex_keys.update(rim_keys)
                     for capface, _, source_values, source_by_vertex in sources:
                         if capface not in concave_specs:
                             continue

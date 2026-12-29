@@ -42,7 +42,7 @@ VOLUME_GENERATORS = {"XL_融球", "XL_体积生成", "XL_体积网格"}
 
 
 def classify_group(name: str, fallback: str = "其他") -> str:
-    if name in {"Exact Fracture [CGM]", "XL_精确破碎", "XL_破碎2.001（勉强算完成版）"}:
+    if name in {"Exact Fracture [CGM]", "XL_精确破碎", "XL_破碎 2.0", "XL_破碎2.001（勉强算完成版）"}:
         return "generator.modeling"
     if "重网格" in name or "重拓扑" in name or "四边化" in name:
         return "generator.modeling"

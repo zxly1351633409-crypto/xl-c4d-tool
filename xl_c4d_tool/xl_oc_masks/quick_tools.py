@@ -240,7 +240,9 @@ class XL_OT_color_position(bpy.types.Operator):
             self.report({'WARNING'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 
-CLASSES=(XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position)
+from .triplanar_rgba import XL_OT_triplanar_rgba
+from .tile_sync import XL_OT_tile_sync, draw_sync
+CLASSES=(XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync)
 
 def draw_tools(lay,ctx):
     t,node=active(ctx)
@@ -253,6 +255,7 @@ def draw_tools(lay,ctx):
         row=box.row(align=True)
         row.operator('node.xl_oc_image_setup',text='三平面').kind='TRI'
         row.operator('node.xl_oc_image_setup',text='实例图').kind='INSTANCE'
+        box.operator('node.xl_triplanar_rgba',text='三平面贴图（含 Alpha）')
         return
     idx=index(node)
     if idx not in (*PICKS.keys(),5,7,14):return
@@ -282,6 +285,7 @@ def draw_tools(lay,ctx):
             row.operator('node.xl_oc_wood_axis',text='世界' if axis=='WORLD' else axis).axis=axis
     elif idx==6:
         box.operator('node.xl_oc_tile_layout',icon='UV')
+        draw_sync(box,node)
     elif idx==7 and node.inputs.get('坐标') and not node.inputs['坐标'].is_linked:
         box.operator('node.xl_oc_color_position',icon='COLOR')
     elif idx==14:

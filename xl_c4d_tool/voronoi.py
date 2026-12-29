@@ -99,6 +99,13 @@ class XL_OT_restore_fracture_source(bpy.types.Operator):
     """Restore the visibility state recorded on an active fracture fragment."""
     bl_idname='object.xl_restore_fracture_source'
     bl_label='恢复破碎源对象可见性'
+    isolate_batch: bpy.props.BoolProperty(default=False,options={'HIDDEN','SKIP_SAVE'})
+    @classmethod
+    def description(cls,context,properties):
+        if properties.isolate_batch:
+            return '恢复并选中源对象，隐藏这一批碎块（不删除），可撤销'
+        return '只恢复源对象可见性，保留现有碎块状态'
+
     bl_options={'REGISTER','UNDO'}
     @classmethod
     def poll(cls,context):
@@ -109,6 +116,14 @@ class XL_OT_restore_fracture_source(bpy.types.Operator):
             self.report({'ERROR'},'源对象不在当前视图层');return {'CANCELLED'}
         hidden = bool(fragment.get('_xl_fracture_previous_hidden', False))
         render = bool(fragment.get('_xl_fracture_previous_render_hidden', False))
+        if self.isolate_batch and fragment.get('_xl_voronoi_batch'):
+            try:
+                _restore_batch(context, fragment, source, hidden, render)
+            except Exception as exc:
+                self.report({'ERROR'}, str(exc))
+                return {'CANCELLED'}
+            self.report({'INFO'}, '已恢复源对象，本批碎块已隐藏保留')
+            return {'FINISHED'}
         try:
             _check_render(context, source, render, '恢复源对象')
         except ValueError as exc:
@@ -138,7 +153,9 @@ def draw(op, context):
         point = bpy.data.objects.get(op.voronoi_points)
         if point and point.type == 'MESH':
             count = len(point.data.vertices)
-            lay.label(text=f'{count} 个原始顶点，允许 1 至 32 个', icon='INFO' if 1 <= count <= 32 else 'ERROR')
+            lay.label(text=f'{count} 个原始顶点，允许 1 至 {engine.MAX_EXTERNAL} 个', icon='INFO' if 1 <= count <= engine.MAX_EXTERNAL else 'ERROR')
+            if count > 80:
+                lay.label(text='高点数需单 UV 无修改器凸体，最多 %d 个三角或四边面' % engine.dense_face_limit(count))
         else:
             lay.label(text='请选择网格点源或清空自动取点', icon='ERROR')
     if not op.voronoi_points:
@@ -213,7 +230,7 @@ def _verified_members(context, active, source):
     size = active.get('_xl_voronoi_size')
     if '_xl_voronoi_slot' not in active:
         raise ValueError('旧版碎块没有批内编号，请恢复源对象后重新破碎')
-    if not isinstance(batch, str) or len(batch) != 32 or type(size) is not int or not 1 <= size <= 32:
+    if not isinstance(batch, str) or len(batch) != 32 or type(size) is not int or not 1 <= size <= engine.MAX_EXTERNAL:
         raise ValueError('批次信息损坏，请恢复源对象后重新破碎')
     registry = context.scene.get(_batch_key(batch))
     if not hasattr(registry, 'get') or len(registry) != size:
@@ -234,6 +251,46 @@ def _verified_members(context, active, source):
     if active not in members:
         raise ValueError('请选中当前场景中的原始碎块')
     return [(o, o.hide_get(), o.hide_render) for o in members]
+
+
+def _restore_batch(context, fragment, source, hidden, render):
+    if (context.mode != 'OBJECT' or not source.is_editable or hidden
+            or source.hide_select or source.hide_viewport or not fragment.select_get()):
+        raise ValueError('请在物体模式选中本批碎块，确认源对象可见且可选')
+    previous = _verified_members(context, fragment, source)
+    if any(part == source for part, _, _ in previous):
+        raise ValueError('源对象与批次冲突，未更改可见性')
+    scope = _visibility_scope(context)
+    _check_render(context, source, render, '恢复源对象', scope)
+    for part, _, _ in previous:
+        _check_render(context, part, True, '收起本批碎块', scope)
+    selected = list(context.selected_objects)
+    before = (source.hide_get(), source.hide_render)
+    try:
+        _set_visibility(source, False, render)
+        context.view_layer.update()
+        if not source.visible_get():
+            raise ValueError('源对象所在集合不可见，已保留本批碎块')
+        for obj in selected:
+            obj.select_set(False)
+        source.select_set(True)
+        context.view_layer.objects.active = source
+        if not source.select_get():
+            raise ValueError('无法选中源对象，已保留本批碎块')
+        for part, _, _ in previous:
+            _set_visibility(part, True, True)
+        context.view_layer.update()
+        if not source.visible_get() or any(not p.hide_get() or not p.hide_render for p, _, _ in previous):
+            raise ValueError('切换可见性失败，已恢复原状态')
+    except Exception:
+        for part, h, r in previous:
+            _set_visibility(part, h, r)
+        source.select_set(False)
+        _set_visibility(source, *before)
+        for obj in selected:
+            obj.select_set(True)
+        context.view_layer.objects.active = fragment
+        raise
 
 
 def load_settings(op, active):
@@ -322,8 +379,8 @@ def run(op, context):
             if points.type != 'MESH':
                 raise ValueError(f'点源「{points.name}」不是网格，请改选网格对象')
             count = len(points.data.vertices)
-            if not 1 <= count <= 32:
-                raise ValueError(f'点源「{points.name}」有 {count} 个原始顶点，请保留 1 至 32 个或留空自动取点')
+            if not 1 <= count <= engine.MAX_EXTERNAL:
+                raise ValueError(f'点源「{points.name}」有 {count} 个原始顶点，请保留 1 至 {engine.MAX_EXTERNAL} 个或留空自动取点')
             ev = source.evaluated_get(context.evaluated_depsgraph_get())
             bm = bmesh.new()
             try:
@@ -371,7 +428,7 @@ def run(op, context):
         context.scene[key] = {str(i): obj for i, obj in enumerate(parts)}
         for old, _, _ in previous:
             _set_visibility(old, True, True)
-        op.report({'INFO'}, f'生成 {len(parts)} 个独立碎块，已保留源网格')
+        op.report({'INFO'}, f'输入 {len(points.data.vertices)} 点，生成 {len(parts)} 个独立碎块，已保留源网格')
         return {'FINISHED'}
     except Exception as exc:
         if pending_key and pending_key in context.scene:

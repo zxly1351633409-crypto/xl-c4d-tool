@@ -4,7 +4,7 @@ import ast, hashlib, json, sys, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / 'xl_c4d_tool'
-VERSION = '3.5.136'
+VERSION = '3.5.145'
 
 
 def sha(data):
@@ -32,10 +32,10 @@ def build(folder):
             compile(raw, name, 'exec')
         payload[PKG.name + '/' + name] = raw
     folder.mkdir(exist_ok=True, parents=True)
-    dest = folder / ('xl_c4d_tool-' + VERSION + '.zip')
+    dest = folder / ('xl_c4d_tool-' + VERSION + '-public.zip')
     with zipfile.ZipFile(dest, 'w') as out:
         for name, data in sorted(payload.items()):
-            info = zipfile.ZipInfo(name, (2026, 12, 21, 0, 0, 0))
+            info = zipfile.ZipInfo(name, (2026, 12, 30, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (0o100755 if name.endswith('.exe') else 0o100644) << 16
             out.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)

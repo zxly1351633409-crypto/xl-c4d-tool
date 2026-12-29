@@ -1,0 +1,372 @@
+"""Author a local, editable Geometry Nodes tree. No dependency graph callbacks or baked pieces."""
+import bpy
+
+NAME = 'XL_破碎 2.0'
+LEGACY = 'XL_破碎2.001（勉强算完成版）'
+REV = 'GN104'
+
+def wire(g, value, socket):
+    if isinstance(value, bpy.types.NodeSocket):
+        g.links.new(value, socket)
+    elif value is not None:
+        socket.default_value = value
+
+class Graph:
+    def __init__(self, g):
+        self.g = g
+        self.x, self.y = 0, 0
+    def at(self,x,y=0):
+        self.x,self.y=x,y
+    def node(self,kind,label,*args,**props):
+        if not kind.startswith(('FunctionNode','ShaderNode','NodeGroup')):
+            kind='GeometryNode'+kind
+        n=self.g.nodes.new(kind)
+        n.label=label
+        n.location=(self.x,self.y)
+        n.width=182
+        self.y-=340
+        for k,v in props.items():setattr(n,k,v)
+        for i,a in enumerate(args):
+            if a is not None:wire(self.g,a,n.inputs[i])
+        return n
+    def math(self,op,a,b=None,label=''):
+        return self.node('ShaderNodeMath',label or op,a,b,operation=op).outputs[0]
+    def vec(self,op,a,b=None,label=''):
+        n=self.node('ShaderNodeVectorMath',label or op,a,operation=op)
+        if b is not None:wire(self.g,b,n.inputs[3 if op=='SCALE' else 1])
+        return n.outputs[1 if op in ('DOT_PRODUCT','DISTANCE','LENGTH') else 0]
+    def logic(self,op,a,b=None,label=''):
+        return self.node('FunctionNodeBooleanMath',label or op,a,b,operation=op).outputs[0]
+    def choose(self,typ,s,a,b,label):
+        return self.node('Switch',label,s,a,b,input_type=typ).outputs[0]
+    def join(self,a,b,label):
+        n=self.node('JoinGeometry',label,a)
+        wire(self.g,b,n.inputs[0])
+        return n.outputs[0]
+    def attr(self,geo,kind,name,field,domain='FACE'):
+        return self.node('StoreNamedAttribute',name if isinstance(name,str) else '传递外壳 UV',geo,True,name,field,data_type=kind,domain=domain).outputs[0]
+
+def construct(g, image_builder):
+    p=Graph(g)
+    N,V,M,L=p.node,p.vec,p.math,p.logic
+    def socket(name,typ,default=None,mn=None,mx=None,desc='',out=False):
+        s=g.interface.new_socket(name=name,in_out='OUTPUT' if out else 'INPUT',socket_type='NodeSocket'+typ)
+        if mn is not None:s.min_value=mn
+        if mx is not None:s.max_value=mx
+        if default is not None:s.default_value=default
+        if hasattr(s,'force_non_field') and typ in {'Int','Float','Bool'}:s.force_non_field=True
+        s.description=desc
+        return s
+    socket('几何数据','Geometry',out=True)
+    socket('几何数据','Geometry')
+    socket('碎块数量','Int',16,2,512,'体积点源请求数。可用样点不足时按实际有效数生成')
+    socket('随机种子','Int',38,0,1000000)
+    socket('断缝宽度','Float',0.,0.,100.,'局部长度，断面各退一半。相邻种子过近时以间距的 45% 为上限').subtype='DISTANCE'
+    socket('碎块缩放','Float',1.0,0.01,2.0,'平面凸壳绕块中心缩放，凹面和非共面壳绕种子缩放')
+    socket('推开','Float',0.0,0,10,'平面凸壳按块中心推开，凹面和非共面壳按种子推开')
+    socket('外表面 UV','String','UVMap',desc='按名称投射一套外表面 UV。切面不沿用外表面展UV')
+    socket('断面材质','Material',desc='只赋予新切面，外表面使用原材质索引')
+    socket('点源对象','Object',desc='开启外部点源后使用此网格的顶点，跟随相对变换')
+    socket('外部点源','Bool',False,desc='使用体内顶点。没有至少两个有效点时显示源几何')
+    socket('图片','Image')
+    socket('图片驱动','Bool',False,desc='局部 XY 亮度控制体积点密度，纯黑无有效点时显示源几何')
+    socket('采样精度','Int',96,8,192,'图片模式下每个包围盒轴的分格数。仅计算抽取的候选位置')
+    socket('灰度偏移一格','Bool',False,desc='仅作默认 XY 平铺灰度贴图对照。采样读上一行，种子不位移')
+    socket('翻转','Bool',False)
+    socket('灰度对比度','Float',1.0,0.05,8)
+    socket('减少薄板叠层','Bool',True,desc='仅图片体积点。将周围稀疏且 XY 重合的后续种子后移，优先避免大块水平断面。保留密集区域分层')
+    p.at(-4800)
+    ins=N('NodeGroupInput','上游网格与破碎参数').outputs
+    source=ins['几何数据']
+    p.at(-4500)
+    src=N('RealizeInstances','读取上游实例',source).outputs[0]
+    bb=N('BoundBox','上游网格范围',src)
+    pos=N('InputPosition','局部位置').outputs[0]
+    norm=N('InputNormal','面法向').outputs[0]
+    idx=N('InputIndex','点序号').outputs[0]
+    p.at(-4250)
+    center=V('SCALE',V('ADD',bb.outputs['Min'],bb.outputs['Max'],'两角之和'),.5,'几何中心')
+    diag=V('DISTANCE',bb.outputs['Min'],bb.outputs['Max'],'包围盒对角线')
+    scale=M('DIVIDE',1,diag,'数值归一')
+    p.at(-3980)
+    def unit(x):
+        return V('SCALE',V('SUBTRACT',x,center,'移到原点'),scale,'归一坐标')
+    base=N('SetPosition','统一到局部单位空间',src,True,unit(pos)).outputs[0]
+    bounds=N('BoundBox','点源范围',base)
+    lo,hi=bounds.outputs['Min'],bounds.outputs['Max']
+    p.at(-3670)
+    count=M('MINIMUM',M('MAXIMUM',ins['碎块数量'],2,'最少两点'),512,'限制交互开销')
+    factor=p.choose('FLOAT',ins['图片驱动'],12,96,'图片使用更多候选')
+    trials=M('MULTIPLY',count,factor,'候选点总数')
+    line=N('MeshLine','生成候选索引',trials)
+    rand=N('FunctionNodeRandomValue','三维均匀采样',data_type='FLOAT_VECTOR')
+    for key,v in [('Min',lo),('Max',hi),('ID',idx),('Seed',ins['随机种子'])]:wire(g,v,rand.inputs[key])
+    p.at(-3420)
+    p.at(-4400,-2790)
+    span=V('SUBTRACT',hi,lo,'包围盒尺寸')
+    grid_steps=M('MINIMUM',M('MAXIMUM',ins['采样精度'],8),192,'精度范围')
+    values=V('DIVIDE',V('SUBTRACT',rand.outputs[0],lo),span,'归一化候选')
+    p.at(-4100,-2790)
+    lattice=V('FLOOR',V('SCALE',values,grid_steps),label='所在格子')
+    midpoint=V('SCALE',V('ADD',lattice,(.5,.5,.5)),M('DIVIDE',1,grid_steps),'格心坐标')
+    p.at(-3790,-2790)
+    snapped=V('ADD',lo,V('MULTIPLY',span,midpoint),'归还局部范围')
+    chosen=p.choose('VECTOR',ins['图片驱动'],rand.outputs[0],snapped,'图像使用三维格心采样')
+    p.at(-3420)
+    pts=N('MeshToPoints','包围盒体积点',line.outputs[0],True,chosen,.00001,mode='VERTICES').outputs[0]
+    ref=N('ObjectInfo','外部点源 · 相对空间',ins['点源对象'],transform_space='RELATIVE').outputs['Geometry']
+    raw=N('RealizeInstances','展开点源对象',ref).outputs[0]
+    ext=N('MeshToPoints','对象顶点',raw,True,unit(pos),.00001,mode='VERTICES').outputs[0]
+    p.at(-3160)
+    candidates=p.choose('GEOMETRY',ins['外部点源'],pts,ext,'体积点或对象顶点')
+    direction=(0.173,0.317,0.9326)
+    ray=N('Raycast','仅保留实体内部的点',base,None,None,pos,direction,3.)
+    inside=L('AND',ray.outputs['Is Hit'],M('GREATER_THAN',V('DOT_PRODUCT',ray.outputs['Hit Normal'],direction,'由内向外'),0.,'背面命中'),'命中且方向正确')
+    p.at(-2900)
+    inside=L('AND',inside,M('GREATER_THAN',N('Proximity','排除贴面点',base,target_element='FACES').outputs['Distance'],.00001,'距表面有余量'),'有效点')
+    valid=N('SeparateGeometry','排除体外点',candidates,inside,domain='POINT').outputs[0]
+    if image_builder:
+        valid=N('MergeByDistance','清理重复格心',valid,True,None,.000003).outputs[0]
+        delta=N('ShaderNodeCombineXYZ','只移动亮度查询',0,M('DIVIDE',1,grid_steps),0).outputs[0]
+        shift_lookup=p.choose('VECTOR',L('AND',ins['灰度偏移一格'],L('NOT',ins['翻转'])),(0,0,0),delta,'平铺亮度偏移')
+        weighted=image_builder(g,valid,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lo,hi,node_x=-2900,node_y=-4500,lookup=shift_lookup)
+        # Sparse XY columns can otherwise split a large patch along its thickness.
+        # Leave dense columns, full volumes and explicit point sources untouched.
+        p.at(-2450,-2660)
+        axes=N('ShaderNodeSeparateXYZ','板面与厚度',span).outputs
+        thickness=axes['Z']
+        thin=M('LESS_THAN',thickness,M('MULTIPLY',.1,M('MINIMUM',axes['X'],axes['Y'])),'厚度小于短边一成')
+        optimize=L('AND',thin,L('AND',ins['减少薄板叠层'],L('NOT',ins['外部点源'])),'只优化图片薄板')
+        p.at(-2160,-2660)
+        planar_pos=V('MULTIPLY',pos,(1.,1.,0.),'XY 投影')
+        column=V('FLOOR',V('SCALE',V('DIVIDE',V('SUBTRACT',pos,lo),span),grid_steps),label='所在列')
+        key=V('DOT_PRODUCT',column,(1.,256.,0.),'每列唯一编号')
+        order=N('AccumulateField','同列点次序',1,key,data_type='INT',domain='POINT')
+        repeat=M('GREATER_THAN',order.outputs['Leading'],1,'已有更高权重点')
+        p.at(-1850,-2660)
+        first=L('AND',M('LESS_THAN',idx,count),L('NOT',repeat),'首批各列首点')
+        columns=N('SeparateGeometry','列位置',weighted,first,domain='POINT').outputs[0]
+        columns=N('SetPosition','列在板面上的位置',columns,True,planar_pos).outputs[0]
+        neighbor=N('IndexOfNearest','相邻列',pos)
+        other_xy=N('FieldAtIndex','邻列坐标',pos,neighbor.outputs['Index'],data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        p.at(-1540,-2660)
+        sparse=L('AND',neighbor.outputs['Has Neighbor'],M('GREATER_THAN',V('DISTANCE',pos,other_xy),M('MULTIPLY',4,thickness)),'最近邻列超过四倍板厚')
+        hit=N('SampleNearest','对应列',columns,planar_pos,domain='POINT').outputs[0]
+        isolated=N('SampleIndex','稀疏列判定',columns,sparse,hit,domain='POINT',data_type='BOOLEAN').outputs[0]
+        p.at(-1230,-2660)
+        later=L('AND',repeat,isolated,'仅推迟稀疏区的重复列')
+        priority=M('ADD',idx,M('MULTIPLY',trials,later),'候补仍按原次序')
+        ranked=N('SortElements','延后孤立叠层，点不足时仍可补回',weighted,True,0,priority,domain='POINT').outputs[0]
+        weighted=p.choose('GEOMETRY',optimize,weighted,ranked,'薄板防止大片分层')
+        p.at(-2900,-1350)
+        valid=p.choose('GEOMETRY',ins['图片驱动'],valid,weighted,'按图像灰度分布')
+    p.at(-2560)
+    seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
+    seeds=N('MergeByDistance','移除重合种子',seeds,True,None,.00001).outputs[0]
+    size=N('AttributeDomainSize','有效种子数',seeds,component='POINTCLOUD').outputs['Point Count']
+    more=M('GREATER_THAN',size,1,'至少两点')
+    centroid=N('AttributeStatistic','外壳顶点均值',base,True,pos,data_type='FLOAT_VECTOR',domain='POINT').outputs['Mean']
+    p.at(-3960,1740)
+    adj=N('InputMeshEdgeNeighbors','相邻面数').outputs[0]
+    angle=N('InputMeshEdgeAngle','有符号夹角').outputs['Signed Angle']
+    islands=N('InputMeshIsland','孤岛数量').outputs['Island Count']
+    p.at(-3650,1740)
+    bad=M('GREATER_THAN',M('ABSOLUTE',M('SUBTRACT',adj,2)),0,'检测开口及非流形边')
+    closed=N('AttributeStatistic','开放边检测',base,True,bad,domain='EDGE',data_type='FLOAT').outputs['Max']
+    p.at(-3350,1740)
+    negative=N('AttributeStatistic','最小夹角',base,True,angle,domain='EDGE',data_type='FLOAT').outputs['Min']
+    groups=N('AttributeStatistic','独立壳体数量',base,True,islands,domain='POINT',data_type='FLOAT').outputs['Max']
+    single=L('AND',M('LESS_THAN',groups,1.5),M('GREATER_THAN',groups,.5),'单一壳体')
+    p.at(-3020,1740)
+    good=L('AND',single,L('AND',M('GREATER_THAN',negative,-.0001),L('NOT',closed)),'封闭凸体')
+    # A bent quad is not a support plane. Clip its actual tessellated surface.
+    planar=N('InputMeshFaceIsPlanar','原面共面检查',.000002).outputs[0]
+    flat=N('AttributeStatistic','全部原面共面',base,True,planar,domain='FACE',data_type='FLOAT').outputs['Min']
+    good=L('AND',good,M('GREATER_THAN',flat,.5),'只在平面凸壳使用支撑面')
+    p.at(-2710,1700)
+    larger=N('SetPosition','放大包围盒用于凹面裁切',bounds.outputs[0],True,V('SCALE',pos,1.03)).outputs[0]
+    hull_source=p.choose('GEOMETRY',good,larger,base,'凸体用原始切面，凹体用包围盒')
+    p.at(-2200)
+    start=N('ForeachGeometryElementInput','逐点计算切面')
+    p.at(3320)
+    end=N('ForeachGeometryElementOutput','合并独立碎块')
+    start.pair_with_output(end)
+    end.domain='POINT'
+    wire(g,seeds,start.inputs['Geometry'])
+    p.at(-1950)
+    index=start.outputs['Index']
+    origin=N('SampleIndex','当前种子坐标',seeds,pos,index,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    p.at(-1690)
+    d=V('SUBTRACT',pos,origin,'种子相对坐标')
+    sq=V('DOT_PRODUCT',d,d,'间距平方')
+    nearest_sq=N('AttributeStatistic','相邻点最短距离平方',seeds,M('GREATER_THAN',sq,1e-12),sq,data_type='FLOAT',domain='POINT').outputs['Min']
+    p.at(-1900,-1790)
+    radius=M('MULTIPLY',M('SQRT',nearest_sq),.23,'安全内移范围')
+    along=V('SUBTRACT',centroid,origin,'朝向内部')
+    step=M('MINIMUM',V('LENGTH',along),radius,'不越过相邻切面')
+    p.at(-1620,-1790)
+    shift=V('SCALE',V('NORMALIZE',along),step,'数值基点偏移')
+    pole=V('ADD',origin,shift,'稳定的内部基点')
+    p.at(-1330,-1740)
+    width=M('MULTIPLY',ins['断缝宽度'],scale,'归一化缝宽')
+    length=M('SQRT',sq,label='种子间距')
+    limited=M('MINIMUM',width,M('MULTIPLY',length,.45),'防止短边翻折')
+    p.at(-1070,-1740)
+    retreat=M('SUBTRACT',sq,M('MULTIPLY',limited,length),'平行内退')
+    den=M('SUBTRACT',retreat,M('MULTIPLY',2,V('DOT_PRODUCT',d,shift)),'切面相对新基点')
+    mid=V('SCALE',d,M('DIVIDE',2,den,'中垂面倒距'),'种子中垂面')
+    p.at(-1410)
+    plane=V('DOT_PRODUCT',V('SUBTRACT',pos,pole),norm,'外壳支撑面距离')
+    outer=V('SCALE',norm,M('DIVIDE',1,plane,'平面倒距'),'外表面法向约束')
+    p.at(-1150)
+    shell=N('MeshToPoints','外壳约束 · 凸体',hull_source,True,outer,.00001,mode='FACES').outputs[0]
+    other=N('SeparateGeometry','排除种子自身',seeds,M('GREATER_THAN',sq,1e-12,'非零距离'),domain='POINT').outputs[0]
+    # The field is evaluated on positions, independent of reindexing here.
+    other=N('SetPosition','内切面约束',other,True,mid).outputs[0]
+    p.at(-850)
+    planes=p.join(shell,other,'外表面和内切面')
+    p.at(-830,-1720)
+    extents=N('BoundBox','按轴平衡对偶约束',planes)
+    extent=V('MAXIMUM',V('ABSOLUTE',extents.outputs['Min']),V('ABSOLUTE',extents.outputs['Max']),'各轴最大约束')
+    balanced=N('SetPosition','消除薄板长宽比偏差',planes,True,V('DIVIDE',pos,extent)).outputs[0]
+    p.at(-830,30)
+    dual=N('ConvexHull','有效平面 · 对偶凸包',balanced).outputs[0]
+    dist=V('DOT_PRODUCT',pos,norm,'面到对偶原点的距离')
+    p.at(-570)
+    target=V('ADD',pole,V('DIVIDE',V('SCALE',norm,M('DIVIDE',1,dist,'反解交点距离'),'切面交点偏移'),extent,'恢复各轴尺度'),'恢复交点坐标')
+    target=p.choose('VECTOR',good,target,V('MINIMUM',hi,V('MAXIMUM',lo,target)),'限制浮点交点到源包围盒')
+    vertices=N('MeshToPoints','由对偶面生成交点',dual,True,target,.00001,mode='FACES').outputs[0]
+    p.at(-280)
+    unique=N('MergeByDistance','消除共面重复交点',vertices,True,None,.000003).outputs[0]
+    cell=N('ConvexHull','硬边封闭碎块',unique).outputs[0]
+    p.at(80)
+    near=N('Proximity','原始表面距离',base,target_element='FACES').outputs['Distance']
+    inner=M('GREATER_THAN',near,0.00001,'识别内切面')
+    part=p.attr(cell,'INT','xl_piece_id',index)
+    part=p.attr(part,'FLOAT_VECTOR','xl_seed',V('ADD',center,V('SCALE',origin,diag,'源尺寸'),'种子位置'))
+    part=p.attr(part,'BOOLEAN','xl_inner',inner)
+    p.at(400)
+    mat=N('InputMaterialIndex','原表面材质编号').outputs[0]
+    slot=N('SampleNearestSurface','外表面材质',base,mat,data_type='INT').outputs[0]
+    part=p.attr(part,'INT','_xl_input_slot',slot)
+    # Sample a tiny step toward the face centre to disambiguate UV seams.
+    p.at(600,-1800)
+    uv=N('InputNamedAttribute','读取源 UV',ins['外表面 UV'],data_type='FLOAT_VECTOR')
+    fc=N('FieldOnDomain','原面中心',pos,data_type='FLOAT_VECTOR',domain='FACE').outputs[0]
+    probe=V('ADD',pos,V('SCALE',V('SUBTRACT',fc,pos),.001),'向内避开共边')
+    p.at(900,-1800)
+    uvp=N('SampleNearestSurface','角点 UV',base,uv.outputs[0],None,probe,data_type='FLOAT_VECTOR').outputs[0]
+    uvc=N('SampleNearestSurface','面心 UV',base,uv.outputs[0],None,fc,data_type='FLOAT_VECTOR').outputs[0]
+    ux=V('SCALE',V('SUBTRACT',uvp,V('SCALE',uvc,.001)),1/.999,'还原边界 UV')
+    p.at(1180,-1800)
+    part=p.attr(part,'FLOAT2','UVMap',ux,domain='CORNER')
+    p.at(760)
+    limits=N('BoundBox','单块包围盒',part)
+    pivot=V('SCALE',V('ADD',limits.outputs['Min'],limits.outputs['Max'],'单块两角'),.5,'单块中心')
+    p.at(1080)
+    local=V('SCALE',V('SUBTRACT',pos,pivot,'相对单块中心'),ins['碎块缩放'],'绕中心缩放')
+    offset=V('SCALE',pivot,M('ADD',1,ins['推开'],'分离比例'),'沿块中心推开')
+    p.at(1420)
+    final=V('ADD',center,V('SCALE',V('ADD',local,offset,'分离结果'),diag,'恢复大小'),'还原局部坐标')
+    part=N('SetPosition','可动画的实时分离',part,True,final).outputs[0]
+    p.at(1790)
+    raw_cell=p.attr(cell,'INT','xl_piece_id',index)
+    branch=p.choose('GEOMETRY',good,raw_cell,part,'精确外壳或待求交单元')
+    wire(g,branch,end.inputs['Generation_0'])
+    p.at(3620)
+    parts=end.outputs['Generation_0']
+    marked=p.attr(parts,'BOOLEAN','_xl_new_cell',True,'POINT')
+    joined=p.join(marked,p.attr(src,'BOOLEAN','_xl_new_cell',False,'POINT'),'继承上游材质槽')
+    keep=N('InputNamedAttribute','只保留新几何','_xl_new_cell',data_type='BOOLEAN').outputs[0]
+    parts=N('SeparateGeometry','移除临时原网格',joined,keep,domain='POINT').outputs[0]
+    p.at(3900)
+    sid=N('InputNamedAttribute','外壁材质编号','_xl_input_slot',data_type='INT').outputs[0]
+    inner_mask=N('InputNamedAttribute','切面选择','xl_inner',data_type='BOOLEAN').outputs[0]
+    parts=N('SetMaterialIndex','外壁继承材质',parts,True,sid).outputs[0]
+    parts=N('SetMaterial','只给内切面赋材质',parts,inner_mask,ins['断面材质']).outputs[0]
+    p.at(4160)
+    for key in ['_xl_input_slot','_xl_new_cell']:
+        parts=N('RemoveAttribute','清理临时属性',parts,None,key).outputs[0]
+    result=p.choose('GEOMETRY',more,source,parts,'点数不足时保留源几何')
+    p.at(4400)
+    # For concave inputs, intersect two spatially packed meshes once, not per piece.
+    def packed(index):
+        x=M('MODULO',index,8,'列')
+        y=M('MODULO',M('FLOOR',M('DIVIDE',index,8)),8,'行')
+        z=M('FLOOR',M('DIVIDE',index,64),label='层')
+        return V('SCALE',N('ShaderNodeCombineXYZ','打包坐标',x,y,z).outputs[0],1.5,'片间安全距离')
+    p.at(3440,-2100)
+    tags=N('InputNamedAttribute','读取单元编号','xl_piece_id',data_type='INT').outputs[0]
+    displacement=packed(tags)
+    p.at(3740,-2090)
+    cells=N('SetPosition','分离切割单元',end.outputs['Generation_0'],True,None,displacement).outputs[0]
+    # Preserve face provenance through intersection, including non-planar bevel corners.
+    cells=p.attr(cells,'BOOLEAN','xl_inner',True)
+    shell_faces=p.attr(base,'BOOLEAN','xl_inner',False)
+    base_inst=N('GeometryToInstance','动态源实例',shell_faces).outputs[0]
+    copies=N('DuplicateElements','匹配点数',base_inst,True,size,domain='INSTANCE')
+    p.at(4020,-2100)
+    move=packed(copies.outputs['Duplicate Index'])
+    p.at(4310,-2100)
+    cloud=N('TranslateInstances','分离源实例',copies.outputs[0],True,move,False).outputs[0]
+    shells=N('RealizeInstances','打包原几何',cloud).outputs[0]
+    cut=N('MeshBoolean','凹面 · 整批一次求交',None,cells,operation='INTERSECT',solver='MANIFOLD')
+    wire(g,shells,cut.inputs[1])
+    p.at(4620,-2100)
+    xyz=V('FLOOR',V('ADD',V('SCALE',pos,1/1.5),(.5,.5,.5)),label='解包坐标')
+    piece=V('DOT_PRODUCT',xyz,(1.,8.,64.),'还原编号')
+    inlocal=V('SUBTRACT',pos,V('SCALE',xyz,1.5),'恢复原位')
+    p.at(4930,-2100)
+    cr=p.attr(cut.outputs[0],'INT','xl_piece_id',piece)
+    cr=N('SetPosition','复原各单元',cr,True,inlocal).outputs[0]
+    cr=N('SetMaterial','凹面断面材质',cr,inner_mask,ins['断面材质']).outputs[0]
+    p.at(5230,-2100)
+    seed=N('SampleIndex','读取生成点',seeds,pos,tags,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    cr=p.attr(cr,'FLOAT_VECTOR','xl_seed',V('ADD',center,V('SCALE',seed,diag)))
+    spread=V('SCALE',seed,M('ADD',1,ins['推开']))
+    p.at(5530,-2100)
+    offset=V('SCALE',V('SUBTRACT',pos,seed),ins['碎块缩放'])
+    back=V('ADD',center,V('SCALE',V('ADD',offset,spread),diag),'还原局部大小')
+    cr=N('SetPosition','按块分离',cr,True,back).outputs[0]
+    p.at(5860,-2100)
+    nfaces=N('AttributeDomainSize','原面数',base,component='MESH').outputs['Face Count']
+    heavy=M('GREATER_THAN',M('MULTIPLY',nfaces,size),350000,'凹体工作量保护')
+    faces=N('AttributeDomainSize','结果面数',cr,component='MESH').outputs['Face Count']
+    empty=M('LESS_THAN',faces,4,'空结果保护')
+    p.at(6200,-2100)
+    cr=p.choose('GEOMETRY',empty,cr,source,'求交无效时保留原状')
+    warn=N('Warning','凹面工作量提示',heavy,'曲面模型过密，请降低碎块数量或简化上游。已保留源网格。')
+    cr=p.choose('GEOMETRY',warn.outputs[0],cr,source,'控制实时开销')
+    p.at(6550)
+    over=M('GREATER_THAN',M('MULTIPLY',nfaces,size),2000000,'限制高面数实时计算')
+    limit=N('Warning','高密度提示',over,'网格过密，请先降低上游细分或碎块数量。保留原始几何。')
+    result=p.choose('GEOMETRY',limit.outputs[0],result,source,'高密度保护')
+    result=p.choose('GEOMETRY',good,cr,result,'按上游形状实时选择算法')
+    p.at(6830)
+    insufficient=N('Warning','点源提示',L('NOT',more),'有效点不足两个，请检查点源、图片亮度及采样精度。已显示上游几何。')
+    result=p.choose('GEOMETRY',insufficient.outputs[0],result,source,'点数不足时保留源几何')
+    invalid=N('Warning','网格提示',closed,'需要封闭网格。检测到开放边，已保留源几何。')
+    result=p.choose('GEOMETRY',invalid.outputs[0],result,source,'开放网格保留源几何')
+    N('NodeGroupOutput','几何节点实时输出',result)
+    # Keep every operation directly editable in the generated .blend.
+    for n in g.nodes:
+        if n.label in ('ADD','SUBTRACT','MULTIPLY','DIVIDE','SQRT','LENGTH','NORMALIZE','DOT_PRODUCT','GREATER_THAN','LESS_THAN','ABSOLUTE','MINIMUM','MAXIMUM','FLOOR','NOT','AND'):
+            n.label=''
+    g.description='纯几何节点动态破碎。封闭网格，支持图片、外部点源与可动画的推开。切面属性 xl_inner，分片属性 xl_piece_id。'
+    g.is_modifier=True
+    g['xl_live_fracture_revision']=REV
+    return g
+
+def build():
+    from .gn_image_points import build_image_points
+    old=bpy.data.node_groups.get(NAME)
+    if old:
+        if old.get('xl_live_fracture_revision')==REV and old.bl_idname=='GeometryNodeTree':
+            return old
+        raise RuntimeError('已存在同名的其他节点组，请先为其改名。原组未更改')
+    g=bpy.data.node_groups.new(NAME,'GeometryNodeTree')
+    try:
+        return construct(g,build_image_points)
+    except Exception:
+        bpy.data.node_groups.remove(g)
+        raise

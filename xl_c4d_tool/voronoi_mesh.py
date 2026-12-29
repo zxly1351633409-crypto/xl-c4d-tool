@@ -386,8 +386,8 @@ def fracture(source,gap,seed_points,interior_material):
     bpy.context.view_layer.update()
     if abs(source.matrix_world.to_3x3().determinant())<1e-12:raise ValueError('Object transform must be invertible for world-space cut UV')
     points=[Vector(p) for p in seed_points]
-    if not 1<=len(points)<=32 or any(len(p)!=3 or not all(math.isfinite(v) for v in p) for p in points):
-        raise ValueError('Point source must contain 1..32 finite 3D points')
+    if not 1<=len(points)<=64 or any(len(p)!=3 or not all(math.isfinite(v) for v in p) for p in points):
+        raise ValueError('Point source must contain 1..64 finite 3D points')
     if any((a-b).length<1e-8 for i,a in enumerate(points) for b in points[i+1:]):
         raise ValueError('Point source contains coincident points')
     count=len(points)
@@ -516,6 +516,11 @@ def supported(source,dual=False):
   if not f.is_valid or any((v.co-f.verts[0].co).dot(f.normal)*sign>tol for v in bm.verts):bm.free();return False,'source not convex or face unsupported'
  bm.free();return True,''
 # C4D 2027 source-matched brackets (world units), independent of source scale.
+MAX_EXTERNAL=500
+
+def dense_face_limit(count):
+ return min(512,64000//count)
+
 MERGE_SQUARED=5.e-7
 DEFAULT_DISTANCE=math.sqrt(MERGE_SQUARED)
 def _float32(v):
@@ -538,13 +543,13 @@ def preserve_seed_precision(point,local_coordinates):
  """
  stored=[tuple(v.co) for v in point.data.vertices]
  coords=_validated_coordinates(local_coordinates,stored)
- if coords is None or not 1<=len(stored)<=32:raise ValueError('Point source and high precision coordinates disagree')
+ if coords is None or not 1<=len(stored)<=MAX_EXTERNAL:raise ValueError('Point source and high precision coordinates disagree')
  point[PRECISE_KEY]=json.dumps(coords,allow_nan=False,separators=(',',':'))
 
 def seed_coordinates(point):
  stored=[tuple(v.co) for v in point.data.vertices]
  raw=point.get(PRECISE_KEY)
- if isinstance(raw,str) and len(raw)<8192 and 1<=len(stored)<=32:
+ if isinstance(raw,str) and len(raw)<65536 and 1<=len(stored)<=MAX_EXTERNAL:
   try:
    coords=_validated_coordinates(json.loads(raw),stored)
    if coords is not None:return coords,True
@@ -556,7 +561,7 @@ def retained_seeds(point,origin,threshold):
  # cancels analytically, even if two world float32 positions would be identical.
  M=point.matrix_world
  local,_=seed_coordinates(point)
- if not 1<=len(local)<=32 or not all(math.isfinite(x) for v in local for x in v):
+ if not 1<=len(local)<=MAX_EXTERNAL or not all(math.isfinite(x) for v in local for x in v):
   return [],[]
  def linear(d):
   return tuple(math.fsum(M[i][j]*d[j] for j in range(3)) for i in range(3))
@@ -567,9 +572,25 @@ def retained_seeds(point,origin,threshold):
  # default only for that value. No padding across the measured bracket.
  limit=MERGE_SQUARED if threshold in (DEFAULT_DISTANCE,_float32(DEFAULT_DISTANCE)) else threshold*threshold
  keep=[]
- for i in reversed(range(len(local))):
-  if all(distance_squared(local[i],local[j])>limit for j in keep):
-   keep.append(i)
+ if len(local)>80:
+  # Broad phase only. The XL world-space comparison and last-wins rule
+  # still decide every possible match, including the exact default bracket.
+  import numpy as np
+  coords=np.asarray(local,dtype=np.float64)
+  matrix=np.asarray([tuple(M[i])[:3] for i in range(3)])
+  xyz=coords@matrix.T
+  slack=1.e-12*max(1.,np.max(np.abs(coords))*np.max(np.abs(matrix)))
+  if not np.isfinite(xyz).all():raise ValueError('点源坐标超出可用范围')
+  alive=np.zeros(len(local),dtype=bool)
+  for i in reversed(range(len(local))):
+   close=alive & (np.abs(xyz[:,0]-xyz[i,0])<=math.sqrt(limit)+slack)
+   if all(distance_squared(local[i],local[j])>limit for j in np.flatnonzero(close)):
+    alive[i]=True
+    keep.append(i)
+ else:
+  for i in reversed(range(len(local))):
+   if all(distance_squared(local[i],local[j])>limit for j in keep):
+    keep.append(i)
  keep.reverse()
  offset=tuple(M[i][3]-origin[i] for i in range(3))
  coords=[tuple(math.fsum((a,b)) for a,b in zip(offset,linear(local[i]))) for i in keep]
@@ -603,7 +624,47 @@ def tangent_bias(polys,seeds,gap,enabled):
  relief=1.43107e-4 if contacts==2 else 1.785e-4
  return -side*min(relief,span*1.e-3)
 
-def _clip_many(polys,sites,idx,gap,inside_index,origin):
+class _DenseSites:
+ """Seed the clip by proximity, then certify against every remaining plane."""
+ def __init__(self,sites):
+  import numpy as np
+  from mathutils.kdtree import KDTree
+  self.xyz=np.asarray(sites,dtype=np.float64)
+  self.tree=KDTree(len(sites))
+  for i,p in enumerate(sites):self.tree.insert(p,i)
+  self.tree.balance()
+  self.scale=float(np.abs(self.xyz).max())
+
+ def planes(self,idx,gap,current,eps):
+  import numpy as np
+  p=self.xyz[idx]
+  left=np.ones(len(self.xyz),dtype=bool)
+  left[idx]=False
+  for _,j,_ in self.tree.find_n(tuple(p),9):
+   if left[j]:
+    left[j]=False
+    yield j
+  # For a convex polytope each affine distance attains its maximum at a
+  # vertex. Clip the worst remaining violation at each vertex, then recheck
+  # the smaller cell. No fixed K cutoff. Include tied/near-contact planes.
+  delta=self.xyz-p
+  lengths=np.linalg.norm(delta,axis=1)
+  if np.any(lengths[left]==0):raise ValueError('indistinguishable sites')
+  pad=max(4*eps,self.scale*1.e-12,abs(gap)*1.e-12)
+  while left.any():
+   vertices=np.asarray(list(dict.fromkeys(r for face,_,__ in current() for r,_ in face)))
+   ids=np.flatnonzero(left)
+   normal=delta[ids]/lengths[ids,None]
+   signed=(vertices-p)@normal.T - (lengths[ids]*.5-gap)
+   if not np.isfinite(signed).all():raise ValueError('裁剪距离超出可用范围')
+   winners=np.argmax(signed,axis=1)
+   candidates=set(ids[winners[signed.max(axis=1)>=-pad]].tolist())
+   if not candidates:break
+   for j in sorted(candidates,key=lambda j:(lengths[j],j)):
+    left[j]=False
+    yield j
+
+def _clip_many(polys,sites,idx,gap,inside_index,origin,index=None):
  # A shallow intersection of two bisectors amplifies even a single-precision
  # rounding error. Keep coordinates in double until the last cut. Share a
  # position per undirected edge per clip, but interpolate UVs per face corner.
@@ -614,8 +675,10 @@ def _clip_many(polys,sites,idx,gap,inside_index,origin):
  scale=max(math.hypot(*p) for face,_,__ in fragments for p,_ in face)
  eps=max(1.e-15,scale*1.e-12)
  axes=[Vector((1,0,0)),Vector((0,1,0)),Vector((0,0,1))]
- for j,q in enumerate(sites):
+ order=index.planes(idx,gap,lambda:fragments,eps) if index is not None else range(len(sites))
+ for j in order:
   if idx==j:continue
+  q=sites[j]
   p=sites[idx]
   length=math.dist(p,q)
   if not length:raise ValueError('indistinguishable sites')
@@ -760,12 +823,13 @@ def create(source,world_points,gap,inside,relief=True,dual_shift=None):
  # For smaller reliefs use the double precision edge cache for both cells.
  small_bias = dual or bool(bias and abs(bias) < 1.e-5)
  if bias and not small_bias:world_points=[Vector(q) for q in world_points]
+ index=_DenseSites(world_points) if len(world_points)>80 else None
  out=[]
  try:
   for idx,p in enumerate(world_points):
    many=not bias or small_bias
    offset=gap-(bias if idx==0 else -bias) if small_bias else gap
-   fragments=_clip_many(polys,world_points,idx,offset,max(1,len(mesh.materials)),origin) if many else [(list(q),m,k) for q,m,k in polys]
+   fragments=_clip_many(polys,world_points,idx,offset,max(1,len(mesh.materials)),origin,index) if many else [(list(q),m,k) for q,m,k in polys]
    for j,q in enumerate(() if many else world_points):
     if j==idx:continue
     n=(q-p).normalized();dist=n.dot((q+p)*.5)-gap+(bias if idx==0 else -bias);new=[];points=[]
@@ -779,7 +843,7 @@ def create(source,world_points,gap,inside,relief=True,dual_shift=None):
     fragments=new
     if not fragments:break
    if not fragments:continue
-   weld=1.e-15 if dual else min(1.e-6,abs(bias)*.01) if small_bias else 1.e-6
+   weld=1.e-15 if dual or index is not None else min(1.e-6,abs(bias)*.01) if small_bias else 1.e-6
    verts=[];faces=[];uvs=[];mats=[];neighbors=[]
    for poly,mat,neighbor in fragments:
     face=[]
@@ -942,9 +1006,15 @@ def _boundary_parts(source, points, gap, relief, inside):
 
 
 def generate(source,point,inside,gap,merge_distance,tangent_relief):
+  raw_count=len(point.data.vertices)
+  if raw_count>MAX_EXTERNAL:raise ValueError('外部点源超过 500 点，请降低点数')
+  dense=raw_count>80
+  if dense and len(source.data.polygons)>dense_face_limit(raw_count):
+   raise ValueError('高点数快裁最多支持 %d 个源面，请降低点数或简化凸体'%dense_face_limit(raw_count))
   points,original_indices=retained_seeds(point,source.matrix_world.translation,merge_distance)
   if not points:return []
   ok,reason=supported(source);pieces=[]
+  if dense and not ok:raise ValueError('81–500 点仅支持单 UV、无修改器的闭合凸体（三角面或四边面）')
   try:
    boundary, require_pair = _boundary_parts(source,points,gap,tangent_relief,inside)
    if boundary is not None:
@@ -952,13 +1022,19 @@ def generate(source,point,inside,gap,merge_distance,tangent_relief):
     path='convex';ok=True
    elif ok:
     try:pieces=create(source,points,gap,inside,tangent_relief);path='convex'
-    except ValueError as exc:reason='convex fallback: '+str(exc);ok=False
+    except ValueError as exc:
+     if dense:raise ValueError('高点数凸体裁剪失败，已保留原件，请调整精度或点数 (%s)'%exc) from exc
+     reason='convex fallback: '+str(exc);ok=False
+   if not ok and (dense or len(points)>32):
+    raise ValueError('超过32点仅支持凸体快速裁剪，请减少点数或使用受支持的凸体')
    if not ok:pieces=_fallback_with_slots(source,points,gap,inside);path='fallback'
    if require_pair and len(pieces)!=2:
     raise RuntimeError('切面已穿入双 UV 网格，但无法保留两片，已取消操作，请将切面向内移动')
    if not pieces:return []
    for o in pieces:
     _check_fragment(o)
+    if dense and any(f.area<=0. or not math.isfinite(f.area) for f in o.data.polygons):
+     raise ValueError('高点数裁剪出现退化面，请调整采样精度或点数')
     _inherit_object_materials(source,o)
     if path=='fallback':_project_secondary_cuts(o.data)
     o['xl_clip_path']=path
@@ -974,3 +1050,4 @@ def generate(source,point,inside,gap,merge_distance,tangent_relief):
     mesh=o.data;bpy.data.objects.remove(o,do_unlink=True)
     if not mesh.users:bpy.data.meshes.remove(mesh)
    raise
+

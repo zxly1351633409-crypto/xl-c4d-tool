@@ -747,6 +747,12 @@ class XlC4dToolPanel(bpy.types.Panel):
         current_tool = quick(layout, context) if early else None
         filtered = shelf(layout, context, props, columns=columns) if not query else False
         preset_found = presets.quick_add(layout, context, query)
+        from .. import crack_plate
+        if query and crack_plate.matches(query):
+            crack_plate.draw(layout, context, expanded=True)
+            preset_found = True
+        elif not query and props.xl_shelf == 'MODEL':
+            crack_plate.draw(layout, context)
         if query.casefold() in {'倒角','xl_倒角','bevel','xl_bevel'}:
             from .. import xl_bevel
             xl_bevel.button(layout)
@@ -783,6 +789,8 @@ class XlC4dToolPanel(bpy.types.Panel):
                     header.label(text=f"{path.replace('/', ' · ')} · {len(entries)}", icon=icon)
                 if body:
                     self._draw_modifier_buttons(body, entries, columns)
+                    if key == 'generator.modeling':
+                        crack_plate.draw(body, context)
 
         obj = context.active_object
         if not early:

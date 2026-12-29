@@ -745,6 +745,9 @@ def evaluated_guide_valid(guide, *, every=False):
 
 def ensure_node_group(group_name):
     """返回本地节点组；不存在时从随插件附带的资产文件追加。"""
+    if group_name == "XL_破碎 2.0":
+        from ..gn_fracture import build
+        return build()
     expected_revision = expected_group_revision(group_name)
     group = bpy.data.node_groups.get(group_name)
     if group is not None and (
@@ -892,8 +895,11 @@ def matches_asset_query(item, query, extra_inputs):
 
 
 def matching_assets(query):
-    """Keep text matches and add exact parameter names, without appending assets."""
+    """Return search rows without loading node groups or modifying the manifest."""
     for item in load_modifier_manifest():
         revision, ports = _EXTRA_SEARCH_INPUTS.get(item.get("name"), (None, ()))
         if matches_asset_query(item, query, ports if revision == item.get("revision") else ()):
-            yield item
+            yield dict(item, _separate_live=True) if item['name']=='XL_破碎2.001（勉强算完成版）' else item
+    live = dict(name='XL_破碎 2.0', label='破碎 2.0', description='破碎2.0 实时破碎 非破坏性破碎')
+    if matches_asset_query(live, query, ('碎块数量','断面材质','断缝宽度','碎块缩放','外部点源','图片驱动','推开','灰度偏移一格')):
+        yield live
