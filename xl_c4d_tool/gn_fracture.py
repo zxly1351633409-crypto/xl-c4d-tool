@@ -46,6 +46,94 @@ class Graph:
     def attr(self,geo,kind,name,field,domain='FACE'):
         return self.node('StoreNamedAttribute',name if isinstance(name,str) else '传递外壳 UV',geo,True,name,field,data_type=kind,domain=domain).outputs[0]
 
+def _surface_hits(p, base, samples, ins, scale, pos, idx):
+    """Map each selected base-tile UV to every triangle covering it.
+
+    Each candidate/triangle pair is evaluated on one bounded mesh-line domain.
+    Merge shared-edge duplicates before displacing by an independent depth draw.
+    All evaluation stays inside GN, including overlapping islands and edit mode.
+    """
+    N,V,M,L=p.node,p.vec,p.math,p.logic
+    p.at(-2740,-8000)
+    tri=N('Triangulate','按源网格三角面映射 UV',base).outputs[0]
+    faces=N('AttributeDomainSize','投射三角面数',tri,component='MESH').outputs['Face Count']
+    amount=N('AttributeDomainSize','基础区有效 UV 数',samples,component='POINTCLOUD').outputs['Point Count']
+    pairs=M('MULTIPLY',amount,faces,'UV 与面组合数')
+    over=M('GREATER_THAN',pairs,262144,'防止大网格展开')
+    budget=M('MINIMUM',pairs,262144,'限制中间几何')
+    line=N('MeshLine','投射索引',M('MAXIMUM',1,budget)).outputs[0]
+    p.at(-2470,-8000)
+    fi=M('MODULO',idx,faces,'三角面编号')
+    si=M('FLOOR',M('DIVIDE',idx,faces),label='样点编号')
+    query=N('SampleIndex','当前样点 UV',samples,pos,si,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    attribute=N('InputNamedAttribute','按名称读取投射 UV',ins['外表面 UV'],data_type='FLOAT_VECTOR').outputs[0]
+    uv=[];co=[]
+    for j in range(3):
+        p.at(-2200+j*270,-8000)
+        corner=N('CornersOfFace','三角面角点 '+str(j+1),idx,None,j).outputs['Corner Index']
+        ci=N('SampleIndex','角点编号',tri,corner,fi,data_type='INT',domain='FACE').outputs[0]
+        for field,out,label in ((attribute,uv,'角点 UV'),(pos,co,'角点局部位置')):
+            out.append(N('SampleIndex',label,tri,field,ci,data_type='FLOAT_VECTOR',domain='CORNER').outputs[0])
+    p.at(-1360,-8000)
+    def cross_z(a,b):
+        return N('ShaderNodeSeparateXYZ','有向面积',V('CROSS_PRODUCT',a,b)).outputs['Z']
+    ab=V('SUBTRACT',uv[1],uv[0])
+    ac=V('SUBTRACT',uv[2],uv[0])
+    aq=V('SUBTRACT',query,uv[0])
+    det=cross_z(ab,ac)
+    p.at(-1080,-8000)
+    u=M('DIVIDE',cross_z(aq,ac),det,'重心权重 B')
+    v=M('DIVIDE',cross_z(ab,aq),det,'重心权重 C')
+    p.at(-800,-8000)
+    w=M('SUBTRACT',1,M('ADD',u,v),'重心权重 A')
+    inside=M('GREATER_THAN',M('MINIMUM',M('MINIMUM',u,v),w),-1.e-7,'样点命中三角形')
+    inside=L('AND',inside,M('GREATER_THAN',M('ABSOLUTE',det),1.e-12,'排除退化 UV'))
+    p.at(-520,-8000)
+    b=V('SUBTRACT',co[1],co[0])
+    c=V('SUBTRACT',co[2],co[0])
+    location=V('ADD',co[0],V('ADD',V('SCALE',b,u),V('SCALE',c,v)),'还原表面位置')
+    p.at(-240,-8000)
+    inward=V('NORMALIZE',V('CROSS_PRODUCT',c,b),label='三角面内法线')
+    temp='_xl_uv_inward'
+    line=p.attr(line,'FLOAT_VECTOR',temp,inward,domain='POINT')
+    hits=N('MeshToPoints','保留全部 UV 岛命中',line,inside,location,.00001,mode='VERTICES').outputs[0]
+    hits=N('MergeByDistance','合并共边同一位置',hits,True,None,.000003).outputs[0]
+    p.at(40,-8000)
+    direction=V('NORMALIZE',N('InputNamedAttribute','内移方向',temp,data_type='FLOAT_VECTOR').outputs[0])
+    depth=N('FunctionNodeRandomValue','独立法向深度',data_type='FLOAT')
+    wire(p.g,idx,depth.inputs['ID'])
+    wire(p.g,M('ADD',ins['随机种子'],1),depth.inputs['Seed'])
+    draw=next(s for s in depth.outputs if s.enabled and s.type=='VALUE')
+    limit=M('MULTIPLY',ins['表面深度'],scale,'深度转到归一空间')
+    p.at(320,-8000)
+    # A zero-depth pole would lie on its own support plane. Keep a small
+    # inset and stop at the first back wall even on a very thin shell.
+    eps=.00002
+    ray=N('Raycast','量取法向内侧厚度',base,None,None,V('ADD',pos,V('SCALE',direction,eps)),direction,3.)
+    safe=M('MINIMUM',limit,ray.outputs['Hit Distance'],'内移不越过下一层')
+    inset=M('MAXIMUM',eps,M('MULTIPLY',draw,safe),'对偶凸壳最小内偏')
+    p.at(610,-8000)
+    fits=L('AND',ray.outputs['Is Hit'],M('GREATER_THAN',ray.outputs['Hit Distance'],eps))
+    fits=L('AND',fits,M('GREATER_THAN',V('DOT_PRODUCT',ray.outputs['Hit Normal'],direction),0))
+    hits=N('SeparateGeometry','检查内侧空间',hits,fits,domain='POINT').outputs[0]
+    hits=N('SetPosition','沿内法线随机采样',hits,True,None,V('SCALE',direction,inset)).outputs[0]
+    remove=N('RemoveAttribute','移除临时方向',hits)
+    remove.inputs['Name'].default_value=temp
+    hits=remove.outputs[0]
+    p.at(890,-8000)
+    total=N('AttributeDomainSize','投射后的点数',hits,component='POINTCLOUD').outputs['Point Count']
+    many=N('Warning','重叠 UV 超限',M('GREATER_THAN',total,512),'表面命中超过 512 点，请减少样点或 UV 重叠。保留源网格。')
+    empty=N('SeparateGeometry','空点源回退',samples,False,domain='POINT').outputs[0]
+    hits=p.choose('GEOMETRY',many.outputs[0],hits,empty,'控制重叠展开')
+    p.at(1170,-8000)
+    info=N('ImageInfo','检查表面图片',ins['图片'])
+    valid=L('AND',M('GREATER_THAN',info.outputs['Width'],0),M('GREATER_THAN',pairs,0))
+    warn=N('Warning','表面投射预算',over,'样点与三角面数之积超过 262144，请降低数量或细分。保留源网格。')
+    valid=L('AND',valid,L('NOT',warn.outputs[0]))
+    return p.choose('GEOMETRY',valid,empty,hits,'无图、无命中或超限时回退')
+
+
+
 def construct(g, image_builder):
     p=Graph(g)
     N,V,M,L=p.node,p.vec,p.math,p.logic
@@ -59,7 +147,7 @@ def construct(g, image_builder):
         return s
     socket('几何数据','Geometry',out=True)
     socket('几何数据','Geometry')
-    socket('碎块数量','Int',16,2,512,'体积点源请求数。可用样点不足时按实际有效数生成')
+    socket('碎块数量','Int',16,2,512,'体积为请求点数，表面为基础 UV 区样点数。实际数量取决于覆盖、重叠与合并')
     socket('随机种子','Int',38,0,1000000)
     socket('断缝宽度','Float',0.,0.,100.,'局部长度，断面各退一半。相邻种子过近时以间距的 45% 为上限').subtype='DISTANCE'
     socket('碎块缩放','Float',1.0,0.01,2.0,'平面凸壳绕块中心缩放，凹面和非共面壳绕种子缩放')
@@ -75,6 +163,8 @@ def construct(g, image_builder):
     socket('翻转','Bool',False)
     socket('灰度对比度','Float',1.0,0.05,8)
     socket('减少薄板叠层','Bool',True,desc='仅图片体积点。将周围稀疏且 XY 重合的后续种子后移，优先避免大块水平断面。保留密集区域分层')
+    socket('图片表面采样','Bool',False,desc='开启图片驱动后按外表面 UV 的 0–1 基础区投射。重叠可多次命中，缺 UV 或超限时保留源。外部点源优先')
+    socket('表面深度','Float',.007,0.,100.,'仅图片表面采样。沿面法线随机内偏的局部最大距离，按厚度限制，零也保留极小内偏').subtype='DISTANCE'
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -129,7 +219,21 @@ def construct(g, image_builder):
         valid=N('MergeByDistance','清理重复格心',valid,True,None,.000003).outputs[0]
         delta=N('ShaderNodeCombineXYZ','只移动亮度查询',0,M('DIVIDE',1,grid_steps),0).outputs[0]
         shift_lookup=p.choose('VECTOR',L('AND',ins['灰度偏移一格'],L('NOT',ins['翻转'])),(0,0,0),delta,'平铺亮度偏移')
-        weighted=image_builder(g,valid,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lo,hi,node_x=-2900,node_y=-4500,lookup=shift_lookup)
+        p.at(-4170,-8000)
+        surface=L('AND',ins['图片表面采样'],L('AND',ins['图片驱动'],L('NOT',ins['外部点源'])),'独立图片表面模式')
+        resolution=M('MULTIPLY',grid_steps,10,'每轴十倍精度的基础 UV 格')
+        cell=V('FLOOR',V('SCALE',values,resolution),label='样点 UV 格')
+        mid=V('SCALE',V('ADD',cell,(.5,.5,0)),M('DIVIDE',1,resolution),'UV 格心')
+        p.at(-3890,-8000)
+        flat_uv=V('MULTIPLY',mid,(1.,1.,0.),'基础 UV 平面')
+        uv_pts=N('MeshToPoints','候选 UV',line.outputs[0],True,flat_uv,.00001,mode='VERTICES').outputs[0]
+        uv_pts=N('MergeByDistance','合并重复 UV 样本',uv_pts,True,None,.000003).outputs[0]
+        cloud=p.choose('GEOMETRY',surface,valid,uv_pts,'体积或表面候选')
+        p.at(-3610,-8000)
+        lower=p.choose('VECTOR',surface,lo,(0.,0.,0.),'基础 UV 下界')
+        upper=p.choose('VECTOR',surface,hi,(1.,1.,1.),'基础 UV 上界')
+        offset=p.choose('VECTOR',surface,shift_lookup,(0.,0.,0.),'行偏移仅用于体积')
+        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset)
         # Sparse XY columns can otherwise split a large patch along its thickness.
         # Leave dense columns, full volumes and explicit point sources untouched.
         p.at(-2450,-2660)
@@ -157,11 +261,15 @@ def construct(g, image_builder):
         later=L('AND',repeat,isolated,'仅推迟稀疏区的重复列')
         priority=M('ADD',idx,M('MULTIPLY',trials,later),'候补仍按原次序')
         ranked=N('SortElements','延后孤立叠层，点不足时仍可补回',weighted,True,0,priority,domain='POINT').outputs[0]
-        weighted=p.choose('GEOMETRY',optimize,weighted,ranked,'薄板防止大片分层')
+        weighted=p.choose('GEOMETRY',L('AND',optimize,L('NOT',surface)),weighted,ranked,'薄板防止大片分层')
         p.at(-2900,-1350)
         valid=p.choose('GEOMETRY',ins['图片驱动'],valid,weighted,'按图像灰度分布')
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
+    if image_builder:
+        mapped=_surface_hits(p,base,seeds,ins,scale,pos,idx)
+        p.at(-2560,-340)
+        seeds=p.choose('GEOMETRY',surface,seeds,mapped,'使用图片表面点')
     seeds=N('MergeByDistance','移除重合种子',seeds,True,None,.00001).outputs[0]
     size=N('AttributeDomainSize','有效种子数',seeds,component='POINTCLOUD').outputs['Point Count']
     more=M('GREATER_THAN',size,1,'至少两点')
@@ -186,6 +294,80 @@ def construct(g, image_builder):
     p.at(-2710,1700)
     larger=N('SetPosition','放大包围盒用于凹面裁切',bounds.outputs[0],True,V('SCALE',pos,1.03)).outputs[0]
     hull_source=p.choose('GEOMETRY',good,larger,base,'凸体用原始切面，凹体用包围盒')
+    # Solve the dual at the unmodified volume pole on the old branch.
+    # Zero-gap surface cells share one pool of corners. Different cells can
+    # recover different corners of the same almost-coplanar hull facet.
+    def polar(index, surface_pass=False):
+        def place(x,y=0):
+            p.at(x,y-11900 if surface_pass else y)
+        origin=N('SampleIndex','当前种子坐标',seeds,pos,index,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        place(-1690)
+        d=V('SUBTRACT',pos,origin,'种子相对坐标')
+        sq=V('DOT_PRODUCT',d,d,'间距平方')
+        nearest_sq=N('AttributeStatistic','相邻点最短距离平方',seeds,M('GREATER_THAN',sq,1e-12),sq,data_type='FLOAT',domain='POINT').outputs['Min']
+        place(-1900,-1790)
+        radius=M('MULTIPLY',M('SQRT',nearest_sq),.23,'安全内移范围')
+        if not surface_pass:
+            along=V('SUBTRACT',centroid,origin,'朝向内部')
+            step=M('MINIMUM',V('LENGTH',along),radius,'不越过相邻切面')
+            place(-1620,-1790)
+            shift=V('SCALE',V('NORMALIZE',along),step,'数值基点偏移')
+        else:
+            place(-1840,-3200)
+            normal=N('SampleNearestSurface','最近外壁法线',base,norm,None,origin,data_type='FLOAT_VECTOR').outputs[0]
+            down=V('SCALE',normal,-1.,'沿法线朝内')
+            wall=N('Raycast','向内量取厚度',base,None,None,origin,down,3.)
+            cap=M('MINIMUM',radius,M('MULTIPLY',wall.outputs['Hit Distance'],.45))
+            shift=V('SCALE',down,cap,'浅表种子基点内移')
+        pole=V('ADD',origin,shift,'稳定的内部基点')
+        place(-1330,-1740)
+        width=M('MULTIPLY',ins['断缝宽度'],scale,'归一化缝宽')
+        length=M('SQRT',sq,label='种子间距')
+        limited=M('MINIMUM',width,M('MULTIPLY',length,.45),'防止短边翻折')
+        place(-1070,-1740)
+        retreat=M('SUBTRACT',sq,M('MULTIPLY',limited,length),'平行内退')
+        den=M('SUBTRACT',retreat,M('MULTIPLY',2,V('DOT_PRODUCT',d,shift)),'切面相对新基点')
+        mid=V('SCALE',d,M('DIVIDE',2,den,'中垂面倒距'),'种子中垂面')
+        place(-1410)
+        plane=V('DOT_PRODUCT',V('SUBTRACT',pos,pole),norm,'外壳支撑面距离')
+        outer=V('SCALE',norm,M('DIVIDE',1,plane,'平面倒距'),'外表面法向约束')
+        place(-1150)
+        shell=N('MeshToPoints','外壳约束 · 凸体',hull_source,True,outer,.00001,mode='FACES').outputs[0]
+        other=N('SeparateGeometry','排除种子自身',seeds,M('GREATER_THAN',sq,1e-12,'非零距离'),domain='POINT').outputs[0]
+        # The field is evaluated on positions, independent of reindexing here.
+        other=N('SetPosition','内切面约束',other,True,mid).outputs[0]
+        place(-850)
+        planes=p.join(shell,other,'外表面和内切面')
+        place(-830,-1720)
+        extents=N('BoundBox','按轴平衡对偶约束',planes)
+        extent=V('MAXIMUM',V('ABSOLUTE',extents.outputs['Min']),V('ABSOLUTE',extents.outputs['Max']),'各轴最大约束')
+        balanced=N('SetPosition','消除薄板长宽比偏差',planes,True,V('DIVIDE',pos,extent)).outputs[0]
+        place(-830,30)
+        dual=N('ConvexHull','有效平面 · 对偶凸包',balanced).outputs[0]
+        dist=V('DOT_PRODUCT',pos,norm,'面到对偶原点的距离')
+        place(-570)
+        target=V('ADD',pole,V('DIVIDE',V('SCALE',norm,M('DIVIDE',1,dist,'反解交点距离'),'切面交点偏移'),extent,'恢复各轴尺度'),'恢复交点坐标')
+        target=p.choose('VECTOR',good,target,V('MINIMUM',hi,V('MAXIMUM',lo,target)),'限制浮点交点到源包围盒')
+        vertices=N('MeshToPoints','由对偶面生成交点',dual,True,target,.00001,mode='FACES').outputs[0]
+        return origin,vertices
+
+    if image_builder:
+        p.at(-2420,-11900)
+        gather=N('ForeachGeometryElementInput','遍历表面点')
+        p.at(-280,-11900)
+        collected=N('ForeachGeometryElementOutput','汇集所有交点')
+        gather.pair_with_output(collected)
+        collected.domain='POINT'
+        wire(g,seeds,gather.inputs['Geometry'])
+        _,corners=polar(gather.outputs['Index'],True)
+        wire(g,corners,collected.inputs['Generation_0'])
+        p.at(20,-11900)
+        outer_pts=N('MeshToPoints','加入原壳顶点',hull_source,True,pos,.00001,mode='VERTICES').outputs[0]
+        pool=p.join(collected.outputs['Generation_0'],outer_pts,'相邻单元共享候选顶点')
+        nearest=N('SampleNearest','共享角点最近种子',seeds,pos,domain='POINT').outputs[0]
+        owner=N('SampleIndex','最近种子位置',seeds,pos,nearest,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        pool=p.attr(pool,'FLOAT','_xl_cell_dist',V('DISTANCE',pos,owner),domain='POINT')
+        shared=L('AND',surface,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0)),'表面无间隙时共用交点')
     p.at(-2200)
     start=N('ForeachGeometryElementInput','逐点计算切面')
     p.at(3320)
@@ -195,47 +377,16 @@ def construct(g, image_builder):
     wire(g,seeds,start.inputs['Geometry'])
     p.at(-1950)
     index=start.outputs['Index']
-    origin=N('SampleIndex','当前种子坐标',seeds,pos,index,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
-    p.at(-1690)
-    d=V('SUBTRACT',pos,origin,'种子相对坐标')
-    sq=V('DOT_PRODUCT',d,d,'间距平方')
-    nearest_sq=N('AttributeStatistic','相邻点最短距离平方',seeds,M('GREATER_THAN',sq,1e-12),sq,data_type='FLOAT',domain='POINT').outputs['Min']
-    p.at(-1900,-1790)
-    radius=M('MULTIPLY',M('SQRT',nearest_sq),.23,'安全内移范围')
-    along=V('SUBTRACT',centroid,origin,'朝向内部')
-    step=M('MINIMUM',V('LENGTH',along),radius,'不越过相邻切面')
-    p.at(-1620,-1790)
-    shift=V('SCALE',V('NORMALIZE',along),step,'数值基点偏移')
-    pole=V('ADD',origin,shift,'稳定的内部基点')
-    p.at(-1330,-1740)
-    width=M('MULTIPLY',ins['断缝宽度'],scale,'归一化缝宽')
-    length=M('SQRT',sq,label='种子间距')
-    limited=M('MINIMUM',width,M('MULTIPLY',length,.45),'防止短边翻折')
-    p.at(-1070,-1740)
-    retreat=M('SUBTRACT',sq,M('MULTIPLY',limited,length),'平行内退')
-    den=M('SUBTRACT',retreat,M('MULTIPLY',2,V('DOT_PRODUCT',d,shift)),'切面相对新基点')
-    mid=V('SCALE',d,M('DIVIDE',2,den,'中垂面倒距'),'种子中垂面')
-    p.at(-1410)
-    plane=V('DOT_PRODUCT',V('SUBTRACT',pos,pole),norm,'外壳支撑面距离')
-    outer=V('SCALE',norm,M('DIVIDE',1,plane,'平面倒距'),'外表面法向约束')
-    p.at(-1150)
-    shell=N('MeshToPoints','外壳约束 · 凸体',hull_source,True,outer,.00001,mode='FACES').outputs[0]
-    other=N('SeparateGeometry','排除种子自身',seeds,M('GREATER_THAN',sq,1e-12,'非零距离'),domain='POINT').outputs[0]
-    # The field is evaluated on positions, independent of reindexing here.
-    other=N('SetPosition','内切面约束',other,True,mid).outputs[0]
-    p.at(-850)
-    planes=p.join(shell,other,'外表面和内切面')
-    p.at(-830,-1720)
-    extents=N('BoundBox','按轴平衡对偶约束',planes)
-    extent=V('MAXIMUM',V('ABSOLUTE',extents.outputs['Min']),V('ABSOLUTE',extents.outputs['Max']),'各轴最大约束')
-    balanced=N('SetPosition','消除薄板长宽比偏差',planes,True,V('DIVIDE',pos,extent)).outputs[0]
-    p.at(-830,30)
-    dual=N('ConvexHull','有效平面 · 对偶凸包',balanced).outputs[0]
-    dist=V('DOT_PRODUCT',pos,norm,'面到对偶原点的距离')
-    p.at(-570)
-    target=V('ADD',pole,V('DIVIDE',V('SCALE',norm,M('DIVIDE',1,dist,'反解交点距离'),'切面交点偏移'),extent,'恢复各轴尺度'),'恢复交点坐标')
-    target=p.choose('VECTOR',good,target,V('MINIMUM',hi,V('MAXIMUM',lo,target)),'限制浮点交点到源包围盒')
-    vertices=N('MeshToPoints','由对偶面生成交点',dual,True,target,.00001,mode='FACES').outputs[0]
+    origin,vertices=polar(index)
+    if image_builder:
+        p.at(-440,-3300)
+        shortest=N('InputNamedAttribute','共享角点最近距离','_xl_cell_dist',data_type='FLOAT').outputs[0]
+        excess=M('SUBTRACT',V('DISTANCE',pos,origin),shortest)
+        matches=M('LESS_THAN',excess,.000002,'保留本单元与共边交点')
+        selected=N('SeparateGeometry','分配共用角点',pool,matches,domain='POINT').outputs[0]
+        selected=N('RemoveAttribute','移除临时距离',selected,None,'_xl_cell_dist').outputs[0]
+        vertices=p.choose('GEOMETRY',shared,vertices,selected,'零间隙表面共享角点')
+
     p.at(-280)
     unique=N('MergeByDistance','消除共面重复交点',vertices,True,None,.000003).outputs[0]
     cell=N('ConvexHull','硬边封闭碎块',unique).outputs[0]
@@ -343,7 +494,7 @@ def construct(g, image_builder):
     result=p.choose('GEOMETRY',limit.outputs[0],result,source,'高密度保护')
     result=p.choose('GEOMETRY',good,cr,result,'按上游形状实时选择算法')
     p.at(6830)
-    insufficient=N('Warning','点源提示',L('NOT',more),'有效点不足两个，请检查点源、图片亮度及采样精度。已显示上游几何。')
+    insufficient=N('Warning','点源提示',L('NOT',more),'有效点不足两个，请检查点源、图片亮度、UV 覆盖及采样精度。已显示上游几何。')
     result=p.choose('GEOMETRY',insufficient.outputs[0],result,source,'点数不足时保留源几何')
     invalid=N('Warning','网格提示',closed,'需要封闭网格。检测到开放边，已保留源几何。')
     result=p.choose('GEOMETRY',invalid.outputs[0],result,source,'开放网格保留源几何')
@@ -354,7 +505,9 @@ def construct(g, image_builder):
             n.label=''
     g.description='纯几何节点动态破碎。封闭网格，支持图片、外部点源与可动画的推开。切面属性 xl_inner，分片属性 xl_piece_id。'
     g.is_modifier=True
+    # GN104 is the public shelf's compatibility key. Old groups stay intact.
     g['xl_live_fracture_revision']=REV
+    g['xl_surface_sampling_revision']='GN105'
     return g
 
 def build():
