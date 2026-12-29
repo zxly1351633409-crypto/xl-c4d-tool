@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 import json
+import tempfile
+import time
 import os
 from pathlib import Path
 
@@ -128,12 +130,19 @@ class XLRT_Properties(bpy.types.PropertyGroup):
     )
     transfer_mode: bpy.props.EnumProperty(
         name="输出属性",
-        description="几何优先保留旧重拓扑行为，不保留 UV 和逐面材质",
+        description="默认仅生成几何。其他模式按分区匹配材质并近似重投已有 UV，归属不明时取消",
         items=(
             ("GEOMETRY", "几何优先（旧行为）", "重建网格；UV 和逐面材质不保留"),
-
+            ("CHART", "按分区保留材质与 UV（近似）", "以全部 UV 缝和材质边界引导，逐角近似插值，边界不匹配时取消"),
+            ("REFINE", "源面约束（细节保护）", "以原边为引导，保护 UV 折叠线和高曲率细节，通常会增面"),
+            ("PARTS", "相交部件隔离（保留原接触）", "仅重构唯一主件，保留原有交叠和独立部件，不焊接"),
+            ("POLISH", "分区保形与边流优化", "锁定缝线与材质边界，改善局部面角和体积后重新验证"),
         ),
         default="GEOMETRY",
+    )
+    chart_distance: bpy.props.FloatProperty(
+        name="分区投射上限", description="求解坐标中的采样距离和边界弦偏差上限，薄壁应小于层间距",
+        default=0.02, min=0.000003, max=1000.0, precision=6,
     )
     transfer_distance: bpy.props.FloatProperty(
         name="来源距离上限",
@@ -182,24 +191,52 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
         return obj is not None and obj.type == "MESH" and context.mode == "OBJECT"
 
     def execute(self, context):
+        return self._solve(context)
+
+    def _solve(self, context, *, part_input=False):
         props = context.scene.xlrt_props
         obj = context.active_object
         if obj is None or obj.type != "MESH" or not obj.data.polygons:
             self.report({"ERROR"}, "请选择一个包含面的网格对象")
             return {"CANCELLED"}
 
-
+        if props.transfer_mode == "PARTS":
+            from . import parts
+            return parts.run(self,context)
+        if props.transfer_mode not in {"GEOMETRY", "CHART", "REFINE", "POLISH"}:
+            self.report({"ERROR"}, "输出模式无效，已取消")
+            return {"CANCELLED"}
+        refined = props.transfer_mode == "REFINE"
+        polish = props.transfer_mode == "POLISH"
+        chart = props.transfer_mode in {"CHART","REFINE","POLISH"}
+        if refined or polish:
+            from . import refine
+        if chart and (props.use_cache or props.symmetry_x or props.symmetry_y or props.symmetry_z):
+            self.report({"ERROR"}, "分区投射需要关闭缓存和对称")
+            return {"CANCELLED"}
+        if chart:
+            from . import charts
         sharp_degrees = math.degrees(props.sharp_angle)
         mesh_path = os.path.join(bpy.app.tempdir, f"XL_{_safe_mesh_name(obj.name)}.obj")
-        engine = Quadwild(mesh_path)
+        final_obj = final_mesh = workspace = None
+        selected_before = list(context.selected_objects)
+        was_hidden = obj.hide_get()
+        success = False
+        smooth = props.smoothing and not chart
+        guide = props.detect_sharp or chart
         bm = None
         evaluated_obj = None
         try:
+            if chart:
+                workspace = tempfile.TemporaryDirectory(prefix="xlchart_", dir=bpy.app.tempdir)
+                mesh_path = os.path.join(workspace.name, "chart.obj")
+            engine = Quadwild(mesh_path)
             if not props.use_cache:
                 if props.apply_modifiers:
                     depsgraph = context.evaluated_depsgraph_get()
                     evaluated_obj = obj.evaluated_get(depsgraph)
-                    evaluated_mesh = evaluated_obj.to_mesh()
+                    evaluated_mesh = (evaluated_obj.to_mesh(preserve_all_data_layers=True, depsgraph=depsgraph)
+                                      if chart else evaluated_obj.to_mesh())
                     transform_obj = evaluated_obj
                 else:
                     evaluated_mesh = obj.data
@@ -212,7 +249,28 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 else:
                     rot = transform_obj.rotation_euler
                 matrix = mathutils.Matrix.LocRotScale(None, rot, transform_obj.scale)
+                if chart:
+                    matrix = transform_obj.matrix_world.to_3x3().to_4x4()
+                    location = transform_obj.matrix_world.translation.copy()
+                    if matrix.determinant() <= 0:
+                        raise ValueError("分区模式不支持负向或退化变换")
+                    slots = [s.material for s in transform_obj.material_slots]
+                    if any(m is None for m in slots) or any(f.material_index >= max(1,len(slots)) for f in evaluated_mesh.polygons):
+                        raise ValueError("空槽或无效材质索引")
+                    source_positions = [matrix @ v.co for v in evaluated_mesh.vertices]
+                    info = charts.boundaries(evaluated_mesh)
+                    source_tree = charts.preflight(evaluated_mesh, source_positions, info)
+                    bm.verts.index_update()
+                    features = charts.pin_ends(info, source_positions)
+                    if refined:
+                        bm.normal_update()
+                        refinement = refine.augment(evaluated_mesh,features,info)
+                    for edge in bm.edges:
+                        if charts.edge_key(*(v.index for v in edge.verts)) in features:
+                            edge.smooth = False
                 bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
+                if chart:
+                    bm.normal_update()
 
                 if props.symmetry_x or props.symmetry_y or props.symmetry_z:
                     bisect.bisect_on_axes(bm, props.symmetry_x, props.symmetry_y, props.symmetry_z)
@@ -242,16 +300,18 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 bm.faces.index_update()
                 bm.normal_update()
                 exporter.export_mesh(bm, mesh_path)
-                if props.detect_sharp:
+                if guide:
                     exporter.export_sharp_features(bm, engine.sharp_path, sharp_degrees)
 
-                engine.remeshAndField(props.preprocess, props.detect_sharp, sharp_degrees)
+                engine.remeshAndField(props.preprocess and not chart, guide, sharp_degrees)
                 if not engine.trace():
                     raise QWException("方向场路径追踪失败")
 
             def solve(scale):
+                if chart and os.path.isfile(final_path):
+                    os.remove(final_path)
                 result_code = engine.quadrangulate(
-                props.smoothing,
+                smooth,
                 scale,
                 0,
                 0.005,
@@ -278,10 +338,18 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
 
                 if result_code < 0:
                     raise QWException(f"四边化求解返回错误码 {result_code}")
-            final_path = engine.output_smoothed_path if props.smoothing else engine.output_path
+            final_path = engine.output_smoothed_path if smooth else engine.output_path
             used_scale = float(props.density)
             baseline_faces = 0
             attempts = []
+            rejected = []
+            if chart:
+                def project_candidate(mesh):
+                    for mat in slots:
+                        mesh.materials.append(mat.original)
+                    return charts.transport(evaluated_mesh, mesh, source_positions,
+                                            props.chart_distance, info, source_tree)
+
             if props.density_mode == "TARGET":
                 trial_meshes = []
                 try:
@@ -312,28 +380,61 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                         if any(abs(math.log(next_scale / previous)) < 1e-10 for previous, _ in attempts):
                             break
                         scale = next_scale
-                    best = min(range(len(attempts)), key=lambda index: abs(attempts[index][1] - props.target_faces))
-                    used_scale = attempts[best][0]
-                    final_mesh = trial_meshes[best]
+                    # Counts alone cannot establish that a result preserves UV islands.
+                    # Try only the existing solves, without increasing the four-solve budget.
+                    ranked = sorted(range(len(attempts)), key=lambda i: abs(attempts[i][1] - props.target_faces))
+                    if chart:
+                        started = time.perf_counter()
+                    for best in ranked:
+                        if chart:
+                            try:
+                                report = project_candidate(trial_meshes[best])
+                            except ValueError as exc:
+                                rejected.append(dict(attempt=best+1, faces=attempts[best][1], reason=str(exc)))
+                                continue
+                        used_scale = attempts[best][0]
+                        final_mesh = trial_meshes[best]
+                        break
+                    if final_mesh is None:
+                        raise ValueError(f"所有候选的分区检查均失败，原件已保留。{rejected[0]['reason']}")
+                finally:
                     for mesh_trial in trial_meshes:
                         if mesh_trial is not final_mesh:
                             bpy.data.meshes.remove(mesh_trial)
-                    trial_meshes = []
-                finally:
-                    for mesh_trial in trial_meshes:
-                        bpy.data.meshes.remove(mesh_trial)
             else:
                 solve(used_scale)
                 final_mesh = importer.import_mesh(final_path)
+                if chart:
+                    started = time.perf_counter()
+                    report = project_candidate(final_mesh)
+            if chart:
+                # The temporary PARTS solve must keep its exact belt anchors.
+                # Its local repair runs once, after the protected strip is rebuilt.
+                if polish or (refined and not part_input):
+                    better, validated, log = refine.improve(
+                        evaluated_mesh, final_mesh, source_positions, props.chart_distance, info,
+                        source_tree, adjust_volume=polish, repair_guard=set() if refined else None)
+                    if better is not final_mesh:
+                        bpy.data.meshes.remove(final_mesh)
+                        final_mesh = better
+                        report = validated
+                    report["shape"] = log
+                if refined:
+                    report["refine"] = refinement
+                report["mode"] = props.transfer_mode
+                report["rejected"] = rejected
+                report["transfer_seconds"] = time.perf_counter() - started
             final_mesh.name = f"{obj.data.name}_{props.output_suffix}"
-            if props.smoothing:
+            if smooth:
                 for polygon in final_mesh.polygons:
                     polygon.use_smooth = True
             final_obj = bpy.data.objects.new(f"{obj.name}_{props.output_suffix}", final_mesh)
             target_collections = list(obj.users_collection) or [context.collection]
             for collection in target_collections:
                 collection.objects.link(final_obj)
-            final_obj.location = obj.location
+            final_obj.location = location if chart else obj.location
+            if chart:
+                final_obj["xl_chart_transfer"] = json.dumps(report, ensure_ascii=False)
             if props.density_mode == "TARGET":
                 final_obj["xl_target_faces_requested"] = props.target_faces
                 final_obj["xl_target_baseline_faces"] = baseline_faces
@@ -342,7 +443,7 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 final_obj["xl_target_attempts"] = json.dumps(attempts)
                 final_obj["xl_target_relative_error"] = abs(len(final_mesh.polygons) - props.target_faces) / props.target_faces
 
-            for slot in obj.material_slots:
+            for slot in (() if chart else obj.material_slots):
                 if slot.material is not None:
                     final_mesh.materials.append(slot.material)
 
@@ -361,9 +462,20 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
             if props.hide_original:
                 obj.hide_set(True)
 
+            if part_input:
+                success = True
+                return {"FINISHED"}
             counts = _count_faces(final_mesh)
             if props.density_mode == "TARGET":
                 self.report({"WARNING"}, f"目标 {props.target_faces} 面，最佳尝试 {len(final_mesh.polygons)} 面，偏差 {100 * abs(len(final_mesh.polygons) - props.target_faces) / props.target_faces:.1f}%")
+            if chart:
+                if rejected:
+                    self.report({"WARNING"}, f"{len(rejected)} 个更接近目标的结果未通过分区检查，已选用其余合格结果")
+                if report.get("shape", {}).get("skipped") and (polish or report["shape"]["skipped"]!="no improvement"):
+                    self.report({"WARNING"}, "修形未达标，已保留通过检查的分区结果")
+                if report['existing_degenerate_uv_triangles']:
+                    self.report({"WARNING"}, "原有压扁的 UV 区域仍然存在，请检查贴图")
+                self.report({"WARNING"}, f"匹配 {report['regions']} 个分区，{report['uv_layers']} 层 UV，{len(slots)} 个材质槽。已有 UV 为近似插值")
             if props.transfer_mode == "GEOMETRY":
                 self.report({"WARNING"}, "几何优先：未恢复 UV 与逐面材质，请使用原对象或自行检查属性")
             self.report(
@@ -371,11 +483,28 @@ class XLRT_OT_quad_remesh(bpy.types.Operator):
                 f"完成：{len(final_mesh.vertices)}点 / {len(final_mesh.polygons)}面，"
                 f"四边面 {counts['quad']}，三角面 {counts['tri']}，N边面 {counts['ngon']}",
             )
+            success = True
             return {"FINISHED"}
-        except (QWException, OSError, RuntimeError, ValueError) as exc:
+        except Exception as exc:
+            if not chart and not isinstance(exc, (QWException, OSError, RuntimeError, ValueError)):
+                raise
             self.report({"ERROR"}, f"四边重拓扑失败：{exc}")
             return {"CANCELLED"}
         finally:
+            if not success:
+                if final_obj is not None:
+                    bpy.data.objects.remove(final_obj, do_unlink=True)
+                    obj.hide_set(was_hidden)
+                    for old in selected_before:
+                        old.select_set(True)
+                    context.view_layer.objects.active = obj
+                if final_mesh is not None and not final_mesh.users:
+                    bpy.data.meshes.remove(final_mesh)
+            if workspace is not None:
+                try:
+                    workspace.cleanup()
+                except OSError:
+                    self.report({"WARNING"}, "临时文件被占用，未能清理本次分区缓存")
             if bm is not None:
                 bm.free()
             if evaluated_obj is not None:
@@ -390,13 +519,15 @@ def _draw_retopology_settings(layout, props):
     general.label(text="① 质量与输入", icon="MESH_GRID")
     general.prop(props, "quality_preset")
     general.prop(props, "apply_modifiers")
-    general.prop(props, "preprocess")
-    general.prop(props, "smoothing")
+    processing = general.column()
+    processing.enabled = props.transfer_mode not in {"CHART","REFINE","POLISH","PARTS"}
+    processing.prop(props, "preprocess")
+    processing.prop(props, "smoothing")
     general.prop(props, "density_mode")
     general.prop(props, "density")
     if props.density_mode == "TARGET":
         general.prop(props, "target_faces")
-        general.label(text="最多四次求解，返回尝试中的最接近值", icon="INFO")
+        general.label(text="最多四次求解，取通过检查的最接近值", icon="INFO")
     general.label(text="倍率越小，四边面越密；建议先用“快速预览”检查流向", icon="INFO")
 
     sharp = layout.box()
@@ -405,6 +536,7 @@ def _draw_retopology_settings(layout, props):
     if props.detect_sharp:
         sharp.prop(props, "sharp_angle")
     row = sharp.row(align=True)
+    row.enabled = props.transfer_mode == "GEOMETRY" or any((props.symmetry_x,props.symmetry_y,props.symmetry_z))
     row.prop(props, "symmetry_x", toggle=True)
     row.prop(props, "symmetry_y", toggle=True)
     row.prop(props, "symmetry_z", toggle=True)
@@ -413,11 +545,25 @@ def _draw_retopology_settings(layout, props):
     output.label(text="③ 输出", icon="OUTPUT")
     output.prop(props, "hide_original")
     output.prop(props, "transfer_mode")
-    output.label(text="几何优先不保留 UV 和逐面材质", icon="ERROR")
+    if props.transfer_mode in {"CHART","REFINE","POLISH","PARTS"}:
+        if props.transfer_mode == "PARTS":
+            output.label(text="仅重构主件，保留原交叠，交界可能有三角面", icon="ERROR")
+            output.label(text="目标面数仅作用于保护接触面前的主件")
+        if props.transfer_mode == "REFINE":
+            output.label(text="原边参与引导，通常会增加面数", icon="INFO")
+        if props.transfer_mode == "POLISH":
+            output.label(text="修形未通过时保留已验证的分区结果", icon="INFO")
+        output.prop(props, "chart_distance")
+        output.label(text="分区模式自动沿缝引导，跳过预处理和平滑", icon="INFO")
+        output.label(text="已有 UV 近似重投，跨区或薄壁歧义时取消")
+    else:
+        output.label(text="几何优先不保留 UV 和逐面材质", icon="ERROR")
     output.prop(props, "show_advanced", toggle=True)
     if props.show_advanced:
         output.prop(props, "output_suffix")
-        output.prop(props, "use_cache")
+        cache = output.row()
+        cache.enabled = props.transfer_mode == "GEOMETRY" or props.use_cache
+        cache.prop(props, "use_cache")
         output.prop(props, "solver_time")
         output.label(text="仅重算四边化只适用于源网格未改变的再次求解", icon="INFO")
     layout.label(text="一次性工具；生成新对象，不删除原网格", icon="INFO")
@@ -429,7 +575,7 @@ class XLRT_OT_open_dialog(bpy.types.Operator):
     bl_idname = "object.xlrt_open_dialog"
     bl_label = "XL 四边重拓扑"
     bl_description = "打开四边重拓扑设置；确认后运行 QuadWild/QuadPatches"
-    bl_options = {"REGISTER"}
+    bl_options = {"REGISTER", "UNDO"}
 
     @classmethod
     def poll(cls, context):
@@ -447,7 +593,16 @@ class XLRT_OT_open_dialog(bpy.types.Operator):
         _draw_retopology_settings(self.layout, context.scene.xlrt_props)
 
     def execute(self, _context):
-        return bpy.ops.object.xl_quad_remesh()
+        try:
+            return bpy.ops.object.xl_quad_remesh()
+        except RuntimeError as exc:
+            # Blender turns a child operator's ERROR report into a Python
+            # exception. Re-report its message without a second traceback.
+            reason = str(exc).strip().removeprefix("Error: ").strip()
+            if not reason or "\n" in reason:
+                raise
+            self.report({"ERROR"}, reason)
+            return {"CANCELLED"}
 
 
 class XLRT_PT_main(bpy.types.Panel):
