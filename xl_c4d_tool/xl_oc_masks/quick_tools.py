@@ -257,7 +257,7 @@ class XL_OT_color_position(bpy.types.Operator):
         t,n=active(ctx)
         if index(n)!=7:return {'CANCELLED'}
         c=n.inputs.get('坐标');use=n.inputs.get('使用外接坐标')
-        if not c or not use or use.is_linked or c.is_linked:return {'CANCELLED'}
+        if not marble_available(t,n):return {'CANCELLED'}
         saved=remember(t);prior=use.default_value
         try:
             g,_=asset(13)
@@ -270,6 +270,7 @@ class XL_OT_color_position(bpy.types.Operator):
             self.report({'WARNING'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 
+from .marble_projection import XL_OT_marble_projection, available as marble_available
 from .triplanar_rgba import XL_OT_triplanar_rgba
 from .tile_sync import XL_OT_tile_sync, draw_sync
 from .triplanar_normal_clip import XL_OT_triplanar_normal_clip
@@ -277,7 +278,7 @@ from .row_edge import XL_OT_row_edge, draw_row
 from .seam_bump_safe import XL_OT_seam_bump
 from .triplanar_surface import XL_OT_triplanar_surface
 from .corner_normals import XL_OT_corner_normal
-CLASSES=(XL_OT_corner_normal,XL_OT_triplanar_surface,XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync,XL_OT_triplanar_normal_clip,XL_OT_row_edge,XL_OT_seam_bump)
+CLASSES=(XL_OT_marble_projection,XL_OT_corner_normal,XL_OT_triplanar_surface,XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync,XL_OT_triplanar_normal_clip,XL_OT_row_edge,XL_OT_seam_bump)
 
 def draw_tools(lay,ctx):
     t,node=active(ctx)
@@ -304,7 +305,7 @@ def draw_tools(lay,ctx):
         lay.operator('node.xl_triplanar_surface',text='三平面 · 无 UV 法线').black_border=False
         if node.node_tree.get('xl_clip_normal')==1:
             lay.operator('node.xl_triplanar_surface',text='无 UV 法线（保留黑边）').black_border=True
-    if idx not in (*PICKS.keys(),5,7,14):return
+    if idx not in (*PICKS.keys(),5,7,14,17):return
     box=lay.box()
     from . import LABELS
     box.label(text=LABELS[idx],icon='NODETREE')
@@ -334,8 +335,10 @@ def draw_tools(lay,ctx):
         draw_sync(box,node)
         draw_row(box,node)
         box.operator('node.xl_oc_seam_bump',icon='NORMALS_FACE')
-    elif idx==7 and node.inputs.get('坐标') and not node.inputs['坐标'].is_linked:
-        box.operator('node.xl_oc_color_position',icon='COLOR')
+    elif idx in (7,17):
+        if idx==7 and node.inputs.get('坐标') and not node.inputs['坐标'].is_linked:
+            box.operator('node.xl_oc_color_position',icon='COLOR')
+        box.operator('node.xl_marble_projection',text='投影与缩放…',icon='ORIENTATION_GLOBAL')
     elif idx==14:
         for key in ('时间','细节'):
             socket=node.inputs.get(key)
