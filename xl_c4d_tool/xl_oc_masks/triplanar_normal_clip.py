@@ -3,6 +3,63 @@ import bpy
 from .triplanar_rgba import build_rgba, remove_rgba
 
 
+def _hard_output(group, out, result):
+    # For opaque linear CLIP, RGB / coverage restores the clamped edge
+    # texel. Test U and V geometrically, including two-edge corners.
+    link=group.links.new
+    base=out.inputs['颜色'].links[0].from_node
+    def new(kind,x,y):
+        n=group.nodes.new('ShaderNode'+kind)
+        n.location=(x,y)
+        return n
+    mix=new('Group',1860,-1520)
+    from .border_blend import patch_border
+    private=base.node_tree.copy()
+    result['loaded_groups'].insert(-1,private)
+    private.name='XL_黑边法线方向混合'
+    private.use_fake_user=False
+    if private.asset_data:private.asset_clear()
+    patch_border(private)
+    mix.node_tree=private
+    mix.label='黑边法线混合'
+    for key in ('坐标空间','混合角度'):
+        link(base.inputs[key].links[0].from_socket,mix.inputs[key])
+    for i,axis in enumerate('XYZ'):
+        y=-1390-i*580
+        tex=base.inputs['正'+axis+'纹理'].links[0].from_node
+        uv=tex.inputs['Vector'].links[0].from_socket
+        sub=new('VectorMath',420,y)
+        sub.operation='SUBTRACT'
+        sub.inputs[1].default_value=(.5,.5,0)
+        link(uv,sub.inputs[0])
+        ab=new('VectorMath',620,y)
+        ab.operation='ABSOLUTE'
+        link(sub.outputs[0],ab.inputs[0])
+        sep=new('SeparateXYZ',820,y)
+        link(ab.outputs[0],sep.inputs[0])
+        peak=new('Math',1020,y)
+        peak.operation='MAXIMUM'
+        link(sep.outputs[0],peak.inputs[0])
+        link(sep.outputs[1],peak.inputs[1])
+        inside=new('Math',1220,y)
+        inside.operation='LESS_THAN'
+        inside.inputs[1].default_value=.5
+        link(peak.outputs[0],inside.inputs[0])
+        scale=new('Math',1420,y)
+        scale.operation='DIVIDE'
+        link(inside.outputs[0],scale.inputs[0])
+        link(tex.outputs['Alpha'],scale.inputs[1])
+        result=new('VectorMath',1620,y)
+        result.operation='SCALE'
+        link(tex.outputs[0],result.inputs[0])
+        link(scale.outputs[0],result.inputs[3])
+        for sign in '正负':
+            link(result.outputs[0],mix.inputs[sign+axis+'纹理'])
+    group.interface.new_socket(name='黑边法线颜色',in_out='OUTPUT',socket_type='NodeSocketColor')
+    out.location.x=2220
+    link(mix.outputs['颜色'],out.inputs['黑边法线颜色'])
+    group['xl_hard_border']=1
+
 def build_normal_clip(tree, source, asset_loader):
     """Generate a new RGBA instance with an extra encoded normal color, never rewire old nodes."""
     if not source or source.type != 'TEX_IMAGE' or not source.image:
@@ -32,6 +89,7 @@ def build_normal_clip(tree, source, asset_loader):
     try:
         node = result['node']
         group = node.node_tree
+        group['xl_clip_normal'] = 1
         out = next(n for n in group.nodes if n.type == 'GROUP_OUTPUT' and n.is_active_output)
         rgb = out.inputs['颜色'].links[0].from_socket
         coverage = out.inputs['Alpha'].links[0].from_socket
@@ -51,6 +109,7 @@ def build_normal_clip(tree, source, asset_loader):
         group.links.new(rgb, fill.inputs[2])
         group.interface.new_socket(name='法线颜色', in_out='OUTPUT', socket_type='NodeSocketColor')
         group.links.new(fill.outputs[0],out.inputs['法线颜色'])
+        _hard_output(group, out, result)
         node.label = '三平面 · 裁剪法线颜色'
         result.update(output=node.outputs['颜色'],alpha=node.outputs['Alpha'],normal_color=node.outputs['法线颜色'])
         return result

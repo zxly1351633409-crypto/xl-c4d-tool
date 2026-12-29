@@ -29,22 +29,48 @@ def active(ctx):
     return t,n if n and n.select else None
 
 def paired(tri):
-    # Synchronize only an unambiguous six-direction network. Never infer by name.
-    found=set()
+    """Accept three through six samplers only if the entire chain is dedicated."""
+    if not tri or tri.mute or index(tri) != 3:
+        return None
+
+    def incoming(socket):
+        if not socket or not socket.enabled or len(socket.links) != 1:
+            return None
+        edge = socket.links[0]
+        if edge.is_muted or not edge.is_valid or edge.from_node.mute:
+            return None
+        return edge.from_socket
+
+    projections = set()
+    samplers = set()
+    expected_inputs = set()
+    expected_outputs = set()
     for axis in 'XYZ':
         for sign in '正负':
-            socket=tri.inputs.get(sign+axis+'纹理')
-            if not socket or not socket.is_linked:return None
-            im=socket.links[0].from_node
-            if im.type!='TEX_IMAGE' or not im.inputs['Vector'].is_linked:return None
-            if any(l.to_node!=tri for l in im.outputs['Color'].links):return None
-            link=im.inputs['Vector'].links[0]
-            if index(link.from_node)!=8 or link.from_socket.name!=axis+'投影向量':return None
-            found.add(link.from_node)
-    if len(found)!=1:return None
-    projection=next(iter(found))
-    if any(len(o.links)!=1 for o in projection.outputs):return None
-    return projection
+            texture = tri.inputs.get(sign + axis + '纹理')
+            color = incoming(texture)
+            if not color or color.node.type != 'TEX_IMAGE' or color != color.node.outputs.get('Color'):
+                return None
+            image = color.node
+            vector = image.inputs.get('Vector')
+            projected = incoming(vector)
+            if not projected or index(projected.node) != 8 or projected.name != axis + '投影向量':
+                return None
+            samplers.add(image)
+            projections.add(projected.node)
+            expected_inputs.add((projected, vector))
+            expected_outputs.add((color, texture))
+    if len(projections) != 1:
+        return None
+
+    def destinations(nodes):
+        return {(edge.from_socket, edge.to_socket) for node in nodes
+                for socket in node.outputs for edge in socket.links}
+
+    if destinations(projections) != expected_inputs or destinations(samplers) != expected_outputs:
+        return None
+    return next(iter(projections))
+
 
 def choose(t,node):
     for n in t.nodes:
@@ -249,7 +275,9 @@ from .tile_sync import XL_OT_tile_sync, draw_sync
 from .triplanar_normal_clip import XL_OT_triplanar_normal_clip
 from .row_edge import XL_OT_row_edge, draw_row
 from .seam_bump_safe import XL_OT_seam_bump
-CLASSES=(XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync,XL_OT_triplanar_normal_clip,XL_OT_row_edge,XL_OT_seam_bump)
+from .triplanar_surface import XL_OT_triplanar_surface
+from .corner_normals import XL_OT_corner_normal
+CLASSES=(XL_OT_corner_normal,XL_OT_triplanar_surface,XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync,XL_OT_triplanar_normal_clip,XL_OT_row_edge,XL_OT_seam_bump)
 
 def draw_tools(lay,ctx):
     t,node=active(ctx)
@@ -266,7 +294,16 @@ def draw_tools(lay,ctx):
         if node.extension=='CLIP' and node.image.colorspace_settings.is_data:
             box.operator('node.xl_triplanar_normal_clip',text='三平面 · 裁剪法线颜色')
         return
+    if node.type=='GROUP' and node.node_tree and node.node_tree.get('xl_oc_revision') in {'xl-normal-uvless-surface-1','xl-corner-private-v1'} and node.inputs.get('切线法线颜色'):
+        row=lay.row(align=True)
+        row.operator('node.xl_corner_normal',text='启用面角法线').remove=False
+        row.operator('node.xl_corner_normal',text='移除面角法线').remove=True
+        return
     idx=index(node)
+    if idx==3 or (node.type=='GROUP' and node.node_tree and node.node_tree.get('xl_clip_normal')==1):
+        lay.operator('node.xl_triplanar_surface',text='三平面 · 无 UV 法线').black_border=False
+        if node.node_tree.get('xl_clip_normal')==1:
+            lay.operator('node.xl_triplanar_surface',text='无 UV 法线（保留黑边）').black_border=True
     if idx not in (*PICKS.keys(),5,7,14):return
     box=lay.box()
     from . import LABELS
