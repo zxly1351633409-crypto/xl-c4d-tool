@@ -48,7 +48,19 @@ def tree(ctx):
 LABELS+=('曲率 · 单距','大理石 · 漫反射')
 KEYS.extend(['XL_OC_曲率_单距接触','XL_OC_大理石直连漫反射'])
 HELP+=('可选墙角、台阶接触输出。光滑曲面建议沿用原曲率。','仅新增直连漫反射输出，零八度为黑色。保留原大理石、颜色和脉络输出。')
+LABELS += ('噪波坐标',)
+KEYS.append('XL_OC_噪波坐标')
+HELP += ('世界坐标按 OC 三轴偏移、尺度转换，接噪波向量并启用外部向量。',)
+LABELS += ('大理石 · 颜色投影变换',)
+KEYS.append('XL_OC_颜色投影变换')
+HELP += ('将线性 RGB 按 OC 默认旋转顺序和非零尺度转换为大理石外接坐标。接入坐标口并启用「使用外接坐标」，无需再接颜色转 UVW。',)
 def asset(i):
+ if i==19:
+  from .uvw_transform import build
+  return build()
+ if i==18:
+  from .noise_space import build
+  return build()
  if i==16:
   from .contact_live import build
   return build()
@@ -157,9 +169,16 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
   alt=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
   alt.operator('node.xl_cycles_oc_material',text=LABELS[16],icon='MOD_BEVEL').idx=16
   alt.operator('node.xl_cycles_oc_material',text=LABELS[17],icon='MATERIAL').idx=17
+  lay.operator('node.xl_cycles_oc_material',text=LABELS[18],icon='ORIENTATION_GLOBAL').idx=18
+  if tree(context) and quick_index(tree(context).nodes.active) in (7,17):
+   lay.operator('node.xl_cycles_oc_material',text=LABELS[19],icon='ORIENTATION_GLOBAL').idx=19
+  if contact_adaptive.XL_OT_contact_adaptive.poll(context):
+   lay.operator('node.xl_contact_adaptive',icon='NODETREE')
   draw_tools(lay,context)
   if wood_upgrade.XL_OT_wood_optional.poll(context):
    lay.operator('node.xl_wood_optional',text='木丝噪声控制',icon='NODETREE')
+  elif wood_cover.XL_OT_wood_cover.poll(context):
+   lay.operator('node.xl_wood_cover',text='添加木丝覆盖年轮',icon='NODETREE')
   lay.separator()
   lay.label(text='散布 · 实例着色')
   instances=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
@@ -168,10 +187,10 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
   lay.operator("node.xl_instance_attribute", icon='PROPERTIES')
   draw_reference(lay,context)
 from .custom1163 import XL_OT_instance_attribute
-from .quick_tools import CLASSES, draw_tools
+from .quick_tools import CLASSES, draw_tools, index as quick_index
 from .instance_reference_ui import CLASSES as REF_CLASSES, draw_reference
-from . import wood_upgrade
+from . import wood_upgrade, wood_cover, contact_adaptive
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,wood_upgrade.XL_OT_wood_optional,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,wood_upgrade.XL_OT_wood_optional,*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)

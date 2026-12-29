@@ -329,6 +329,175 @@ def _project_source_uv(mesh, face_index, layer_name, point, triangles):
     raise ValueError("UV seam projection outside source face")
 
 
+def _missing_cap_message(sources):
+    """Diagnose only an already failed cap lookup, using original rim edges."""
+    fallback = "concave UV repair would split a continuous UV edge"
+    if not 5 <= len(sources) <= 12:
+        return fallback
+    owners = {}
+    for index, (_, edges, _, _) in enumerate(sources):
+        for edge in edges:
+            owners.setdefault(edge, []).append(index)
+    rim = {}
+    degree = [0] * len(sources)
+    for (a, b), attached in owners.items():
+        if len(attached) == 1:
+            rim.setdefault(a, set()).add(b)
+            rim.setdefault(b, set()).add(a)
+        elif len(attached) == 2:
+            for i in attached:
+                degree[i] += 1
+        else:
+            return fallback
+    if not rim or any(len(neighbours) != 2 for neighbours in rim.values()):
+        return fallback
+    unseen = set(rim)
+    loops = 0
+    while unseen:
+        loops += 1
+        stack = [unseen.pop()]
+        while stack:
+            for neighbour in rim[stack.pop()]:
+                if neighbour in unseen:
+                    unseen.remove(neighbour)
+                    stack.append(neighbour)
+    if loops > 1:
+        return f"选区有 {loops} 条边界环，无法保持连续 UV。请断开环形选区，改选一段连续面带"
+    if max(degree) > 2:
+        return "选区含分叉，无法保持连续 UV。请取消侧支选面，保留一条连续面带"
+    return fallback
+
+
+def _retain_marked_rim(bm, sides, old, marked, coord_key, paths):
+    """Blender copies rim flags onto the cap. Keep one stationary seam."""
+    spokes = {}
+    for edge in {e for side in sides for e in side.edges}:
+        a, b = edge.verts
+        if (a in old) == (b in old):
+            continue
+        rim, cap = (a, b) if a in old else (b, a)
+        if rim in spokes:
+            return
+        spokes[rim] = cap
+    if set(spokes) != old or len(set(spokes.values())) != len(old):
+        return
+    lookup = {coord_key(v.co): v for v in old}
+    if len(lookup) != len(old):
+        return
+    duplicates = []
+    for start, end in marked:
+        a, b = lookup.get(start), lookup.get(end)
+        if a is None or b is None:
+            return
+        outer = bm.edges.get((a, b))
+        inner = bm.edges.get((spokes[a], spokes[b]))
+        if not outer or not outer.seam or not inner or len(inner.link_faces) != 2:
+            return
+        duplicates.append(inner)
+    for edge in duplicates:
+        edge.seam = False
+    # One spoke per original vertex. Reconnect only the marked internal
+    # edge to its original boundary junction, without inferring UV seams.
+    for key in lookup:
+        if key in paths:
+            continue
+        if any(key in pair for pair in marked):
+            cap = spokes[lookup[key]]
+            if sum(e.seam for e in cap.link_edges) == 1:
+                paths.add(key)
+
+
+def _closed_uniform_strip(sources, rim, coord_key):
+    """A single quad cycle with two disjoint rims and parallel cross edges."""
+    n = len(sources)
+    if not 5 <= n <= 32 or len(rim) != 2 * n:
+        return False
+    points = {coord_key(v.co): v.co for v in rim}
+    if len(points) != len(rim):
+        return False
+    owners = {}
+    for i, (face, edges, _, _) in enumerate(sources):
+        if len(face.verts) != 4 or len(edges) != 4:
+            return False
+        for edge in edges:
+            owners.setdefault(edge, []).append(i)
+    boundary = {key: set() for key in points}
+    graph = [set() for _ in sources]
+    cross = {}
+    for (a, b), attached in owners.items():
+        if a == b or a not in points or b not in points:
+            return False
+        if len(attached) == 1:
+            boundary[a].add(b)
+            boundary[b].add(a)
+        elif len(attached) == 2 and a not in cross and b not in cross:
+            cross[a], cross[b] = b, a
+            i, j = attached
+            graph[i].add(j)
+            graph[j].add(i)
+        else:
+            return False
+    if len(cross) != 2*n or any(len(x) != 2 for x in graph + list(boundary.values())):
+        return False
+
+    def component(edges, start):
+        seen, stack = set(), [start]
+        while stack:
+            vertex = stack.pop()
+            if vertex not in seen:
+                seen.add(vertex)
+                stack.extend(edges[vertex] - seen)
+        return seen
+
+    if len(component(graph, 0)) != n:
+        return False
+    start = next(iter(points))
+    first = component(boundary, start)
+    second = component(boundary, cross[start])
+    if len(first) != n or len(second) != n or first & second:
+        return False
+    delta = points[cross[start]] - points[start]
+    if not delta.length:
+        return False
+    return all(cross[k] in second and
+               (points[cross[k]] - points[k] - delta).length <= delta.length * 1e-6
+               for k in first)
+
+
+def _open_quad_strip(sources, minimum=5):
+    """Require a single path, disjoint cross edges and no repeated rim keys."""
+    count = len(sources)
+    if not minimum <= count <= 12:
+        return False
+    owners = {}
+    for i, (face, edges, _, _) in enumerate(sources):
+        if len(edges) != 4 or len(face.verts) != 4:
+            return False
+        for edge in edges:
+            owners.setdefault(edge, []).append(i)
+    graph = [set() for _ in sources]
+    shared = set()
+    for edge, faces in owners.items():
+        if len(faces) == 1:
+            continue
+        if len(faces) != 2 or shared.intersection(edge):
+            return False
+        shared.update(edge)
+        a, b = faces
+        graph[a].add(b)
+        graph[b].add(a)
+    if sorted(map(len, graph)) != [1, 1] + [2] * (count - 2):
+        return False
+    seen = set()
+    todo = [0]
+    while todo:
+        i = todo.pop()
+        if i not in seen:
+            seen.add(i)
+            todo.extend(graph[i] - seen)
+    return len(seen) == count and len(shared) == 2 * (count - 1)
+
+
 def _make_polygon_mesh_once(
     source_mesh,
     offset=0.2,
@@ -382,11 +551,24 @@ def _make_polygon_mesh_once(
         bm = bmesh.new()
         try:
             bm.from_mesh(mesh)
+            # Existing guide wires belong to the source. Track edges by identity, not coordinates.
+            source_edges = set(bm.edges) if subdivisions else set()
+            replaced_side_edges = set()
             owner_layer = None
             owner_name = None
             orientation_by_owner = {}
             if reject_concave_uv and len(bm.loops.layers.uv):
-                owner_layer = bm.faces.layers.int.new("__xl_uv_owner_internal")
+                # BMesh names are scoped by layer type and domain, but
+                # Mesh.attributes resolves across all domains. Never reuse
+                # a user name when reading back or removing this scratch layer.
+                occupied = {attr.name for attr in mesh.attributes}
+                base = "__xl_uv_owner_internal"
+                scratch = base
+                suffix = 0
+                while scratch in occupied:
+                    suffix += 1
+                    scratch = f"{base}_{suffix}"
+                owner_layer = bm.faces.layers.int.new(scratch)
                 owner_name = owner_layer.name
             bm.faces.ensure_lookup_table()
             if owner_layer is not None:
@@ -548,6 +730,11 @@ def _make_polygon_mesh_once(
                         sources.append((face, edgekeys, uvsource, uv_by_vertex))
                     continuous_edges = []
                     seam_edges = []
+                    large_cycle = (
+                        reject_concave_uv and 12 < len(group) <= 32
+                        and not any(face in concave_specs for face in group)
+                        and _closed_uniform_strip(sources, original_vertex_keys, coord_key)
+                    )
                     if reject_concave_uv:
                         edge_owners = {}
                         for fa, edges, uvs, _ in sources:
@@ -573,7 +760,7 @@ def _make_polygon_mesh_once(
                                         if all(
                                             ua[layer_name][key] == ub[layer_name][key] for key in edge
                                         ):
-                                            if len(group) <= 12 or any(
+                                            if large_cycle or len(group) <= 12 or any(
                                                 face in concave_specs for face in group
                                             ):
                                                 continuous_edges.append(
@@ -592,7 +779,7 @@ def _make_polygon_mesh_once(
                                     uv_overlap_tasks.append(task)
                     # Only repair the proven simple case; retain fail-closed handling elsewhere.
                     seam_projectable = bool(seam_edges) and 2 <= len(group) <= 12
-                    if seam_projectable:
+                    if seam_projectable or (large_cycle and seam_edges):
                         for fa, fb, edge, layer_name, uv_scale, original_gaps in seam_edges:
                             for face in group:
                                 spec = orientation_by_owner.setdefault(face[owner_layer], {})
@@ -606,13 +793,13 @@ def _make_polygon_mesh_once(
                                             "source concave UV triangulation is already folded"
                                         )
                                     spec[layer_name] = (kernel, orientation, uvspan)
-                    if len(group) > 12 and continuous_edges:
+                    if len(group) > 12 and continuous_edges and not large_cycle:
                         raise ValueError(
                             "concave UV repair for more than twelve connected faces is unsupported"
                         )
                     # The limited synchronization experiment validates every affected
                     # source face, including a formerly convex neighbour.
-                    if continuous_edges and 2 <= len(group) <= 12:
+                    if continuous_edges and (large_cycle or 2 <= len(group) <= 12):
                         for fa, fb, edge, layer_name, uv_scale in continuous_edges:
                             for face in (fa, fb):
                                 owner = face[owner_layer]
@@ -663,6 +850,35 @@ def _make_polygon_mesh_once(
                     def coord_key(vec):
                         return _coord_key(vec, context)
 
+                    # Continue an explicitly marked path across the new
+                    # bevel only when exactly one selected internal edge
+                    # and one external edge meet at this original vertex.
+                    seam_paths = set()
+                    if 2 <= len(group) <= 32:
+                        selected_caps = set(group)
+                        for vert, original_key in original_vertex_keys.items():
+                            marked = [e for e in vert.link_edges if e.seam]
+                            if len(marked) != 2:
+                                continue
+                            counts = sorted(sum(f in selected_caps for f in e.link_faces)
+                                            for e in marked)
+                            if counts == [0, 2]:
+                                seam_paths.add(original_key)
+                    marked_rim = set()
+                    if 1 <= len(group) <= 32 and (
+                        _closed_uniform_strip(sources, original_vertex_keys, coord_key)
+                        or (len(original_vertex_keys) == 2 * len(group) + 2
+                            and len(set(original_vertex_keys.values())) == len(original_vertex_keys)
+                            and ((len(group) == 1 and len(group[0].verts) == 4)
+                                 or _open_quad_strip(sources, minimum=2)))
+                    ):
+                        selected_caps = set(group)
+                        marked_rim = {
+                            tuple(sorted(original_vertex_keys[v] for v in edge.verts))
+                            for face in group for edge in face.edges
+                            if edge.seam and len(edge.link_faces) in (1, 2)
+                            and sum(f in selected_caps for f in edge.link_faces) == 1
+                        }
                     if len(group) == 1:
                         face = group[0]
                         normal = face.normal.copy().normalized()
@@ -691,14 +907,26 @@ def _make_polygon_mesh_once(
                         # Inset may retain the source BMVert on the cap and
                         # duplicate it on the stationary outer rim. Recover
                         # only unambiguous rim keys, never nearest neighbours.
-                        if continuous_edges and (
+                        # A two-quad pair may be continuous on one map and
+                        # split on another. Recover rim identity only, never
+                        # merge or average the two sides of a UV seam.
+                        split_pair = (
+                            len(group) == 2 and bool(seam_edges)
+                            and len(old) == 6
+                            and all(len(face.verts) == 4 and face not in concave_specs
+                                    for face in group)
+                            and len({edge for _, _, edge, *_ in continuous_edges + seam_edges}) == 1
+                        )
+                        if split_pair or (continuous_edges and (
                             (len(group) == 2 and not seam_edges)
+                            or _closed_uniform_strip(sources, old, coord_key)
+                            or (len(old) == 2 * len(group) + 2 and _open_quad_strip(sources))
                             or (3 <= len(group) <= 4
                                 and all(len(face.verts) == 4 for face in group)
                                 and len(old) == 2 * len(group) + 2
                                 and len({edge for _, _, edge, *_ in continuous_edges + seam_edges})
                                 == len(group) - 1)
-                        ):
+                        )):
                             keys = set(original_vertex_keys.values())
                             rim_keys = {v: coord_key(v.co) for v in old}
                             if (len(keys) == len(original_vertex_keys)
@@ -782,9 +1010,7 @@ def _make_polygon_mesh_once(
                                 component.sort(key=lambda face: face[owner_layer])
                                 loops = {face: original_cap_loops(face).get(key) for face in component}
                                 if any(loop is None for loop in loops.values()):
-                                    raise ValueError(
-                                        "concave UV repair would split a continuous UV edge"
-                                    )
+                                    raise ValueError(_missing_cap_message(sources))
                                 corrected = [
                                     loops[face][layer].uv.copy()
                                     for face in component
@@ -949,6 +1175,11 @@ def _make_polygon_mesh_once(
                             for key in edge:
                                 if key not in a or key not in b:
                                     raise ValueError("UV seam correspondence unavailable")
+                                if (len(group) == 2 and original_gaps[key] == 0
+                                        and tuple(a[key][layer].uv) != tuple(b[key][layer].uv)):
+                                    raise ValueError(
+                                        f"UV 层 {name} 的接缝端点会分离，请改选单面或先将接缝延伸至另一端"
+                                    )
                                 if (
                                     original_gaps[key] > 0
                                     and math.dist(a[key][layer].uv, b[key][layer].uv)
@@ -995,6 +1226,15 @@ def _make_polygon_mesh_once(
                                     loop[layer].uv = source_uv[layer.name][coord_key(loop.vert.co)]
                                 else:
                                     loop[layer].uv = cap_uv[layer.name][loop.vert]
+                    if marked_rim:
+                        _retain_marked_rim(bm, op["faces"], old, marked_rim, coord_key, seam_paths)
+                    if seam_paths and not subdivisions:
+                        for edge in {e for side in op["faces"] for e in side.edges}:
+                            if (edge.verts[0] in old) == (edge.verts[1] in old):
+                                continue
+                            origin = next(v for v in edge.verts if v in old)
+                            if coord_key(origin.co) in seam_paths:
+                                edge.seam = True
                     if subdivisions:
                         side_edges = {edge for side in op["faces"] for edge in side.edges}
                         spokes = [
@@ -1129,7 +1369,18 @@ def _make_polygon_mesh_once(
                                         uv_by_position[key] = value
                                     layer_values[layer.name] = uv_by_position
                                 uv_restore.append((newface, layer_values, context))
+                            replaced_side_edges.update(e for e in side.edges if e not in source_edges)
                             bm.faces.remove(side)
+                        if seam_paths:
+                            for origin, chain in rings.items():
+                                if coord_key(origin.co) in seam_paths:
+                                    for u, v in zip(chain, chain[1:]):
+                                        bm.edges.get((u, v)).seam = True
+            # Side subdivision replaces the original bridge spans with shorter edges.
+            # Discard a superseded span only after all side faces have been rebuilt.
+            for edge in replaced_side_edges:
+                if edge.is_valid and edge.is_wire:
+                    bm.edges.remove(edge)
             for face, layer_values, context in uv_restore:
                 if not face.is_valid:
                     raise ValueError("UV face changed during subsequent operations")
@@ -1146,7 +1397,8 @@ def _make_polygon_mesh_once(
         mesh.update()
         if owner_layer is not None:
             owner_attr = mesh.attributes.get(owner_name)
-            if owner_attr is None:
+            if (owner_attr is None or owner_attr.domain != "FACE"
+                    or owner_attr.data_type != "INT" or owner_name in occupied):
                 raise ValueError("concave UV ownership attribute unavailable")
             # The repair is accepted only when every output UV triangle has the
             # same nonzero orientation as the original source UV triangles.

@@ -1,6 +1,22 @@
 """Explicit Octane instance-image tools. No Octane dependency or global handlers."""
 import bpy
 from bpy.props import StringProperty
+from pathlib import Path
+
+
+def source_warning(image):
+    if image is None or image.source != 'FILE' or image.packed_file or image.packed_files:
+        return ''
+    path = image.filepath_raw
+    if path.startswith('//') and not (image.library or bpy.data.filepath):
+        return '工程尚未保存，无法核对相对路径'
+    try:
+        if not path or not Path(bpy.path.abspath(path, library=image.library)).is_file():
+            return '外部图片路径不可用，缓存可能仅在本次会话有效'
+    except (OSError, ValueError, RuntimeError):
+        return '无法核对外部图片路径'
+    return ''
+
 
 
 def target(ctx):
@@ -16,6 +32,9 @@ def describe(node):
     im = node.image
     if im is None:
         return '未绑定参考图，可手动补图'
+    warning = source_warning(im)
+    if warning:
+        return f'{im.name} · {warning}，保留原绑定'
     if min(im.size) <= 0:
         return '已绑定但图片不可用，请检查原文件。保留现有绑定'
     return f'{im.name} · {im.size[0]}×{im.size[1]} · {im.colorspace_settings.name}'
@@ -31,6 +50,9 @@ def bind_missing_image(node, image):
         raise ValueError('请选择可编辑的 OC 实例颜色节点')
     if node.image is not None:
         raise ValueError('已有绑定，保留原图')
+    warning = source_warning(image)
+    if warning:
+        raise ValueError(warning)
     if not image or image.source not in {'FILE', 'GENERATED'} or min(image.size) <= 0:
         raise ValueError('请选择可用的静态图片或生成图像')
     try:

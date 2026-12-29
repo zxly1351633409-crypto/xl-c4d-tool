@@ -1,5 +1,6 @@
 """Optional per-instance triangular joint correction for xl_oc_masks."""
 import bpy
+from .animation_copy import isolate_actions, discard_unused
 from .quick_tools import active, index
 
 REV='xl-tiles-sync-2'
@@ -73,14 +74,17 @@ class XL_OT_tile_sync(bpy.types.Operator):
             flag.default_value=True
             return {'FINISHED'}
         g=None
+        created_actions = []
         try:
             g=build_sync_group(old)
+            isolate_actions(old, g, created_actions)
             n.node_tree=g
             n.inputs[KEY].default_value=True
         except Exception as e:
             if g:
                 n.node_tree=old
                 if not g.users:bpy.data.node_groups.remove(g)
+            discard_unused(created_actions)
             self.report({'WARNING'},str(e))
             return {'CANCELLED'}
         return {'FINISHED'}

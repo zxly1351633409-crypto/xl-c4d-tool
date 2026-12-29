@@ -242,7 +242,10 @@ class XL_OT_color_position(bpy.types.Operator):
 
 from .triplanar_rgba import XL_OT_triplanar_rgba
 from .tile_sync import XL_OT_tile_sync, draw_sync
-CLASSES=(XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync)
+from .triplanar_normal_clip import XL_OT_triplanar_normal_clip
+from .row_edge import XL_OT_row_edge, draw_row
+from .seam_bump_safe import XL_OT_seam_bump
+CLASSES=(XL_OT_triplanar_rgba,XL_OT_image_setup,XL_OT_pick_mode,XL_OT_wood_axis,XL_OT_tile_layout,XL_OT_color_position,XL_OT_tile_sync,XL_OT_triplanar_normal_clip,XL_OT_row_edge,XL_OT_seam_bump)
 
 def draw_tools(lay,ctx):
     t,node=active(ctx)
@@ -256,6 +259,8 @@ def draw_tools(lay,ctx):
         row.operator('node.xl_oc_image_setup',text='三平面').kind='TRI'
         row.operator('node.xl_oc_image_setup',text='实例图').kind='INSTANCE'
         box.operator('node.xl_triplanar_rgba',text='三平面贴图（含 Alpha）')
+        if node.extension=='CLIP' and node.image.colorspace_settings.is_data:
+            box.operator('node.xl_triplanar_normal_clip',text='三平面 · 裁剪法线颜色')
         return
     idx=index(node)
     if idx not in (*PICKS.keys(),5,7,14):return
@@ -286,6 +291,8 @@ def draw_tools(lay,ctx):
     elif idx==6:
         box.operator('node.xl_oc_tile_layout',icon='UV')
         draw_sync(box,node)
+        draw_row(box,node)
+        box.operator('node.xl_oc_seam_bump',icon='NORMALS_FACE')
     elif idx==7 and node.inputs.get('坐标') and not node.inputs['坐标'].is_linked:
         box.operator('node.xl_oc_color_position',icon='COLOR')
     elif idx==14:

@@ -1,5 +1,6 @@
 """Optional F3 operator. No change to asset(5), existing groups or menu."""
 import bpy
+from .animation_copy import isolate_actions, discard_unused
 from .quick_tools import active, index
 
 CONTROL = "木丝噪声耦合"
@@ -79,13 +80,16 @@ class XL_OT_wood_optional(bpy.types.Operator):
             return {'CANCELLED'}
         old = node.node_tree
         group = None
+        created_actions = []
         try:
             group = build(old)
+            isolate_actions(old, group, created_actions)
             node.node_tree = group
         except Exception as exc:
             if group:
                 node.node_tree = old
                 bpy.data.node_groups.remove(group)
+            discard_unused(created_actions)
             self.report({'WARNING'}, str(exc))
             return {'CANCELLED'}
         return {'FINISHED'}
