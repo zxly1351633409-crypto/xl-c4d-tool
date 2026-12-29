@@ -174,6 +174,22 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
    lay.operator('node.xl_cycles_oc_material',text=LABELS[19],icon='ORIENTATION_GLOBAL').idx=19
   if contact_adaptive.XL_OT_contact_adaptive.poll(context):
    lay.operator('node.xl_contact_adaptive',icon='NODETREE')
+  if contact_first.XL_OT_contact_first.poll(context):
+   lay.operator('node.xl_contact_first',icon='NODETREE')
+  else:
+   n=tree(context).nodes.active
+   if n and n.select and n.type=='GROUP' and n.node_tree and n.node_tree.get('xl_oc_revision')=='xl-curvature-contact-183':
+    flag=n.inputs.get('仅切面换侧')
+    flip=n.inputs.get('反转法线')
+    if flag and flip and n.outputs.get('切面首击'):
+     box=lay.box()
+     box.label(text='切面首击 · 全部物体',icon='NODETREE')
+     if not flag.is_linked:
+      row=box.row()
+      row.enabled=flip.is_linked or bool(flip.default_value)
+      row.prop(flag,'default_value',text='仅切面换侧')
+     if not flip.is_linked and not flip.default_value:
+      box.label(text='开启反转法线后可换侧')
   draw_tools(lay,context)
   if wood_upgrade.XL_OT_wood_optional.poll(context):
    lay.operator('node.xl_wood_optional',text='木丝噪声控制',icon='NODETREE')
@@ -194,8 +210,8 @@ from .instance_reference_ui import CLASSES as REF_CLASSES, draw_reference
 from .instance_decode import XL_OT_instance_decode, XL_OT_instance_snapshot, draw_decode
 from .instance_sequence import XL_OT_instance_sequence, draw_sequence
 INSTANCE_EXTRA=(XL_OT_instance_decode,XL_OT_instance_snapshot,XL_OT_instance_sequence)
-from . import wood_upgrade, wood_cover, contact_adaptive
+from . import wood_upgrade, wood_cover, contact_adaptive, contact_first
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,contact_first.XL_OT_contact_first,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,contact_first.XL_OT_contact_first,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
