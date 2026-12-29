@@ -64,8 +64,8 @@ def _place_beside(ctx, source, result):
 
 def _bevel(source, settings):
     me = source.data
-    if source.modifiers or any(s.link == "OBJECT" for s in source.material_slots):
-        raise ValueError("请使用无修改器、材质关联到网格数据的物体")
+    if source.modifiers:
+        raise ValueError("请使用无修改器的物体")
     if source.matrix_world.to_3x3().determinant() == 0:
         raise ValueError("物体缩放为零，无法生成有效网格")
     if me.shape_keys:
@@ -110,6 +110,11 @@ def _bevel(source, settings):
         if temp is not None:
             bpy.data.meshes.remove(temp)
     try:
+        if len(mesh.materials) != len(source.material_slots):
+            raise ValueError("材质槽数量不一致，无法安全复制")
+        for index, slot in enumerate(source.material_slots):
+            if slot.link == "OBJECT":
+                mesh.materials[index] = slot.material
         if settings.region == "SELECTED" and mesh.attributes.get(mask) is not None:
             mesh.attributes.remove(mesh.attributes[mask])
         if len(mesh.polygons) == len(me.polygons):

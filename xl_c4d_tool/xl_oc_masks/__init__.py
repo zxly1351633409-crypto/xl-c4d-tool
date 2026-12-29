@@ -1,10 +1,39 @@
-bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,22,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
+bl_info={"name":"XL · Cycles 材质","author":"XL","version":(0,23,0),"blender":(5,2,0),"location":"着色器编辑器 > N > c4d小工具","description":"追加本地 Cycles 原生中文材质组。可与原 XL 工具并用。","category":"Node"}
 import bpy
 from pathlib import Path
 LABELS=('污渍','衰减','曲率','三平面映射','C4D噪波','木纹','砖瓦图案','大理石','投影坐标','实例范围','实例随机','实例颜色','实例图像坐标')
 KEYS=['XL_OC_'+s for s in LABELS]
-HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘，最后一口对照 OC 的接触响应','六方向纹理混合，请配合下方投影坐标','10 种原生近似。脊状模式 5 的八度从 0 到 1 连续增强。','截面年轮与纵向纤维','默认读取 UV，未展开时可启用自动投影。六角按行分色，鱼鳞和三角按缝隙宽度收边。','变化为 0 时，偏移每 2π 循环一次。可输出灰度、颜色和脉络。','无需 UV，图像模式默认尺寸 2。各轴按原面方向投影，翻到背面也保持纹理朝向。')
+HELP=('污渍用于平滑遮罩。颗粒混色按遮挡逐次采样材质，适合接入混色系数。包含对象 2、隔离度 1 可穿过两层自身表面查找外部遮挡。','视角随相机变化。方向 90° 在直角处饱和，方向 180° 保留背面渐变。可接入凹凸法线。','前三口提取凹凸边缘。第四口只作接触对照，不受模式、容差和包含对象控制。','手动连接六向纹理，或选中一张图像纹理后用三平面按钮自动接线','10 种近似。灰度限制在 0 到 1，高动态灰度保留强度放大后超过 1 的值。','默认使用世界坐标。选中后可将木丝转向物体局部 X、Y 或 Z 轴。','默认读取 UV，未展开时可启用自动投影。六角按行分色，鱼鳞和三角按缝隙宽度收边。','变化为 0 时，偏移每 2π 循环一次。可输出灰度、颜色和脉络。','无需 UV，图像模式默认尺寸 2。各轴按原面方向投影，翻到背面也保持纹理朝向。')
 HELP+=('按散布编号生成灰度，超过最大编号后从 0 循环。','同一编号和种子生成相同随机值，重排后保留差异。','自动读取散布点的线性颜色和透明度，缺色时使用回退值。','填写图片像素宽高，接图像纹理的矢量，插值用最近邻，延伸用扩展。')
+LABELS += ('颜色转UVW',)
+KEYS.append('XL_OC_颜色转UVW')
+HELP += ('把线性 RGB 转为 OC 颜色投影坐标 (R, −B, G)，接入大理石的外接坐标。世界坐标无需转换。',)
+LABELS += ('动态噪波',)
+KEYS.append('XL_OC_动态噪波')
+HELP += ('沿 XZ 平面采样原生三维噪波，调整时间或插入关键帧。图案与二维模式不同。',)
+def rgb_to_uvw():
+ for group in bpy.data.node_groups:
+  if group.library is None and group.bl_idname=='ShaderNodeTree' and group.name.split('.')[0]==KEYS[13] and group.get('xl_oc_revision')=='xl-color-uvw-1':
+   return group,False
+ g=bpy.data.node_groups.new(KEYS[13],'ShaderNodeTree')
+ try:
+  g['xl_oc_revision']='xl-color-uvw-1'
+  g.interface.new_socket(name='颜色',in_out='INPUT',socket_type='NodeSocketVector')
+  g.interface.new_socket(name='坐标',in_out='OUTPUT',socket_type='NodeSocketVector')
+  def create(typ,x,y,label=''):
+   n=g.nodes.new(typ);n.location=(x,y);n.label=label;return n
+  a=create('NodeGroupInput',-650,0)
+  b=create('NodeGroupOutput',230,0)
+  sp=create('ShaderNodeSeparateXYZ',-445,0,'拆分线性 RGB')
+  neg=create('ShaderNodeMath',-225,-140,'蓝色取负')
+  neg.operation='MULTIPLY';neg.inputs[1].default_value=-1
+  c=create('ShaderNodeCombineXYZ',0,0,'组合 R、−B、G')
+  for u,v in ((a.outputs[0],sp.inputs[0]),(sp.outputs[0],c.inputs[0]),(sp.outputs[2],neg.inputs[0]),(neg.outputs[0],c.inputs[1]),(sp.outputs[1],c.inputs[2]),(c.outputs[0],b.inputs[0])):
+   g.links.new(u,v)
+  return g,True
+ except Exception:
+  bpy.data.node_groups.remove(g)
+  raise
 def tree(ctx):
  sp=ctx.space_data
  if sp and sp.type=='NODE_EDITOR':
@@ -14,9 +43,13 @@ def tree(ctx):
  mat=getattr(ctx.object,'active_material',None)
  return mat.node_tree if mat and mat.node_tree and mat.node_tree.is_editable else None
 def asset(i):
+ if i==14:
+  from .dynamic_noise import build
+  return build()
+ if i==13:return rgb_to_uvw()
  name=KEYS[i]
  if i in (1,3,4,6,7,8) or i>=9:
-  files={1:('XL_Falloff.blend','oc2027.1-r19'),7:('XL_Marble.blend','xl-marble-1'),8:('XL_Projection.blend','xl-projection-2'),3:('XL_Triplanar.blend','xl-triplanar-2'),4:('XL_Noise.blend','xl-noise-1'),6:('XL_Tiles.blend','xl-tiles-2')}
+  files={1:('XL_Falloff.blend','oc2027.1-r19'),7:('XL_Marble.blend','xl-marble-1'),8:('XL_Projection.blend','xl-projection-2'),3:('XL_Triplanar.blend','xl-triplanar-2'),4:('XL_Noise.blend','xl-noise-abs10-dent-hdr-4'),6:('XL_Tiles.blend','xl-tiles-2')}
   filename,revision=files.get(i,('XL_Instance.blend','xl-instance-1'))
   for group in bpy.data.node_groups:
    if (group.library is None and group.bl_idname=='ShaderNodeTree'
@@ -77,7 +110,7 @@ class NODE_OT_xl_cycles_oc_material(bpy.types.Operator):
     bpy.data.node_groups.remove(self.g)
     for tree in children:
      if tree.users==0:bpy.data.node_groups.remove(tree)
-  context.area.header_text_set(None)
+  if context.area:context.area.header_text_set(None)
  def modal(self,context,event):
   if event.type in {'RIGHTMOUSE','ESC','WINDOW_DEACTIVATE'}:
    self.cancel(context);return {'CANCELLED'}
@@ -101,13 +134,20 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
   # The original OC texture section owns Dirt and Falloff. Keep asset indices stable.
   for i,label in enumerate(LABELS[2:8], start=2):
    grid.operator('node.xl_cycles_oc_material',text=label,icon=icons[i]).idx=i
-  lay.operator('node.xl_cycles_oc_material',text='三平面 · 投影坐标',icon='UV').idx=8
+  coords=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
+  coords.operator('node.xl_cycles_oc_material',text='投影坐标',icon='UV').idx=8
+  coords.operator('node.xl_cycles_oc_material',text='颜色转 UVW',icon='COLOR').idx=13
+  lay.operator('node.xl_cycles_oc_material',text='动态噪波',icon='MOD_NOISE').idx=14
+  draw_tools(lay,context)
   lay.separator()
   lay.label(text='散布 · 实例着色')
   instances=lay.grid_flow(columns=2,row_major=True,even_columns=True,align=True)
   for idx,icon in enumerate(('IPO_LINEAR','RNDCURVE','COLOR','IMAGE_DATA'),start=9):
    instances.operator('node.xl_cycles_oc_material',text=LABELS[idx],icon=icon).idx=idx
+  lay.operator("node.xl_instance_attribute", icon='PROPERTIES')
+from .custom1163 import XL_OT_instance_attribute
+from .quick_tools import CLASSES, draw_tools
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_instance_attribute,*CLASSES,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,*reversed(CLASSES),XL_OT_instance_attribute,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
