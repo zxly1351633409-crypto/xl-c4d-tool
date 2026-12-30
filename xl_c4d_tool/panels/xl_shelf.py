@@ -291,6 +291,16 @@ def quick(layout,context,node=False):
                     if '表面累计抽样' in ports:
                         controls=(*controls,'表面累计抽样')
                         captions['表面累计抽样']='稀疏亮区补采'
+                    if '表面序列抽样' in ports:
+                        controls=(*controls,'表面序列抽样')
+                        linked=(node and m.inputs.get('表面序列抽样') and m.inputs['表面序列抽样'].is_linked)
+                        driven=not node and field_driven(m,ports['表面序列抽样'].identifier)
+                        if not linked and not driven and live_on('表面序列抽样'):
+                            controls=tuple(k for k in controls if k not in ('表面 sRGB 灰度','表面候选基数','表面累计抽样'))
+                            if live_on('稳定重叠深度') or live_on('独立深度种子'):
+                                col.label(text='深度沿用自选设置',icon='INFO')
+                            else:
+                                col.label(text='原像素 sRGB · 按面序分配深度',icon='INFO')
                     if '修复重叠交点' in ports:
                         controls=(*controls,'修复重叠交点')
                     if '独立深度种子' in ports:

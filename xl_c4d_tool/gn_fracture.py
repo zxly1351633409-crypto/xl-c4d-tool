@@ -46,7 +46,83 @@ class Graph:
     def attr(self,geo,kind,name,field,domain='FACE'):
         return self.node('StoreNamedAttribute',name if isinstance(name,str) else '传递外壳 UV',geo,True,name,field,data_type=kind,domain=domain).outputs[0]
 
-def _surface_cdf(p, ins, count, side, idx, pos):
+def _surface_stream(p, seed, count, pos):
+    """Parallel prefix of an affine congruence. Positions hold exact 15+16 bit limbs.
+
+    The first two entries are the seed and warm-up state. Each pass appends
+    one translated copy of the current block, then squares the affine jump.
+    No integer overflow, per-draw loop or precomputed sample data.
+    """
+    N,M=p.node,p.math
+    def I(op,x,y,z=None):
+        return N('FunctionNodeIntegerMath','序列整数运算',x,y,z,operation=op).outputs[0]
+    def split(v):
+        return I('MODULO',v,32768),I('DIVIDE',v,32768)
+    def affine(a,x,b):
+        # (a*x + b) mod 2^31. Each cross-product contains a 15-bit
+        # factor. Reduce separately before summing; high*high only
+        # contributes its parity at bit 30.
+        l,h=a
+        u,v=x
+        t=I('MULTIPLY_ADD',l,u,b[0])
+        c=I('DIVIDE',t,32768)
+        one=I('MODULO',I('MULTIPLY_ADD',h,u,c),65536)
+        two=I('MODULO',I('MULTIPLY_ADD',l,v,b[1]),65536)
+        last=I('MULTIPLY',I('MODULO',h,2),I('MODULO',v,2))
+        top=I('MULTIPLY_ADD',last,32768,I('ADD',one,two))
+        return I('MODULO',t,32768),I('MODULO',top,65536)
+    def combine(q):
+        return N('ShaderNodeCombineXYZ','低十五位与高十六位',*q).outputs[0]
+    def pack(q):
+        return I('MULTIPLY_ADD',q[1],32768,q[0])
+    p.at(-7600,-24000)
+    cloud=N('Points','初始状态',1,combine(split(seed)),.00001).outputs[0]
+    # Four tries per UV sample, plus up to 1024 raw hits and warm-up.
+    amount=M('ADD',M('MULTIPLY',count,4.),1026.)
+    passes=M('CEIL',M('LOGARITHM',amount,2.),label='按需倍增序列')
+    p.at(-7330,-24000)
+    start=N('RepeatInput','分段生成分位序列')
+    p.at(-5450,-24000)
+    end=N('RepeatOutput','分位序列')
+    end.repeat_items.new('INT','倍率')
+    end.repeat_items.new('INT','增量')
+    start.pair_with_output(end)
+    def geom(sockets):
+        return next(t for t in sockets if t.type=='GEOMETRY')
+    wire(p.g,passes,start.inputs['Iterations'])
+    wire(p.g,cloud,geom(start.inputs))
+    for key in ('倍率','增量'):
+        start.inputs[key].default_value=69069
+    p.at(-7060,-24000)
+    a=split(start.outputs['倍率'])
+    b=split(start.outputs['增量'])
+    xy=N('ShaderNodeSeparateXYZ','分段状态',pos).outputs
+    p.at(-6760,-24000)
+    offset=combine(affine(a,(xy['X'],xy['Y']),b))
+    old=geom(start.outputs)
+    added=N('SetPosition','生成下一段',old,True,offset).outputs[0]
+    p.at(-6460,-24000)
+    stride=pack(affine(a,a,(0,0)))
+    p.at(-6160,-24000)
+    bias=pack(affine(a,b,b))
+    p.at(-5830,-24000)
+    wire(p.g,p.join(added,old,'保留前段顺序'),geom(end.inputs))
+    wire(p.g,stride,end.inputs['倍率'])
+    wire(p.g,bias,end.inputs['增量'])
+    return geom(end.outputs)
+
+def _stream_uv(p, stream, pos, index):
+    # Split a 31-bit fraction so the upper 12 bits times a 12-bit
+    # coarse mass are exactly representable in single precision.
+    N,M=p.node,p.math
+    at=M('ADD',index,2.,'跳过种子与预热')
+    raw=N('SampleIndex','按序号读分位',stream,pos,at,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    halves=N('ShaderNodeSeparateXYZ','序列高低位',raw).outputs
+    top=M('FLOOR',M('DIVIDE',halves['Y'],16.))
+    rem=M('ADD',M('MULTIPLY',M('MODULO',halves['Y'],16.),32768.),halves['X'])
+    return M('DIVIDE',top,4096.),M('DIVIDE',rem,2147483648.)
+
+def _surface_cdf(p, ins, count, side, idx, pos, align, stream):
     """Draw from the full base-tile raster. No input-dependent random seed.
 
     The atlas stores inclusive mass within each row. A much smaller second
@@ -89,6 +165,7 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     p.at(-4020,-30100)
     origin=vec(x,y)
     alphas=[]
+    rgb_source=L('OR',align,ins['表面 sRGB 灰度'],'序列按原像素读取灰度')
     def corner(x,y):
         # Encode straight RGB *before* interpolation. The low sRGB segment
         # is a straight line from zero to the continuous branch intersection.
@@ -105,7 +182,7 @@ def _surface_cdf(p, ins, count, side, idx, pos):
         high=V('SUBTRACT',(1.,)*3,V('SCALE',V('SUBTRACT',(1.,)*3,root),1.055))
         encoded=V('MULTIPLY',high,V('DIVIDE',rgb,base),'原像素 sRGB')
         mean=V('DOT_PRODUCT',encoded,(1./3.,)*3,'三通道平均')
-        return p.choose('FLOAT',ins['表面 sRGB 灰度'],linear,mean,'按选项读取像素')
+        return p.choose('FLOAT',rgb_source,linear,mean,'按选项读取像素')
     c=[corner(x,y) for y in range(2) for x in range(2)]
     p.at(-3140,-24000)
     def mix(a,b,k):
@@ -117,7 +194,30 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     w=M('POWER',value,ins['灰度对比度'],'格子权重')
     row=M('FLOOR',M('DIVIDE',idx,side))
     prefix=N('AccumulateField','行内累计',w,row,data_type='FLOAT',domain='POINT')
-    atlas=N('SetPosition','存储每格累计值和权重',grid,True,vec(prefix.outputs['Leading'],w,idx)).outputs[0]
+    # Sum two smaller components to keep faint texels at the far end
+    # of a long row. The old path keeps its exact arithmetic and order.
+    p.at(-7570,-30700)
+    # Each field consumer otherwise re-evaluates four image reads and
+    # their colour conversions. Share one temporary value per grid point
+    # inside this evaluation only. Keep ordinary sampling on its old path.
+    sampled=N('CaptureAttribute','序列格权重只计算一次',grid,domain='POINT')
+    sampled.capture_items.new('FLOAT','格权重')
+    wire(p.g,w,sampled.inputs['格权重'])
+    grid=p.choose('GEOMETRY',align,grid,sampled.outputs[0],'只在序列累计时暂存权重')
+    w=p.choose('FLOAT',align,w,sampled.outputs['格权重'],'读取同一次计算的格权重')
+    coarse=M('DIVIDE',M('FLOOR',M('MULTIPLY',w,4096.)),4096.)
+    def accum(v,group,tag):
+        return N('AccumulateField',tag,v,group,data_type='FLOAT',domain='POINT').outputs['Leading']
+    fine=M('SUBTRACT',w,coarse)
+    # Independent channels of one scan, with unchanged grouping and
+    # addition order. The sum is still reconstructed after the scan.
+    pair=N('AccumulateField','并行累计行内高位与余量',vec(coarse,fine),row,
+           data_type='FLOAT_VECTOR',domain='POINT').outputs['Leading']
+    parts=N('ShaderNodeSeparateXYZ','行内两项累计',pair).outputs
+    sums=M('ADD',parts['X'],parts['Y'])
+    active=p.choose('FLOAT',align,prefix.outputs['Leading'],sums,'分段累计只用于表面序列')
+    p.at(-2870,-25200)
+    atlas=N('SetPosition','存储每格累计值和权重',grid,True,vec(active,w,idx)).outputs[0]
     axes=N('ShaderNodeSeparateXYZ','查询位置和累计量',pos).outputs
     p.at(-2570,-24000)
     rows=N('Points','行索引',side,(0.,0.,0.),.00001).outputs[0]
@@ -134,6 +234,26 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     q=M('MULTIPLY',M('MAXIMUM',draw,1.e-7),total,'选择累计位置')
     last=M('SUBTRACT',size,1.)
     queries=N('Points','重复格候补',M('MULTIPLY',count,4.),(0.,0.,0.),.00001).outputs[0]
+    # Row offsets and query targets also stay split until subtraction.
+    p.at(-7200,-30700)
+    padded=N('Points','行首与末尾哨兵',M('ADD',side,1.),(0.,0.,0.),.00001).outputs[0]
+    prev=lookup(atlas,axes['X'],M('SUBTRACT',M('MULTIPLY',idx,side),1.))
+    whole=M('FLOOR',prev)
+    sums=vec(accum(whole,0,'累计整部'),accum(M('SUBTRACT',prev,whole),0,'累计小数'))
+    offsets=N('SetPosition','逐行分段前缀',padded,True,sums).outputs[0]
+    p.at(-6870,-30700)
+    major=lookup(offsets,axes['X'],side)
+    minor=lookup(offsets,axes['Y'],side)
+    big=M('MULTIPLY',M('FLOOR',M('DIVIDE',major,1024.)),1024.)
+    p.at(-6540,-30700)
+    hi,lo=_stream_uv(p,stream,pos,idx)
+    lead=M('MULTIPLY',hi,big)
+    p.at(-6230,-30700)
+    rest=M('ADD',M('MULTIPLY',lo,major),M('MULTIPLY',hi,M('SUBTRACT',major,big)))
+    rest=M('ADD',rest,M('MULTIPLY',M('ADD',hi,lo),minor))
+    targets=N('SetPosition','完整分位阈值',queries,True,vec(lead,rest)).outputs[0]
+    p.at(-2280,-26300)
+    q=p.choose('FLOAT',align,q,0.,'序列阈值由分段表读取')
     queries=N('SetPosition','左右边界与目标值',queries,True,vec(0.,last,q)).outputs[0]
     # At most 1920^2 cells. Geometry carries the three search values.
     p.at(-1970,-24000)
@@ -155,6 +275,12 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     end=M('ADD',lookup(table,axes['X'],r),lookup(atlas,axes['X'],mid),'到该格的总重')
     p.at(-1360,-24000)
     lower=M('LESS_THAN',end,target,'目标落在更后面')
+    p.at(-1620,-26700)
+    a0=M('SUBTRACT',lookup(offsets,axes['X'],r),lookup(targets,axes['X'],idx))
+    a1=M('SUBTRACT',lookup(offsets,axes['Y'],r),lookup(targets,axes['Y'],idx))
+    diff=M('ADD',M('ADD',a0,a1),lookup(atlas,axes['X'],mid))
+    lower=p.choose('BOOLEAN',align,lower,M('LESS_THAN',diff,0.),'先相减再合并低位')
+    p.at(-1360,-24680)
     left=p.choose('FLOAT',lower,a,M('ADD',mid,1.),'收紧左界')
     right=p.choose('FLOAT',lower,mid,b,'收紧右界')
     step=N('SetPosition','更新查询区间',repeat_geometry(start.outputs),True,vec(left,right,target))
@@ -246,7 +372,16 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     factor=p.choose('FLOAT',solid,0.,fade,'保留透明镂空边缘')
     alpha=p.choose('FLOAT',solid,0.,opacity,'镂空不参与近邻深度校正')
     overflow=p.choose('BOOLEAN',room,False,L('NOT',small),'累计不足且正格超排序上限')
-    return drawn,value,refill,extra,(factor,gray),alpha,limit,overflow
+    # A bounded look-ahead handles collisions. Only count through the
+    # last accepted sample. Unused look-ahead cannot shift the depth stream.
+    p.at(-130,-33900)
+    numbered=N('SetPosition','记录抽取序号',repeat_geometry(stop.outputs),True,vec(axes['X'],idx)).outputs[0]
+    unique=N('SeparateGeometry','序列首次命中',numbered,L('AND',first,valid),domain='POINT').outputs[0]
+    first_n=N('SeparateGeometry','仅计请求内的命中',unique,M('LESS_THAN',idx,count),domain='POINT').outputs[0]
+    last_id=N('AttributeStatistic','最后使用的序号',first_n,True,axes['Y'],domain='POINT',data_type='FLOAT').outputs['Max']
+    consumed=M('ADD',last_id,1.,'深度起始序号')
+    selected=N('SetPosition','序列实际格心',first_n,True,uv(axes['X'])).outputs[0]
+    return drawn,value,refill,extra,(factor,gray),alpha,limit,overflow,selected,consumed
 
 def _depth_slots(p, samples, fields, alpha, limit, gray, cell, idx):
     """Resolve only isolated near-ties on selected base cells.
@@ -292,7 +427,7 @@ def _depth_slots(p, samples, fields, alpha, limit, gray, cell, idx):
     slot=M('ADD',M('SUBTRACT',idx,run['Trailing']),high,'仅交换相邻深度编号')
     return p.choose('INT',pair,idx,slot,'保留其余入选顺序')
 
-def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
+def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution, align, stream, consumed):
     """Map each selected base-tile UV to every triangle covering it.
 
     Each candidate/triangle pair is evaluated on one bounded mesh-line domain.
@@ -301,7 +436,19 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
     """
     N,V,M,L=p.node,p.vec,p.math,p.logic
     p.at(-2740,-8000)
-    tri=N('Triangulate','按源网格三角面映射 UV',base).outputs[0]
+    legacy=N('Triangulate','按源网格三角面映射 UV',base).outputs[0]
+    p.at(-3910,-10400)
+    aligned_depth=L('AND',align,L('NOT',L('OR',ins['独立深度种子'],ins['稳定重叠深度'])),'显式深度设置优先')
+    source=N('CaptureAttribute','保留原面编号',base,domain='FACE')
+    source.capture_items.new('INT','源面')
+    wire(p.g,idx,source.inputs['源面'])
+    split=N('Triangulate','四边面沿首角划分',source.outputs[0])
+    menu=split.inputs['Quad Method']
+    menu.default_value='Fixed'
+    fixed=split.outputs[0]
+    tri=p.choose('GEOMETRY',align,legacy,fixed,'序列模式三角化')
+    poly=N('SampleIndex','投射前的面序号',tri,source.outputs['源面'],None,data_type='INT',domain='FACE')
+    p.at(-2740,-8340)
     faces=N('AttributeDomainSize','投射三角面数',tri,component='MESH').outputs['Face Count']
     amount=N('AttributeDomainSize','基础区有效 UV 数',samples,component='POINTCLOUD').outputs['Point Count']
     pairs=M('MULTIPLY',amount,faces,'UV 与面组合数')
@@ -310,6 +457,7 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
     line=N('MeshLine','投射索引',M('MAXIMUM',1,budget)).outputs[0]
     p.at(-2470,-8000)
     fi=M('MODULO',idx,faces,'三角面编号')
+    wire(p.g,fi,poly.inputs['Index'])
     si=M('FLOOR',M('DIVIDE',idx,faces),label='样点编号')
     query=N('SampleIndex','当前样点 UV',samples,pos,si,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
     attribute=N('InputNamedAttribute','按名称读取投射 UV',ins['外表面 UV'],data_type='FLOAT_VECTOR').outputs[0]
@@ -354,11 +502,41 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
         return n.outputs[0],n.outputs['格位']
     grid=V('FLOOR',V('SCALE',query,resolution),label='投射前的基础格坐标')
     line,grid=capture(line,grid,'保留原始 UV 格')
+    p.at(-3400,-12400)
+    pair=N('ShaderNodeCombineXYZ','原三角与面号',fi,poly.outputs[0]).outputs[0]
+    tagged,labels=capture(line,pair,'投射顺序')
+    line=p.choose('GEOMETRY',align,line,tagged,'旧序列不存排序数据')
+    ids=N('ShaderNodeSeparateXYZ','命中顺序',labels).outputs
+    triangle_id,polygon_id=ids['X'],ids['Y']
     p.at(-240,-9020)
     line=p.attr(line,'INT',sample_key,identity,domain='POINT')
     line=p.attr(line,'FLOAT_VECTOR',temp,inward,domain='POINT')
     hits=N('MeshToPoints','保留全部 UV 岛命中',line,inside,location,.00001,mode='VERTICES').outputs[0]
-    hits=N('MergeByDistance','合并共边同一位置',hits,True,None,.000003).outputs[0]
+    # The same surface point can hit both triangles of a quad. Each
+    # hit advances the sequence. Keep the last projected occurrence,
+    # pairing by physical position, never by a presumed UV diagonal.
+    p.at(1800,-12400)
+    raw=hits
+    merged=N('MergeByDistance','合并共边同一位置',raw,True,None,.000003).outputs[0]
+    nh=N('AttributeDomainSize','合并前三角命中量',raw,component='POINTCLOUD').outputs['Point Count']
+    excess=N('Warning','序列投射预算',L('AND',align,M('GREATER_THAN',nh,1024)),
+             '合并前命中超过 1024，请减少图片样点或重叠层。保留源网格。')
+    raw=p.choose('GEOMETRY',excess.outputs[0],raw,None,'限制序列命中排序')
+    gridxy=N('ShaderNodeSeparateXYZ','命中基础格',grid).outputs
+    scan=M('SUBTRACT',gridxy['X'],M('MULTIPLY',gridxy['Y'],resolution))
+    raster=N('SortElements','同面先上后下',raw,True,0,scan,domain='POINT').outputs[0]
+    p.at(2090,-12400)
+    raster=N('SortElements','按三角面分组',raster,True,0,triangle_id,domain='POINT').outputs[0]
+    raster=N('SortElements','原面次序',raster,True,0,polygon_id,domain='POINT').outputs[0]
+    slot=N('CaptureAttribute','合并前的深度次序',raster,domain='POINT')
+    slot.capture_items.new('INT','深度次序')
+    wire(p.g,idx,slot.inputs['深度次序'])
+    match=N('SampleNearest','共边命中所在点',merged,pos,domain='POINT').outputs['Index']
+    dup=N('AccumulateField','同一位置的最后一次',1,match,data_type='INT',domain='POINT').outputs
+    final=N('FunctionNodeCompare','只保留最后一次命中',dup['Leading'],dup['Total'],data_type='INT',operation='EQUAL')
+    last=N('SeparateGeometry','同位置不重复成片',slot.outputs[0],final.outputs[0],domain='POINT').outputs[0]
+    hits=p.choose('GEOMETRY',align,merged,last,'按原面与格次序分配深度')
+    p.at(40,-8000)
     p.at(40,-8000)
     direction=V('NORMALIZE',N('InputNamedAttribute','内移方向',temp,data_type='FLOAT_VECTOR').outputs[0])
     depth=N('FunctionNodeRandomValue','独立法向深度',data_type='FLOAT')
@@ -377,6 +555,9 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
     depth_seed=p.choose('INT',ins['独立深度种子'],linked,ins['深度随机种子'],'表面法向深度种子')
     wire(p.g,depth_seed,depth.inputs['Seed'])
     draw=next(s for s in depth.outputs if s.enabled and s.type=='VALUE')
+    p.at(2820,-12700)
+    high,low=_stream_uv(p,stream,pos,M('ADD',consumed,slot.outputs['深度次序'],'投射序号接续抽样'))
+    draw=p.choose('FLOAT',aligned_depth,draw,M('ADD',high,low),'命中深度分位')
     limit=M('MULTIPLY',ins['表面深度'],scale,'深度转到归一空间')
     p.at(320,-8000)
     # A zero-depth pole would lie on its own support plane. Keep a small
@@ -384,7 +565,12 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
     eps=.00002
     ray=N('Raycast','量取法向内侧厚度',base,None,None,V('ADD',pos,V('SCALE',direction,eps)),direction,3.)
     safe=M('MINIMUM',limit,ray.outputs['Hit Distance'],'内移不越过下一层')
-    inset=M('MAXIMUM',eps,M('MULTIPLY',draw,safe),'对偶凸壳最小内偏')
+    # Keep the ray origin and wall tests unchanged. A separate inward
+    # pole is already used for surface cells. Keep the original minimum
+    # at zero depth. Positive draws use the existing wall clearance.
+    move=L('AND',align,M('GREATER_THAN',limit,0.))
+    floor=p.choose('FLOAT',move,eps,.000002,'序列内偏保留外壁间距')
+    inset=M('MAXIMUM',floor,M('MULTIPLY',draw,safe),'对偶凸壳最小内偏')
     p.at(610,-8000)
     fits=L('AND',ray.outputs['Is Hit'],M('GREATER_THAN',ray.outputs['Hit Distance'],eps))
     fits=L('AND',fits,M('GREATER_THAN',V('DOT_PRODUCT',ray.outputs['Hit Normal'],direction),0))
@@ -521,6 +707,7 @@ def construct(g, image_builder):
     socket('表面候选基数','Int',0,0,512,'XL 图片表面。0 跟随碎块数量。填当前数量可固定候选池，再增减碎块。1 按 2 算。有效格不足时可能少片或切换累计抽样，重叠 UV 可多次命中')
     socket('修复体积交点','Bool',False,desc='仅零缝封闭凸薄板的图片体积点。补算越出外壳或跨过相邻碎块分界面的异常交点，保留原种子。闭合、片数或体积检查失败时显示源网格')
     socket('体积稀疏补采','Bool',False,desc='仅图片体积、零缝凸薄板。原点不足且亮列不超过 512 时，按灰度从未用体积格补点。保留原点顺序，补入时核验体积交点。可用格不足时少片')
+    socket('表面序列抽样','Bool',False,desc='图片表面按原像素 sRGB 三通道均值累计，按种子顺序抽取。取代普通、固定基数与补采。独立或稳定深度优先。不同面序、颜色管理或重复格可能有差异')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -616,7 +803,9 @@ def construct(g, image_builder):
         lower=p.choose('VECTOR',surface,lo,(0.,0.,0.),'基础 UV 下界')
         upper=p.choose('VECTOR',surface,hi,(1.,1.,1.),'基础 UV 上界')
         offset=p.choose('VECTOR',surface,shift_lookup,(0.,0.,0.),'行偏移仅用于体积')
-        cdf,exact_value,refill,extra,partial_gray,alpha,limit,overflow=_surface_cdf(p,ins,count,resolution,idx,pos)
+        align=L('AND',surface,ins['表面序列抽样'],'仅图片表面启用序列')
+        stream=_surface_stream(p,ins['随机种子'],count,pos)
+        cdf,exact_value,refill,extra,partial_gray,alpha,limit,overflow,selected,consumed=_surface_cdf(p,ins,count,resolution,idx,pos,align,stream)
         p.at(-3360,-8000)
         encoded=L('AND',surface,ins['表面 sRGB 灰度'],'仅表面使用 sRGB 灰度')
         depth_fields={}
@@ -707,6 +896,9 @@ def construct(g, image_builder):
         p.at(-1470,-16100)
         valid=p.choose('GEOMETRY',top_up,valid,filled,'只补原有空位')
         sparse_used=L('OR',sparse_used,top_up,'追加候补沿用补采几何保护')
+        p.at(-1160,-17550)
+        valid=p.choose('GEOMETRY',align,valid,selected,'按序列选取表面格')
+        sparse_used=p.choose('BOOLEAN',align,sparse_used,True,'序列模式沿用闭合与体积检查')
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
     if image_builder:
@@ -722,7 +914,8 @@ def construct(g, image_builder):
         enabled=L('AND',ins['稳定重叠深度'],L('AND',encoded,L('NOT',sparse_used)),'仅稳定表面 sRGB 普通命中')
         slots=p.choose('INT',enabled,idx,slots,'关闭或补采沿用原深度编号')
         slots=p.choose('INT',preserve,slots,prefix,'复用普通前缀和新增深度序号')
-        mapped,multi,key_field=_surface_hits(p,base,seeds,ins,scale,pos,idx,slots,resolution)
+        slots=p.choose('INT',align,slots,idx,'序列使用格的原抽取次序')
+        mapped,multi,key_field=_surface_hits(p,base,seeds,ins,scale,pos,idx,slots,resolution,align,stream,consumed)
         p.at(-2560,-340)
         seeds=p.choose('GEOMETRY',surface,seeds,mapped,'使用图片表面点')
     seeds=N('MergeByDistance','移除重合种子',seeds,True,None,.00001).outputs[0]
@@ -1089,6 +1282,35 @@ def construct(g, image_builder):
     p.at(-280)
     unique=N('MergeByDistance','消除共面重复交点',vertices,True,None,.000003).outputs[0]
     cell=N('ConvexHull','硬边封闭碎块',unique).outputs[0]
+    if image_builder:
+        # A nearly coplanar, interior point can survive a float hull and
+        # fold a small cap triangle back into the cell. In a convex piece
+        # each true vertex is either a source vertex or on a bisector.
+        # Only retry a visibly inward hull on the shared zero-gap branch.
+        p.at(660,-48900)
+        def inward_face(mesh):
+            d=V('DOT_PRODUCT',V('SUBTRACT',pos,origin),norm,'面到内部种子的符号距离')
+            nearest=N('AttributeStatistic','最小外向距离',mesh,True,d,domain='FACE',data_type='FLOAT').outputs['Min']
+            return M('LESS_THAN',nearest,0.,'检查折回面')
+        check=L('AND',align,L('AND',shared,good),'仅序列零缝凸体')
+        bad_cap=p.choose('BOOLEAN',check,False,inward_face(cell),'折回才重建')
+        p.at(950,-48900)
+        other_sites=N('SeparateGeometry','排除当前种子',seeds,M('GREATER_THAN',V('DISTANCE',pos,origin),1.e-6),domain='POINT').outputs[0]
+        nearest=N('SampleNearest','最近的其他种子',other_sites,pos,domain='POINT').outputs[0]
+        adjacent=N('SampleIndex','相邻种子坐标',other_sites,pos,nearest,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        delta=M('SUBTRACT',V('DISTANCE',pos,adjacent),V('DISTANCE',pos,origin))
+        # A 2e-6 normalized plane tolerance permits up to twice
+        # that difference in the two distances. Never move an input.
+        cut=M('LESS_THAN',delta,.000004,'保留中分面交点')
+        p.at(1240,-48900)
+        corner=N('Proximity','距原板顶点',base,target_element='POINTS').outputs['Distance']
+        real=L('OR',cut,M('LESS_THAN',corner,.000003),'保留原始顶点')
+        supported=N('SeparateGeometry','仅删除无支撑内点',unique,real,domain='POINT').outputs[0]
+        retry=N('ConvexHull','一次重建折回凸片',supported).outputs[0]
+        p.at(1530,-48900)
+        result=p.choose('GEOMETRY',inward_face(retry),retry,None,'再失败交给片数保护')
+        cell=p.choose('GEOMETRY',bad_cap,cell,result,'其余沿用原凸包')
+    p.at(80)
     p.at(80)
     near=N('Proximity','原始表面距离',base,target_element='FACES').outputs['Distance']
     inner=M('GREATER_THAN',near,0.00001,'识别内切面')
@@ -1324,6 +1546,7 @@ def construct(g, image_builder):
     g['xl_surface_reserve_revision']='GN129'
     g['xl_surface_prefix_revision']='GN130'
     g['xl_surface_rank_revision']='GN131'
+    g['xl_surface_stream_revision']='GN133'
     g['xl_surface_pool_revision']='GN111'
     g['xl_surface_grid_revision']='GN112'
     return g
