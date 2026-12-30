@@ -406,6 +406,62 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
 
 
 
+def _intersect_planes(p, planes, pole, idx, pos, lo, hi):
+    # Only evaluated on a failed, bounded, zero-gap convex image volume.
+    # Each polar constraint a satisfies a . (x-pole) <= 1. The intersection
+    # of a,b,c is pole + n/(a.n), n=(b-a) cross (c-a). Test ALL supports.
+    N,V,M,L=p.node,p.vec,p.math,p.logic
+    def at(i):
+        p.at(-4750+290*i,-45500)
+    def total(geo):
+        return N('AttributeDomainSize','复算点数',geo,component='POINTCLOUD').outputs['Point Count']
+    def vec(geo,i):
+        return N('SampleIndex','按编号取向量',geo,pos,i,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    at(0)
+    m=total(planes)
+    m2=M('MULTIPLY',m,m)
+    n=M('MINIMUM',M('MULTIPLY',m2,m),46656,'最多 36³ 个索引')
+    i=M('FLOOR',M('DIVIDE',idx,m2))
+    z=M('MODULO',idx,m2)
+    j=M('FLOOR',M('DIVIDE',z,m))
+    k=M('MODULO',z,m)
+    at(1)
+    ids=N('ShaderNodeCombineXYZ','三个支撑面编号',i,j,k).outputs[0]
+    grid=N('Points','三平面组合',n,ids,.00001).outputs[0]
+    once=L('AND',M('LESS_THAN',i,j),M('LESS_THAN',j,k),'每种组合仅求一次')
+    grid=N('SeparateGeometry','保留有序三元组',grid,once,domain='POINT').outputs[0]
+    at(2)
+    index=N('ShaderNodeSeparateXYZ','还原面编号',pos).outputs
+    a,b,c=(vec(planes,index[t]) for t in ('X','Y','Z'))
+    normal=V('CROSS_PRODUCT',V('SUBTRACT',b,a),V('SUBTRACT',c,a),'对偶平面法向')
+    at(3)
+    den=V('DOT_PRODUCT',normal,a)
+    good=M('GREATER_THAN',M('ABSOLUTE',den),0.,'排除平行组合')
+    rel=V('SCALE',normal,M('DIVIDE',1.,den),'候选点相对基点')
+    near=M('LESS_THAN',V('LENGTH',rel),1.000002,'实体内两点距离不超过对角线')
+    cloud=N('SeparateGeometry','非退化且在距离范围内',grid,L('AND',good,near),domain='POINT').outputs[0]
+    cloud=N('SetPosition','三平面候选交点',cloud,True,rel).outputs[0]
+    at(4)
+    # C(36,3) * 36 = 257040. Refuse an over-budget cell, never truncate it.
+    need=M('MULTIPLY',total(cloud),m)
+    pairs=N('Points','逐个核对支撑半空间',M('MINIMUM',need,262144),(0.,0.,0.),.00001).outputs[0]
+    ci=M('FLOOR',M('DIVIDE',idx,m))
+    ni=M('MODULO',idx,m)
+    x=vec(cloud,ci)
+    h=vec(planes,ni)
+    at(5)
+    sep=M('SUBTRACT',V('DOT_PRODUCT',x,h),1.)
+    inside=M('LESS_THAN',sep,M('MULTIPLY',V('LENGTH',h),.000002),'按平面距离核验')
+    misses=N('AccumulateField','每个交点未通过的平面数',L('NOT',inside),ci,data_type='INT',domain='POINT').outputs['Total']
+    reject=N('SampleIndex','交点越界计数',pairs,misses,M('MULTIPLY',idx,m),data_type='INT',domain='POINT').outputs[0]
+    at(6)
+    fits=L('AND',M('LESS_THAN',m,36.5),M('LESS_THAN',need,262144.5))
+    use=L('AND',fits,M('LESS_THAN',reject,.5),'所有半空间都通过')
+    cloud=N('SeparateGeometry','交点在单元内',cloud,use,domain='POINT').outputs[0]
+    restored=V('MINIMUM',hi,V('MAXIMUM',lo,V('ADD',pole,pos)))
+    return N('SetPosition','恢复复算交点',cloud,True,restored).outputs[0]
+
+
 def construct(g, image_builder):
     p=Graph(g)
     N,V,M,L=p.node,p.vec,p.math,p.logic
@@ -444,7 +500,8 @@ def construct(g, image_builder):
     socket('修复重叠交点','Bool',False,desc='仅零缝凸体图片表面多重命中。补算共享交点，不改变种子或顺序。稳定重叠深度已自带补算。启用此项额外核验闭合、块数与总体积，异常时显示源')
     socket('表面累计抽样','Bool',False,desc='仅图片表面。原抽样有效 UV 格不足时才尝试全格累计，获得更多格才替换。替换可能改变位置，高精度较慢。控制基础格数量，不保证碎片数')
     socket('表面候选基数','Int',0,0,512,'XL 图片表面。0 跟随碎块数量。填当前数量可固定候选池，再增减碎块。1 按 2 算。有效格不足时可能少片或切换累计抽样，重叠 UV 可多次命中')
-    socket('修复体积交点','Bool',False,desc='仅零缝封闭凸薄板的图片体积点。对越出包围盒的异常交点补算所在碎块，保留原种子。闭合、片数或体积检查失败时显示源网格')
+    socket('修复体积交点','Bool',False,desc='仅零缝封闭凸薄板的图片体积点。补算越出外壳或跨过相邻碎块分界面的异常交点，保留原种子。闭合、片数或体积检查失败时显示源网格')
+    socket('体积稀疏补采','Bool',False,desc='仅图片体积、零缝凸薄板。原点不足且亮列不超过 512 时，按灰度从未用体积格补点。保留原点顺序，补入时核验体积交点。可用格不足时少片')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -620,8 +677,6 @@ def construct(g, image_builder):
         p.at(-2560,-340)
         seeds=p.choose('GEOMETRY',surface,seeds,mapped,'使用图片表面点')
     seeds=N('MergeByDistance','移除重合种子',seeds,True,None,.00001).outputs[0]
-    size=N('AttributeDomainSize','有效种子数',seeds,component='POINTCLOUD').outputs['Point Count']
-    more=M('GREATER_THAN',size,1,'至少两点')
     centroid=N('AttributeStatistic','外壳顶点均值',base,True,pos,data_type='FLOAT_VECTOR',domain='POINT').outputs['Mean']
     p.at(-3960,1740)
     adj=N('InputMeshEdgeNeighbors','相邻面数').outputs[0]
@@ -640,6 +695,109 @@ def construct(g, image_builder):
     planar=N('InputMeshFaceIsPlanar','原面共面检查',.000002).outputs[0]
     flat=N('AttributeStatistic','全部原面共面',base,True,planar,domain='FACE',data_type='FLOAT').outputs['Min']
     good=L('AND',good,M('GREATER_THAN',flat,.5),'只在平面凸壳使用支撑面')
+    if image_builder:
+        p.at(-3890,-39000)
+        volume=L('AND',ins['图片驱动'],L('NOT',L('OR',surface,ins['外部点源'])),'仅图片体积点')
+        eligible=L('AND',thin,L('AND',good,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0))),'零缝封闭凸薄板')
+        p.at(-3460,-39000)
+        volume_check=L('AND',ins['修复体积交点'],L('AND',volume,eligible),'核验图片体积交点')
+        # A sparse image can have many valid depth sites but only a few
+        # hits in the bounded random pool. Enumerate P² columns first. Only
+        # positive columns need depth samples, never an unbounded P³ raster.
+        p.at(-4700,-41000)
+        room=M('LESS_THAN',point_count(seeds,'已选体积点数'),count,'体积原点不足')
+        spacing=M('GREATER_THAN',M('DIVIDE',thickness,grid_steps),.00001,'深度格距大于合并距离')
+        enable=L('AND',ins['体积稀疏补采'],L('AND',spacing,L('AND',volume,eligible)))
+        need=p.choose('BOOLEAN',enable,False,room,'仅检查请求补采的体积点')
+        p.at(-4400,-41000)
+        nxy=M('MULTIPLY',grid_steps,grid_steps,'体积列数')
+        ix=M('MODULO',idx,grid_steps,'列横坐标')
+        iy=M('FLOOR',M('DIVIDE',idx,grid_steps),label='列纵坐标')
+        inv=M('DIVIDE',1,grid_steps,'格距比例')
+        def centers(x,y,z):
+            address=N('ShaderNodeCombineXYZ','体积格号',x,y,z).outputs[0]
+            uvw=V('SCALE',V('ADD',address,(.5,.5,.5)),inv)
+            return V('ADD',lo,V('MULTIPLY',span,uvw),'局部体积格心')
+        p.at(-4100,-41000)
+        grid=N('Points','每列取一次图片亮度',nxy,centers(ix,iy,0),.00001).outputs[0]
+        positive=M('GREATER_THAN',depth_fields['volume_weight'],0.,'沿用体积正权重')
+        lit=N('SeparateGeometry','有效亮列',grid,positive,domain='POINT').outputs[0]
+        p.at(-3800,-41000)
+        nc=point_count(lit,'可用亮列数')
+        fits=L('AND',M('GREATER_THAN',nc,0),M('LESS_THAN',nc,512.5),'最多展开 512 列')
+        run=p.choose('BOOLEAN',need,False,fits,'原点足量时跳过扫描')
+        limited=p.choose('GEOMETRY',run,None,lit,'超限不展开深度格')
+        layers=N('DuplicateElements','按实际精度遍历 Z 格',limited,True,grid_steps,domain='POINT')
+        p.at(-3500,-41000)
+        col=N('ShaderNodeSeparateXYZ','亮列格号',column).outputs
+        site=centers(col['X'],col['Y'],layers.outputs['Duplicate Index'])
+        grid=N('SetPosition','亮列内的体积候补',layers.outputs[0],True,site).outputs[0]
+        grid=N('SeparateGeometry','只补实体内离壁的格心',grid,inside,domain='POINT').outputs[0]
+        p.at(-3200,-41000)
+        tail=N('SortElements','沿用灰度加权竞赛',grid,True,0,depth_fields['volume_race'],domain='POINT').outputs[0]
+        combined=p.join(tail,seeds,'原体积点在前，候补在后')
+        # Unique integer key for each (x,y,z), exact in float for P <= 192.
+        token=V('DOT_PRODUCT',column,(1.,256.,65536.),'体积格唯一编号')
+        seq=N('AccumulateField','保留原种子及未用格',1,token,data_type='INT',domain='POINT').outputs['Leading']
+        distinct=N('SeparateGeometry','同列允许不同深度',combined,M('LESS_THAN',seq,1.5),domain='POINT').outputs[0]
+        p.at(-2900,-41000)
+        # Preserve the complete legacy prefix, including any repeated columns.
+        # Demote only NEW isolated stacks when thin-plate protection is on.
+        original=point_count(seeds,'原编号区间')
+        nearest=N('SampleNearest','对应亮列',lit,planar_pos,domain='POINT').outputs[0]
+        alone=N('SampleIndex','亮列稀疏判定',lit,sparse,nearest,domain='POINT',data_type='BOOLEAN').outputs[0]
+        new=L('NOT',M('LESS_THAN',idx,original))
+        defer=L('AND',new,L('AND',repeat,alone),'仅延后新增的孤立叠层')
+        p.at(-2600,-41000)
+        priority=M('ADD',idx,M('MULTIPLY',131072,defer),'保留两组内次序')
+        safer=N('SortElements','补采也尊重薄板叠层偏好',distinct,True,0,priority,domain='POINT').outputs[0]
+        # Keep GN123's exact sequence of weights. A global unseen-first
+        # partition would promote faint pixels past arbitrary bright ones.
+        # Sort temporarily to give each distinct float its own integer ID.
+        def remember(geo,value,label):
+            cap=N('CaptureAttribute',label,domain='POINT')
+            cap.capture_items.new('INT',label)
+            wire(g,geo,cap.inputs[0])
+            wire(g,value,cap.inputs[label])
+            return cap.outputs[0],cap.outputs[label]
+        p.at(-4630,-44200)
+        legacy=safer
+        tagged,slot=remember(legacy,idx,'原体积候补编号')
+        delay=L('AND',new,repeat,'只延后新增重复列')
+        rank=M('ADD',idx,M('MULTIPLY',131072,delay),'同权新列在前')
+        tagged,rank=remember(tagged,rank,'记录同权优先次序')
+        weight=depth_fields['volume_weight']
+        by_weight=N('SortElements','相同权重相邻',tagged,True,0,weight,domain='POINT').outputs[0]
+        prev=N('FieldAtIndex','前一项权重',weight,M('SUBTRACT',idx,1),data_type='FLOAT',domain='POINT').outputs[0]
+        p.at(-4340,-44200)
+        change=M('GREATER_THAN',weight,prev,'不同权重分组')
+        group=N('AccumulateField','权重组号',change,0,data_type='INT',domain='POINT').outputs['Leading']
+        marked,group_id=remember(by_weight,group,'固定权重组')
+        p.at(-4050,-44200)
+        # Grouped sorting packs groups. Map the j-th item of each weight
+        # back to that weight's j-th original slot, never into another tone.
+        ordered=N('SortElements','每组原编号顺序',marked,True,group_id,slot,domain='POINT').outputs[0]
+        covered=N('SortElements','同权候补先取未用列',marked,True,group_id,rank,domain='POINT').outputs[0]
+        target=N('SampleIndex','同权对应原编号',ordered,slot,idx,domain='POINT',data_type='INT').outputs[0]
+        safer=N('SortElements','还原跨权重次序',covered,True,0,target,domain='POINT').outputs[0]
+        p.at(-3760,-44200)
+        # Within a weight, moving first occurrences up can only replace
+        # repeats with new columns. No tail entry promoted? Keep all IDs.
+        promoted=L('NOT',M('LESS_THAN',slot,count),label='来自原截断线之后')
+        gain=N('AttributeStatistic','确有新列进入请求数',safer,M('LESS_THAN',idx,count),
+               promoted,domain='POINT',data_type='FLOAT').outputs['Max']
+        safer=p.choose('GEOMETRY',M('GREATER_THAN',gain,0.),legacy,safer,'无新列时原编号不变')
+        p.at(-2600,-42360)
+        ranked=p.choose('GEOMETRY',optimize,distinct,safer,'体积候补顺序')
+        result=N('SeparateGeometry','补到请求总数为止',ranked,M('LESS_THAN',idx,count),domain='POINT').outputs[0]
+        p.at(-2300,-41000)
+        more_cells=M('GREATER_THAN',point_count(result,'补采后总点数'),original)
+        added=p.choose('BOOLEAN',run,False,more_cells,'只在实际增加时替换')
+        seeds=p.choose('GEOMETRY',added,seeds,result,'保留原体积点或补足空位')
+        volume_check=L('OR',volume_check,added,'有新增点时沿用体积交点保护')
+    p.at(-2560,-1300)
+    size=N('AttributeDomainSize','有效种子数',seeds,component='POINTCLOUD').outputs['Point Count']
+    more=M('GREATER_THAN',size,1,'至少两点')
     p.at(-2710,1700)
     larger=N('SetPosition','放大包围盒用于凹面裁切',bounds.outputs[0],True,V('SCALE',pos,1.03)).outputs[0]
     hull_source=p.choose('GEOMETRY',good,larger,base,'凸体用原始切面，凹体用包围盒')
@@ -735,7 +893,7 @@ def construct(g, image_builder):
             drift=V('DISTANCE',unbounded,target,'交点超出包围盒的距离')
             worst=N('AttributeStatistic','单元最大越界距离',dual,True,drift,domain='FACE',data_type='FLOAT').outputs['Max']
             escaped=M('GREATER_THAN',worst,.000002,'超出共享交点容差')
-        return origin,vertices,escaped
+        return origin,vertices,escaped,planes,pole
 
     if image_builder:
         p.at(-2420,-11900)
@@ -745,7 +903,7 @@ def construct(g, image_builder):
         gather.pair_with_output(collected)
         collected.domain='POINT'
         wire(g,seeds,gather.inputs['Geometry'])
-        _,corners,_=polar(gather.outputs['Index'],True)
+        _,corners,_,_,_=polar(gather.outputs['Index'],True)
         wire(g,corners,collected.inputs['Generation_0'])
         p.at(20,-11900)
         outer_pts=N('MeshToPoints','加入原壳顶点',hull_source,True,pos,.00001,mode='VERTICES').outputs[0]
@@ -763,11 +921,6 @@ def construct(g, image_builder):
         # The lazy switch bypasses this pass unless recovery is requested.
         p.at(-2810,-18300)
         sparse_convex=L('AND',good,sparse_used,'实际补采的凸体')
-        p.at(-3890,-39000)
-        volume=L('AND',ins['图片驱动'],L('NOT',L('OR',surface,ins['外部点源'])),'仅图片体积点')
-        eligible=L('AND',thin,L('AND',good,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0))),'零缝封闭凸薄板')
-        p.at(-3460,-39000)
-        volume_check=L('AND',ins['修复体积交点'],L('AND',volume,eligible),'核验图片体积交点')
         sparse_convex=L('OR',sparse_convex,volume_check,'补采或体积共用交点保护')
         p.at(-2530,-19000)
         again=N('ForeachGeometryElementInput','重叠层补算')
@@ -776,7 +929,7 @@ def construct(g, image_builder):
         again.pair_with_output(recovered)
         recovered.domain='POINT'
         wire(g,seeds,again.inputs['Geometry'])
-        _,more_corners,_=polar(again.outputs['Index'],extra=pool)
+        _,more_corners,_,_,_=polar(again.outputs['Index'],extra=pool)
         wire(g,more_corners,recovered.inputs['Generation_0'])
         p.at(20,-19000)
         extra=p.attr(recovered.outputs['Generation_0'],'FLOAT','_xl_cell_dist',V('DISTANCE',pos,owner),domain='POINT')
@@ -790,6 +943,28 @@ def construct(g, image_builder):
         pool=p.choose('GEOMETRY',repair,pool,all_corners,'重叠时使用双基点')
         p.at(300,-11900)
         shared=L('AND',surface,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0)),'表面无间隙时共用交点')
+        # Carry an accepted mesh unchanged. No new interfaces or sampling.
+        p.at(-3250,5100)
+        shell_count=N('AttributeDomainSize','外壳平面数量',base,component='MESH').outputs['Face Count']
+        bounded=M('LESS_THAN',M('ADD',size,shell_count),37.5,'种子之外的支撑面总数至多 36')
+        allow=L('AND',volume_check,bounded,'仅小型体积校验允许重试')
+        loops=p.choose('INT',allow,1,2,'失败时最多补算一次')
+        p.at(-2550,5100)
+        attempt=N('RepeatInput','保留首轮或补算一次')
+        p.at(5420,5100)
+        finish=N('RepeatOutput','通过原保护的求解结果')
+        attempt.pair_with_output(finish)
+        finish.repeat_items.new('BOOLEAN','本轮合格')
+        def port(sockets,kind):
+            (match,)=(s for s in sockets if s.type==kind)
+            return match
+        wire(g,loops,attempt.inputs['Iterations'])
+        port(attempt.inputs,'BOOLEAN').default_value=False
+        accepted=port(attempt.outputs,'BOOLEAN')
+        previous=port(attempt.outputs,'GEOMETRY')
+        p.at(-2510,4200)
+        again=M('GREATER_THAN',port(attempt.outputs,'INT'),0.,'首轮保护失败后的复算')
+        active=L('NOT',accepted,label='首轮通过时跳过逐片计算')
     p.at(-2200)
     start=N('ForeachGeometryElementInput','逐点计算切面')
     p.at(3320)
@@ -797,9 +972,11 @@ def construct(g, image_builder):
     start.pair_with_output(end)
     end.domain='POINT'
     wire(g,seeds,start.inputs['Geometry'])
+    if image_builder:
+        wire(g,active,start.inputs['Selection'])
     p.at(-1950)
     index=start.outputs['Index']
-    origin,vertices,escaped=polar(index)
+    origin,vertices,escaped,planes,pole=polar(index)
     if image_builder:
         p.at(-440,-3300)
         selected=owned(pool,origin)
@@ -839,11 +1016,27 @@ def construct(g, image_builder):
         p.at(-440,-3640)
         selected=N('RemoveAttribute','移除临时距离',selected,None,'_xl_cell_dist').outputs[0]
         p.at(-2500,-39000)
-        retry=p.choose('BOOLEAN',volume_check,False,escaped,'仅补算越界的体积单元')
-        reuse=L('OR',shared,retry,'表面零缝或体积越界')
+        # Box clamping cannot detect a corner inside the plate but across
+        # another cell's bisector. Reuse the nearest-site field on the raw
+        # corners. Self matches have zero displacement and zero signed error.
+        p.at(-2790,-45500)
+        toward=V('SUBTRACT',owner,origin,'当前交点最近种子的相对位置')
+        off_mid=V('SUBTRACT',V('SUBTRACT',pos,origin),V('SCALE',toward,.5))
+        p.at(-2480,-45500)
+        signed=V('DOT_PRODUCT',off_mid,V('NORMALIZE',toward),'原交点越过最近中分面的距离')
+        excess=N('AttributeStatistic','单元内最大中分面越界',vertices,True,signed,domain='POINT',data_type='FLOAT').outputs['Max']
+        p.at(-2170,-45500)
+        crossed=M('GREATER_THAN',excess,.000002,'原交点超出共享角点容差')
+        retry=p.choose('BOOLEAN',volume_check,False,L('OR',escaped,crossed),'仅补算越界的体积单元')
+        # Dense stacks can cross a bisector without leaving the outer box.
+        # When adding sites, always rebuild from verified shared corners.
+        reuse=L('OR',shared,L('OR',retry,added),'表面零缝、体积越界或稀疏补采')
         p.at(-440,-3980)
         vertices=p.choose('GEOMETRY',reuse,vertices,selected,'共享角点替代异常交点')
 
+        exact=_intersect_planes(p,planes,pole,idx,pos,lo,hi)
+        p.at(-440,-4340)
+        vertices=p.choose('GEOMETRY',again,vertices,exact,'失败才枚举三平面交点')
     p.at(-280)
     unique=N('MergeByDistance','消除共面重复交点',vertices,True,None,.000003).outputs[0]
     cell=N('ConvexHull','硬边封闭碎块',unique).outputs[0]
@@ -929,7 +1122,16 @@ def construct(g, image_builder):
         p.at(4940,4600)
         guard=L('OR',guard,L('AND',shared,L('AND',good,pinned)),'固定候选池核验零缝凸体')
         guard=L('OR',guard,volume_check,'体积交点也需闭合、块数与体积通过')
+        p.at(5160,4300)
+        passed=p.choose('BOOLEAN',guard,True,ok,'原检查关闭时保持旧路径')
+        success=p.choose('BOOLEAN',accepted,passed,True,'首轮合格无需再检查')
+        keep=p.choose('GEOMETRY',accepted,parts,previous,'原结果合格直接沿用')
+        wire(g,success,port(finish.inputs,'BOOLEAN'))
+        wire(g,keep,port(finish.inputs,'GEOMETRY'))
+        parts=port(finish.outputs,'GEOMETRY')
+        ok=port(finish.outputs,'BOOLEAN')
         p.at(3620)
+    packed_parts=parts
     marked=p.attr(parts,'BOOLEAN','_xl_new_cell',True,'POINT')
     joined=p.join(marked,p.attr(src,'BOOLEAN','_xl_new_cell',False,'POINT'),'继承上游材质槽')
     keep=N('InputNamedAttribute','只保留新几何','_xl_new_cell',data_type='BOOLEAN').outputs[0]
@@ -980,7 +1182,7 @@ def construct(g, image_builder):
     tags=N('InputNamedAttribute','读取单元编号','xl_piece_id',data_type='INT').outputs[0]
     displacement=packed(tags)
     p.at(3740,-2090)
-    cells=N('SetPosition','分离切割单元',end.outputs['Generation_0'],True,None,displacement).outputs[0]
+    cells=N('SetPosition','分离切割单元',packed_parts,True,None,displacement).outputs[0]
     # Preserve face provenance through intersection, including non-planar bevel corners.
     cells=p.attr(cells,'BOOLEAN','xl_inner',True)
     shell_faces=p.attr(base,'BOOLEAN','xl_inner',False)
@@ -1056,6 +1258,10 @@ def construct(g, image_builder):
     g.description='纯几何节点动态破碎。封闭网格，支持图片、外部点源与可动画的推开。切面属性 xl_inner，分片属性 xl_piece_id。'
     g.is_modifier=True
     # GN104 is the public shelf's compatibility key. Old groups stay intact.
+    g['xl_volume_bisector_revision']='GN128'
+    g['xl_volume_column_revision']='GN125'
+    g['xl_volume_sparse_revision']='GN123'
+    g['xl_volume_retry_revision']='GN124'
     g['xl_volume_corner_revision']='GN122'
     g['xl_sparse_corner_revision']='GN113'
     g['xl_live_fracture_revision']=REV

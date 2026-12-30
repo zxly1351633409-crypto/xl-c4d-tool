@@ -137,7 +137,10 @@ def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
         wire(geo, cap.inputs[0]); wire(score, cap.inputs['分数'])
         wire(neglog, cap.inputs['抽样值'])
         geo = cap.outputs[0]
-        depth_fields.update(score=cap.outputs['分数'], draw=cap.outputs['抽样值'])
+        # Uncaptured fields can rank a different point cloud in its own
+        # Index/Position context. The captured values remain surface-only.
+        depth_fields.update(score=cap.outputs['分数'], draw=cap.outputs['抽样值'],
+                            volume_weight=weight, volume_race=score)
     sort = node('GeometryNodeSortElements', '按竞赛分数排列点', 3400, -170)
     sort.domain = 'POINT'
     wire(geo, sort.inputs['Geometry']); wire(score, sort.inputs['Sort Weight'])

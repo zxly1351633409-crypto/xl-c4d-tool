@@ -301,6 +301,8 @@ def quick(layout,context,node=False):
                     col.label(text='表面按 UV 覆盖取样，片数可变', icon='INFO')
                 elif '修复体积交点' in ports:
                     controls=(*controls,'修复体积交点')
+                    if '体积稀疏补采' in ports:
+                        controls=(*controls,'体积稀疏补采')
         if not live_on('外部点源'):
             controls=tuple(k for k in controls if k!='点源对象')
     for key in controls:
@@ -318,6 +320,8 @@ def quick(layout,context,node=False):
             if field_driven(m,port.identifier):col.label(text=key+' · 由属性控制',icon='LINKED')
             elif s:col.prop(s,'value',text=caption)
             elif port.identifier in m:col.prop(m,'["%s"]'%bpy.utils.escape_identifier(port.identifier),text=caption)
+    if name=='XL_破碎 2.0' and '体积稀疏补采' in controls and live_on('体积稀疏补采'):
+        col.label(text='零缝凸薄板 · 亮列太少会分层', icon='INFO')
     if not node and name in ('XL_弯曲','XL_扭曲','XL_锥化'):
         key='角度' if name=='XL_扭曲' else '强度'
         if key in ports:
