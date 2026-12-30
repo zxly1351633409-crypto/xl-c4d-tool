@@ -299,6 +299,8 @@ def quick(layout,context,node=False):
                             controls=(*controls,'深度随机种子')
                     captions['外表面 UV']='UV 名'
                     col.label(text='表面按 UV 覆盖取样，片数可变', icon='INFO')
+                elif '修复体积交点' in ports:
+                    controls=(*controls,'修复体积交点')
         if not live_on('外部点源'):
             controls=tuple(k for k in controls if k!='点源对象')
     for key in controls:

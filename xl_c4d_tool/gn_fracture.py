@@ -444,6 +444,7 @@ def construct(g, image_builder):
     socket('修复重叠交点','Bool',False,desc='仅零缝凸体图片表面多重命中。补算共享交点，不改变种子或顺序。稳定重叠深度已自带补算。启用此项额外核验闭合、块数与总体积，异常时显示源')
     socket('表面累计抽样','Bool',False,desc='仅图片表面。原抽样有效 UV 格不足时才尝试全格累计，获得更多格才替换。替换可能改变位置，高精度较慢。控制基础格数量，不保证碎片数')
     socket('表面候选基数','Int',0,0,512,'XL 图片表面。0 跟随碎块数量。填当前数量可固定候选池，再增减碎块。1 按 2 算。有效格不足时可能少片或切换累计抽样，重叠 UV 可多次命中')
+    socket('修复体积交点','Bool',False,desc='仅零缝封闭凸薄板的图片体积点。对越出包围盒的异常交点补算所在碎块，保留原种子。闭合、片数或体积检查失败时显示源网格')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -707,6 +708,7 @@ def construct(g, image_builder):
         dist=V('DOT_PRODUCT',pos,norm,'面到对偶原点的距离')
         place(-570)
         target=V('ADD',pole,V('DIVIDE',V('SCALE',norm,M('DIVIDE',1,dist,'反解交点距离'),'切面交点偏移'),extent,'恢复各轴尺度'),'恢复交点坐标')
+        unbounded=target
         target=p.choose('VECTOR',good,target,V('MINIMUM',hi,V('MAXIMUM',lo,target)),'限制浮点交点到源包围盒')
         vertices=N('MeshToPoints','由对偶面生成交点',dual,True,target,.00001,mode='FACES').outputs[0]
         if extra is not None:
@@ -724,7 +726,16 @@ def construct(g, image_builder):
             p.at(-1290,-33000)
             both=p.join(vertices,retry,'保留原交点与换基交点')
             vertices=p.choose('GEOMETRY',sparse_convex,vertices,both,'仅补采凸体使用第二坐标系')
-        return origin,vertices
+        # A nearly degenerate dual facet can put its inverse arbitrarily far
+        # away. Clamping that to a box corner creates a closed but overlapping
+        # cell. Measure the excursion before clamping, in unit-diagonal space.
+        escaped=None
+        if image_builder and not surface_pass and extra is None:
+            p.at(-2850,-39000)
+            drift=V('DISTANCE',unbounded,target,'交点超出包围盒的距离')
+            worst=N('AttributeStatistic','单元最大越界距离',dual,True,drift,domain='FACE',data_type='FLOAT').outputs['Max']
+            escaped=M('GREATER_THAN',worst,.000002,'超出共享交点容差')
+        return origin,vertices,escaped
 
     if image_builder:
         p.at(-2420,-11900)
@@ -734,7 +745,7 @@ def construct(g, image_builder):
         gather.pair_with_output(collected)
         collected.domain='POINT'
         wire(g,seeds,gather.inputs['Geometry'])
-        _,corners=polar(gather.outputs['Index'],True)
+        _,corners,_=polar(gather.outputs['Index'],True)
         wire(g,corners,collected.inputs['Generation_0'])
         p.at(20,-11900)
         outer_pts=N('MeshToPoints','加入原壳顶点',hull_source,True,pos,.00001,mode='VERTICES').outputs[0]
@@ -752,6 +763,12 @@ def construct(g, image_builder):
         # The lazy switch bypasses this pass unless recovery is requested.
         p.at(-2810,-18300)
         sparse_convex=L('AND',good,sparse_used,'实际补采的凸体')
+        p.at(-3890,-39000)
+        volume=L('AND',ins['图片驱动'],L('NOT',L('OR',surface,ins['外部点源'])),'仅图片体积点')
+        eligible=L('AND',thin,L('AND',good,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0))),'零缝封闭凸薄板')
+        p.at(-3460,-39000)
+        volume_check=L('AND',ins['修复体积交点'],L('AND',volume,eligible),'核验图片体积交点')
+        sparse_convex=L('OR',sparse_convex,volume_check,'补采或体积共用交点保护')
         p.at(-2530,-19000)
         again=N('ForeachGeometryElementInput','重叠层补算')
         p.at(-280,-19000)
@@ -759,7 +776,7 @@ def construct(g, image_builder):
         again.pair_with_output(recovered)
         recovered.domain='POINT'
         wire(g,seeds,again.inputs['Geometry'])
-        _,more_corners=polar(again.outputs['Index'],extra=pool)
+        _,more_corners,_=polar(again.outputs['Index'],extra=pool)
         wire(g,more_corners,recovered.inputs['Generation_0'])
         p.at(20,-19000)
         extra=p.attr(recovered.outputs['Generation_0'],'FLOAT','_xl_cell_dist',V('DISTANCE',pos,owner),domain='POINT')
@@ -782,7 +799,7 @@ def construct(g, image_builder):
     wire(g,seeds,start.inputs['Geometry'])
     p.at(-1950)
     index=start.outputs['Index']
-    origin,vertices=polar(index)
+    origin,vertices,escaped=polar(index)
     if image_builder:
         p.at(-440,-3300)
         selected=owned(pool,origin)
@@ -821,7 +838,11 @@ def construct(g, image_builder):
         selected=p.choose('GEOMETRY',sparse_convex,selected,checked,'仅补采凸体核验近邻')
         p.at(-440,-3640)
         selected=N('RemoveAttribute','移除临时距离',selected,None,'_xl_cell_dist').outputs[0]
-        vertices=p.choose('GEOMETRY',shared,vertices,selected,'零间隙表面共享角点')
+        p.at(-2500,-39000)
+        retry=p.choose('BOOLEAN',volume_check,False,escaped,'仅补算越界的体积单元')
+        reuse=L('OR',shared,retry,'表面零缝或体积越界')
+        p.at(-440,-3980)
+        vertices=p.choose('GEOMETRY',reuse,vertices,selected,'共享角点替代异常交点')
 
     p.at(-280)
     unique=N('MergeByDistance','消除共面重复交点',vertices,True,None,.000003).outputs[0]
@@ -907,6 +928,7 @@ def construct(g, image_builder):
         guard=L('OR',guard,L('AND',shared,sparse_convex),'补采时同样核验零缝结果')
         p.at(4940,4600)
         guard=L('OR',guard,L('AND',shared,L('AND',good,pinned)),'固定候选池核验零缝凸体')
+        guard=L('OR',guard,volume_check,'体积交点也需闭合、块数与体积通过')
         p.at(3620)
     marked=p.attr(parts,'BOOLEAN','_xl_new_cell',True,'POINT')
     joined=p.join(marked,p.attr(src,'BOOLEAN','_xl_new_cell',False,'POINT'),'继承上游材质槽')
@@ -1034,6 +1056,7 @@ def construct(g, image_builder):
     g.description='纯几何节点动态破碎。封闭网格，支持图片、外部点源与可动画的推开。切面属性 xl_inner，分片属性 xl_piece_id。'
     g.is_modifier=True
     # GN104 is the public shelf's compatibility key. Old groups stay intact.
+    g['xl_volume_corner_revision']='GN122'
     g['xl_sparse_corner_revision']='GN113'
     g['xl_live_fracture_revision']=REV
     g['xl_surface_sampling_revision']='GN105'
