@@ -191,6 +191,7 @@ def construct(g, image_builder):
     socket('图片表面采样','Bool',False,desc='开启图片驱动后按外表面 UV 的 0–1 基础区投射。重叠可多次命中，缺 UV 或超限时保留源。外部点源优先')
     socket('表面深度','Float',.007,0.,100.,'仅图片表面采样。沿面法线随机内偏的局部最大距离，按厚度限制，零也保留极小内偏').subtype='DISTANCE'
     socket('稳定重叠深度','Bool',False,desc='按基础样点和局部空间顺序分配深度。重叠的零缝凸体补算共享交点。关闭沿用原顺序')
+    socket('表面 sRGB 灰度','Bool',False,desc='仅图片表面采样。把线性亮度转为 sRGB 灰度，再反相并应用对比度。增强暗灰区域的采样机会。关闭使用线性亮度')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -273,7 +274,9 @@ def construct(g, image_builder):
         lower=p.choose('VECTOR',surface,lo,(0.,0.,0.),'基础 UV 下界')
         upper=p.choose('VECTOR',surface,hi,(1.,1.,1.),'基础 UV 上界')
         offset=p.choose('VECTOR',surface,shift_lookup,(0.,0.,0.),'行偏移仅用于体积')
-        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset)
+        p.at(-3360,-8000)
+        encoded=L('AND',surface,ins['表面 sRGB 灰度'],'仅表面使用 sRGB 灰度')
+        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset,encoded=encoded)
         # Sparse XY columns can otherwise split a large patch along its thickness.
         # Leave dense columns, full volumes and explicit point sources untouched.
         p.at(-2450,-2660)
@@ -581,6 +584,7 @@ def construct(g, image_builder):
     g['xl_live_fracture_revision']=REV
     g['xl_surface_sampling_revision']='GN105'
     g['xl_surface_depth_revision']='GN106'
+    g['xl_surface_gray_revision']='GN107'
     return g
 
 def build():

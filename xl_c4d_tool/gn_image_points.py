@@ -8,7 +8,7 @@ import math
 
 
 def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
-                       node_x=-2000, node_y=-2000, lookup=None):
+                       node_x=-2000, node_y=-2000, lookup=None, encoded=None):
     """Return a geometry socket: positive-luminance points in weighted order.
 
     Weight = clamp(luminance or 1-luminance, 0, 1) ** max(contrast, 1e-6).
@@ -75,6 +75,25 @@ def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
     wire(tex.outputs['Color'], bw.inputs[0])
     lum = op('MAXIMUM', '亮度下限', 1980, 0, bw.outputs[1], 0.0)
     lum = op('MINIMUM', '亮度上限', 2180, 0, lum, 1.0)
+    if encoded is not None:
+        # Encode the filtered scalar, not the individual RGB channels. Keep
+        # exact endpoints so white remains zero after inversion. The high
+        # branch equals 1.055 * L**(1/2.4) - 0.055.
+        low = op('MULTIPLY', 'sRGB 暗部直线', 2030, -800, lum, 12.92)
+        root = op('POWER', 'sRGB 幂函数', 2030, -1030, lum, 1.0/2.4)
+        diff = op('SUBTRACT', '到白点的距离', 2230, -1030, 1.0, root)
+        scaled = op('MULTIPLY', 'sRGB 白点距离', 2430, -1030, diff, 1.055)
+        high = op('SUBTRACT', 'sRGB 亮部曲线', 2630, -1030, 1.0, scaled)
+        branch = op('GREATER_THAN', 'sRGB 分界', 2430, -780, lum, 0.0031308)
+        def choose(label, x, selector, a, b):
+            use = node('GeometryNodeSwitch', label, x, -800)
+            use.input_type = 'FLOAT'
+            wire(selector, use.inputs['Switch'])
+            wire(a, use.inputs['False'])
+            wire(b, use.inputs['True'])
+            return use.outputs['Output']
+        gray = choose('合成 sRGB 灰度', 2830, branch, low, high)
+        lum = choose('线性或 sRGB 灰度', 3030, encoded, lum, gray)
     inv = op('SUBTRACT', '反相亮度', 2380, -120, 1.0, lum)
     switch = node('GeometryNodeSwitch', '按输入选择反相', 2580, 0)
     switch.input_type = 'FLOAT'

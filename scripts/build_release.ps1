@@ -1,6 +1,6 @@
-param([string]$Version = "3.5.158")
+param([string]$Version = "3.5.159")
 $ErrorActionPreference = "Stop"
-if ($Version -ne "3.5.158") {
+if ($Version -ne "3.5.159") {
     throw "Use the tag corresponding to the requested version."
 }
 python -B (Join-Path $PSScriptRoot "build_release.py")
