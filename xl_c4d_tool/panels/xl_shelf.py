@@ -285,6 +285,9 @@ def quick(layout,context,node=False):
                 controls=(*controls, '图片表面采样')
                 if live_on('图片表面采样'):
                     controls=tuple(k for k in controls if k!='减少薄板叠层')+('外表面 UV','表面深度','稳定重叠深度','表面 sRGB 灰度')
+                    if '表面候选基数' in ports:
+                        controls=(*controls,'表面候选基数')
+                        captions['表面候选基数']='固定采样基数（0 跟随）'
                     if '表面累计抽样' in ports:
                         controls=(*controls,'表面累计抽样')
                         captions['表面累计抽样']='稀疏亮区补采'

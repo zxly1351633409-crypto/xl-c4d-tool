@@ -305,6 +305,7 @@ def construct(g, image_builder):
     socket('深度随机种子','Int',0,0,1000001,'开启独立深度种子后生效。换一个整数可重排表面深度范围内的内偏，数值大小不代表倾角')
     socket('修复重叠交点','Bool',False,desc='仅零缝凸体图片表面多重命中。补算共享交点，不改变种子或顺序。稳定重叠深度已自带补算。启用此项额外核验闭合、块数与总体积，异常时显示源')
     socket('表面累计抽样','Bool',False,desc='仅图片表面。原抽样有效 UV 格不足时才尝试全格累计，获得更多格才替换。替换可能改变位置，高精度较慢。控制基础格数量，不保证碎片数')
+    socket('表面候选基数','Int',0,0,512,'XL 图片表面。0 跟随碎块数量。填当前数量可固定候选池，再增减碎块。1 按 2 算。有效格不足时可能少片或切换累计抽样，重叠 UV 可多次命中')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -327,7 +328,21 @@ def construct(g, image_builder):
     p.at(-3670)
     count=M('MINIMUM',M('MAXIMUM',ins['碎块数量'],2,'最少两点'),512,'限制交互开销')
     factor=p.choose('FLOAT',ins['图片驱动'],12,96,'图片使用更多候选')
-    trials=M('MULTIPLY',count,factor,'候选点总数')
+    # Only lock the ranked candidate pool. Sampling precision, UV projection,
+    # the final truncation and the sparse rescue still use their own inputs.
+    basis=count
+    if image_builder:
+        p.at(-4730,3000)
+        surface=L('AND',ins['图片表面采样'],L('AND',ins['图片驱动'],L('NOT',ins['外部点源'])),'独立图片表面模式')
+        p.at(-4450,3000)
+        pin=ins['表面候选基数']
+        pinned=L('AND',surface,M('GREATER_THAN',pin,0),'仅固定图片表面候选')
+        p.at(-4170,3000)
+        fixed=M('MINIMUM',M('MAXIMUM',pin,2),512,'限制候选池开销')
+        p.at(-3890,3000)
+        basis=p.choose('FLOAT',pinned,count,fixed,'跟随数量或固定候选池')
+        p.at(-3670,-680)
+    trials=M('MULTIPLY',basis,factor,'候选点总数')
     line=N('MeshLine','生成候选索引',trials)
     rand=N('FunctionNodeRandomValue','三维均匀采样',data_type='FLOAT_VECTOR')
     for key,v in [('Min',lo),('Max',hi),('ID',idx),('Seed',ins['随机种子'])]:wire(g,v,rand.inputs[key])
@@ -374,7 +389,6 @@ def construct(g, image_builder):
         delta=N('ShaderNodeCombineXYZ','只移动亮度查询',0,M('DIVIDE',1,grid_steps),0).outputs[0]
         shift_lookup=p.choose('VECTOR',L('AND',ins['灰度偏移一格'],L('NOT',ins['翻转'])),(0,0,0),delta,'平铺亮度偏移')
         p.at(-4170,-8000)
-        surface=L('AND',ins['图片表面采样'],L('AND',ins['图片驱动'],L('NOT',ins['外部点源'])),'独立图片表面模式')
         resolution=M('MULTIPLY',grid_steps,10,'每轴十倍精度的基础 UV 格')
         cell=V('FLOOR',V('SCALE',values,resolution),label='样点 UV 格')
         mid=V('SCALE',V('ADD',cell,(.5,.5,0)),M('DIVIDE',1,resolution),'UV 格心')
@@ -659,6 +673,8 @@ def construct(g, image_builder):
         enabled=L('AND',shared,ins['修复重叠交点'],'零缝表面独立请求')
         guard=p.choose('BOOLEAN',enabled,False,overlap,'其他路径跳过投射检查')
         guard=L('OR',guard,L('AND',shared,sparse_convex),'补采时同样核验零缝结果')
+        p.at(4940,4600)
+        guard=L('OR',guard,L('AND',shared,L('AND',good,pinned)),'固定候选池核验零缝凸体')
         p.at(3620)
     marked=p.attr(parts,'BOOLEAN','_xl_new_cell',True,'POINT')
     joined=p.join(marked,p.attr(src,'BOOLEAN','_xl_new_cell',False,'POINT'),'继承上游材质槽')
@@ -754,6 +770,7 @@ def construct(g, image_builder):
     g['xl_surface_repair_revision']='GN108R'
     g['xl_surface_cdf_revision']='GN109'
     g['xl_surface_sparse_revision']='GN110'
+    g['xl_surface_pool_revision']='GN111'
     return g
 
 def build():
