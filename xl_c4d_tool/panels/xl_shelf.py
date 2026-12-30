@@ -285,6 +285,12 @@ def quick(layout,context,node=False):
                 controls=(*controls, '图片表面采样')
                 if live_on('图片表面采样'):
                     controls=tuple(k for k in controls if k!='减少薄板叠层')+('外表面 UV','表面深度','稳定重叠深度','表面 sRGB 灰度')
+                    if '修复重叠交点' in ports:
+                        controls=(*controls,'修复重叠交点')
+                    if '独立深度种子' in ports:
+                        controls=(*controls,'独立深度种子')
+                        if live_on('独立深度种子'):
+                            controls=(*controls,'深度随机种子')
                     captions['外表面 UV']='UV 名'
                     col.label(text='表面按 UV 覆盖取样，片数可变', icon='INFO')
         if not live_on('外部点源'):

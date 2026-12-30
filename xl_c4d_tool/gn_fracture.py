@@ -114,7 +114,10 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx):
     key=p.choose('INT',ins['稳定重叠深度'],idx,stable,'保留旧序列或固定各样点深度')
     wire(p.g,key,depth.inputs['ID'])
     p.at(40,-8750)
-    wire(p.g,M('ADD',ins['随机种子'],1),depth.inputs['Seed'])
+    # Keep the legacy +1 sequence. Only the inward distance uses this switch.
+    linked=M('ADD',ins['随机种子'],1,'沿用主种子加一')
+    depth_seed=p.choose('INT',ins['独立深度种子'],linked,ins['深度随机种子'],'表面法向深度种子')
+    wire(p.g,depth_seed,depth.inputs['Seed'])
     draw=next(s for s in depth.outputs if s.enabled and s.type=='VALUE')
     limit=M('MULTIPLY',ins['表面深度'],scale,'深度转到归一空间')
     p.at(320,-8000)
@@ -192,6 +195,9 @@ def construct(g, image_builder):
     socket('表面深度','Float',.007,0.,100.,'仅图片表面采样。沿面法线随机内偏的局部最大距离，按厚度限制，零也保留极小内偏').subtype='DISTANCE'
     socket('稳定重叠深度','Bool',False,desc='按基础样点和局部空间顺序分配深度。重叠的零缝凸体补算共享交点。关闭沿用原顺序')
     socket('表面 sRGB 灰度','Bool',False,desc='仅图片表面采样。把线性亮度转为 sRGB 灰度，再反相并应用对比度。增强暗灰区域的采样机会。关闭使用线性亮度')
+    socket('独立深度种子','Bool',False,desc='仅图片表面采样。固定图片样点，单独改变沿法线的内偏距离。关闭时沿用主随机种子加一')
+    socket('深度随机种子','Int',0,0,1000001,'开启独立深度种子后生效。换一个整数可重排表面深度范围内的内偏，数值大小不代表倾角')
+    socket('修复重叠交点','Bool',False,desc='仅零缝凸体图片表面多重命中。补算共享交点，不改变种子或顺序。稳定重叠深度已自带补算。启用此项额外核验闭合、块数与总体积，异常时显示源')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -442,7 +448,9 @@ def construct(g, image_builder):
         p.at(20,-19000)
         extra=p.attr(recovered.outputs['Generation_0'],'FLOAT','_xl_cell_dist',V('DISTANCE',pos,owner),domain='POINT')
         all_corners=p.join(pool,extra,'补齐共享角点')
-        repair=L('AND',good,L('AND',ins['稳定重叠深度'],M('GREATER_THAN',multi,1)),'仅重叠凸体补算')
+        overlap=L('AND',good,M('GREATER_THAN',multi,1),'凸体多重命中')
+        request=L('OR',ins['稳定重叠深度'],ins['修复重叠交点'],'保留旧补算或单独补算')
+        repair=L('AND',overlap,request,'仅重叠凸体补算')
         pool=p.choose('GEOMETRY',repair,pool,all_corners,'重叠时使用双基点')
         p.at(300,-11900)
         shared=L('AND',surface,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0)),'表面无间隙时共用交点')
@@ -501,6 +509,31 @@ def construct(g, image_builder):
     wire(g,branch,end.inputs['Generation_0'])
     p.at(3620)
     parts=end.outputs['Generation_0']
+    if image_builder:
+        # Check the unjoined output before inheriting materials. Normalize the
+        # input and output identically. Face area * signed support sums to 3V.
+        p.at(3750,3300)
+        unit_parts=N('SetPosition','同尺度检查碎块',parts,True,unit(pos)).outputs[0]
+        def statistic(geo,domain,field,reduction,label):
+            return N('AttributeStatistic',label,geo,True,field,domain=domain,data_type='FLOAT').outputs[reduction]
+        area=N('InputMeshFaceArea','校验面面积').outputs[0]
+        triple=M('MULTIPLY',area,V('DOT_PRODUCT',pos,norm),'有向体积贡献')
+        p.at(4040,3300)
+        ref=statistic(base,'FACE',triple,'Sum','原体积三倍')
+        actual=statistic(unit_parts,'FACE',triple,'Sum','碎块总体积三倍')
+        goal=M('MULTIPLY',ref,M('POWER',ins['碎块缩放'],3),'计入已有缩放')
+        p.at(4330,3300)
+        residual=M('ABSOLUTE',M('SUBTRACT',actual,goal))
+        volume_ok=M('LESS_THAN',residual,M('MULTIPLY',goal,.0003),'总体积误差小于万分之三')
+        p.at(4620,3300)
+        n=statistic(unit_parts,'POINT',islands,'Max','核对独立块数')
+        count_ok=M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',n,size)),.5,'逐种子有独立块')
+        open_edge=statistic(unit_parts,'EDGE',bad,'Max','检测缺失或多余邻面')
+        p.at(4910,3300)
+        ok=L('AND',volume_ok,L('AND',count_ok,L('NOT',open_edge)))
+        enabled=L('AND',shared,ins['修复重叠交点'],'零缝表面独立请求')
+        guard=p.choose('BOOLEAN',enabled,False,overlap,'其他路径跳过投射检查')
+        p.at(3620)
     marked=p.attr(parts,'BOOLEAN','_xl_new_cell',True,'POINT')
     joined=p.join(marked,p.attr(src,'BOOLEAN','_xl_new_cell',False,'POINT'),'继承上游材质槽')
     keep=N('InputNamedAttribute','只保留新几何','_xl_new_cell',data_type='BOOLEAN').outputs[0]
@@ -513,6 +546,12 @@ def construct(g, image_builder):
     p.at(4160)
     for key in ['_xl_input_slot','_xl_new_cell']:
         parts=N('RemoveAttribute','清理临时属性',parts,None,key).outputs[0]
+    if image_builder:
+        p.at(5250,3300)
+        warn=N('Warning','补算结果保护',L('NOT',ok),'重叠交点补算后闭合、块数或体积检查未通过。已保留源网格。')
+        checked=p.choose('GEOMETRY',warn.outputs[0],parts,source,'补算异常保留源')
+        parts=p.choose('GEOMETRY',guard,parts,checked,'保留未开启时的原路径')
+        p.at(4160,-680)
     result=p.choose('GEOMETRY',more,source,parts,'点数不足时保留源几何')
     p.at(4400)
     # For concave inputs, intersect two spatially packed meshes once, not per piece.
@@ -585,6 +624,8 @@ def construct(g, image_builder):
     g['xl_surface_sampling_revision']='GN105'
     g['xl_surface_depth_revision']='GN106'
     g['xl_surface_gray_revision']='GN107'
+    g['xl_surface_seed_revision']='GN108'
+    g['xl_surface_repair_revision']='GN108R'
     return g
 
 def build():
