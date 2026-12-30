@@ -673,19 +673,28 @@ def construct(g, image_builder):
         p.at(-1760,-16700)
         enough=M('GREATER_THAN',point_count(unique,'两支去重后格数'),M('SUBTRACT',count,.5))
         locked=L('AND',encoded,L('AND',ins['稳定重叠深度'],L('NOT',sparse_used)))
-        rescue=p.choose('BOOLEAN',overflow,False,L('AND',enough,L('NOT',locked)),'足量才复用且保留旧深度')
+        rescue=p.choose('BOOLEAN',overflow,False,enough,'两支合并足量才复用')
         need=p.choose('BOOLEAN',insufficient,False,L('OR',refill,rescue),'普通与累计均不足')
         top_up=p.choose('BOOLEAN',requested,False,need,'只为已开启的表面补采追加')
+        preserve=p.choose('BOOLEAN',top_up,False,L('AND',locked,overflow),'超限补足时保留普通稳定深度')
         p.at(-1470,-16100)
         valid=p.choose('GEOMETRY',top_up,valid,unique,'只补原有空位')
         sparse_used=L('OR',sparse_used,top_up,'追加候补沿用补采几何保护')
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
     if image_builder:
-        slots=_depth_slots(p,seeds,depth_fields,alpha,limit,partial_gray[1],cell_id,idx)
+        # Compute near-tie pairs on the untouched ordinary prefix. The
+        # first appended sample must not join or split the last old pair.
+        p.at(-1420,-16900)
+        domain=p.choose('GEOMETRY',preserve,seeds,ordinary,'只在原名单内计算深度交换')
+        slots=_depth_slots(p,domain,depth_fields,alpha,limit,partial_gray[1],cell_id,idx)
+        p.at(40,-16800)
+        prior=N('SampleIndex','按原序号读稳定深度',domain,slots,idx,data_type='INT',domain='POINT').outputs[0]
+        prefix=p.choose('INT',M('LESS_THAN',idx,available),idx,prior,'新增点只用后续深度编号')
         p.at(300,-16100)
         enabled=L('AND',ins['稳定重叠深度'],L('AND',encoded,L('NOT',sparse_used)),'仅稳定表面 sRGB 普通命中')
         slots=p.choose('INT',enabled,idx,slots,'关闭或补采沿用原深度编号')
+        slots=p.choose('INT',preserve,slots,prefix,'复用普通前缀和新增深度序号')
         mapped,multi,key_field=_surface_hits(p,base,seeds,ins,scale,pos,idx,slots,resolution)
         p.at(-2560,-340)
         seeds=p.choose('GEOMETRY',surface,seeds,mapped,'使用图片表面点')
@@ -1286,6 +1295,7 @@ def construct(g, image_builder):
     g['xl_surface_cdf_revision']='GN109'
     g['xl_surface_sparse_revision']='GN110'
     g['xl_surface_reserve_revision']='GN129'
+    g['xl_surface_prefix_revision']='GN130'
     g['xl_surface_pool_revision']='GN111'
     g['xl_surface_grid_revision']='GN112'
     return g
