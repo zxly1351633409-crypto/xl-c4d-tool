@@ -224,10 +224,56 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     p.at(-1850,-30700)
     fade=N('ShaderNodeMapRange','半透明读色平滑过渡',opacity,.5,limit,1.,0.,
            interpolation_type='SMOOTHSTEP').outputs[0]
-    factor=p.choose('FLOAT',M('GREATER_THAN',least,0.),0.,fade,'保留透明镂空边缘')
-    return drawn,value,refill,extra,(factor,gray)
+    solid=M('GREATER_THAN',least,0.)
+    factor=p.choose('FLOAT',solid,0.,fade,'保留透明镂空边缘')
+    alpha=p.choose('FLOAT',solid,0.,opacity,'镂空不参与近邻深度校正')
+    return drawn,value,refill,extra,(factor,gray),alpha,limit
 
-def _surface_hits(p, base, samples, ins, scale, pos, idx):
+def _depth_slots(p, samples, fields, alpha, limit, gray, cell, idx):
+    """Resolve only isolated near-ties on selected base cells.
+
+    Depth slots are a permutation of the original ordinals. Keep selection
+    intact, and never let a long tie chain shuffle a sheet.
+    """
+    N,M,L=p.node,p.math,p.logic
+    p.at(-1150,-16100)
+    score=fields['score']
+    row=N('ShaderNodeCombineXYZ','分数、有效透明度、原色灰度',score,alpha,gray).outputs[0]
+    before=M('SUBTRACT',idx,1)
+    prev=N('SampleIndex','上一个入选格',samples,row,before,
+           data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    prior=N('ShaderNodeSeparateXYZ','前格比较值',prev).outputs
+    p.at(-860,-16100)
+    # Different source tones: guard a near-tie only inside the corrected
+    # alpha interval. Same tone: compare the pre-weight draws instead, so
+    # an alpha edit cannot move the tolerance window along with the score.
+    close=M('LESS_THAN',score,M('MULTIPLY',prior['X'],1.+1./255.),'相邻分数接近')
+    a=M('MINIMUM',alpha,prior['Y'])
+    band=L('AND',M('GREATER_THAN',a,.5),M('LESS_THAN',a,1.),'只看半透明过渡端')
+    crossed=L('AND',close,M('LESS_THAN',a,limit),'过渡区相邻分数')
+    p.at(-570,-16100)
+    draw=fields['draw']
+    other=N('SampleIndex','上一个原始抽样值',samples,draw,before,data_type='FLOAT',domain='POINT').outputs[0]
+    # Two 1/255 relative uncertainty intervals, one for each draw.
+    near=M('LESS_THAN',M('MAXIMUM',draw,other),M('MULTIPLY',M('MINIMUM',draw,other),1.+2./255.))
+    changed=M('GREATER_THAN',M('ABSOLUTE',M('SUBTRACT',alpha,prior['Y'])),.5/255.,'忽略透明度舍入噪声')
+    p.at(-570,-19100)
+    same=M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',gray,prior['Z'])),1./255.,'原色灰度相差不足一码')
+    eligible=p.choose('BOOLEAN',same,crossed,L('AND',near,changed),'同色只看原始抽样值')
+    tie=L('AND',band,eligible,'入选格深度近邻')
+    p.at(-280,-16100)
+    group=N('AccumulateField','分开相邻竞赛区间',L('NOT',tie),0,data_type='INT',domain='POINT').outputs['Leading']
+    run=N('AccumulateField','同区间点数',1,group,data_type='INT',domain='POINT').outputs
+    pair=N('FunctionNodeCompare','仅独立两格',run['Total'],2,data_type='INT',operation='EQUAL').outputs[0]
+    p.at(10,-16100)
+    # Even 512 cells at 1920 squared fit in signed int32. A pair's
+    # sum is below 2**23 so its midpoint is exactly representable.
+    total=N('AccumulateField','同区间基础格号和',cell,group,data_type='INT',domain='POINT').outputs['Total']
+    high=M('GREATER_THAN',cell,M('MULTIPLY',total,.5),'格号较大者取后一深度')
+    slot=M('ADD',M('SUBTRACT',idx,run['Trailing']),high,'仅交换相邻深度编号')
+    return p.choose('INT',pair,idx,slot,'保留其余入选顺序')
+
+def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution):
     """Map each selected base-tile UV to every triangle covering it.
 
     Each candidate/triangle pair is evaluated on one bounded mesh-line domain.
@@ -278,7 +324,19 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx):
     temp='_xl_uv_inward'
     # Preserve the pre-projection sample index through the shared-edge merge.
     sample_key='_xl_surface_sample'
-    line=p.attr(line,'INT',sample_key,si,domain='POINT')
+    identity=N('SampleIndex','按原 UV 样点取深度编号',samples,slots,si,data_type='INT',domain='POINT').outputs[0]
+    # Preserve the actual grid cell before projection. The depth slot
+    # can be a permutation of the sample indices and is not a colour key.
+    p.at(-2450,-17900)
+    def capture(geo,value,label):
+        n=N('CaptureAttribute',label,geo,domain='POINT')
+        n.capture_items.new('VECTOR','格位')
+        wire(p.g,value,n.inputs['格位'])
+        return n.outputs[0],n.outputs['格位']
+    grid=V('FLOOR',V('SCALE',query,resolution),label='投射前的基础格坐标')
+    line,grid=capture(line,grid,'保留原始 UV 格')
+    p.at(-240,-9020)
+    line=p.attr(line,'INT',sample_key,identity,domain='POINT')
     line=p.attr(line,'FLOAT_VECTOR',temp,inward,domain='POINT')
     hits=N('MeshToPoints','保留全部 UV 岛命中',line,inside,location,.00001,mode='VERTICES').outputs[0]
     hits=N('MergeByDistance','合并共边同一位置',hits,True,None,.000003).outputs[0]
@@ -323,6 +381,11 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx):
         ordered=N('SortElements','同一样点按 '+axis+' 排层',ordered,True,sample,weight,domain='POINT').outputs[0]
     p.at(2050,-8000)
     hits=p.choose('GEOMETRY',ins['稳定重叠深度'],hits,ordered,'仅重叠深度采用空间顺序')
+    p.at(2330,-8000)
+    # Three small integer components stay exact in float shader attributes,
+    # even for many layers. Layer one is the first accepted hit of a cell.
+    layer=N('ShaderNodeCombineXYZ','同格命中层',0.,0.,order.outputs['Leading']).outputs[0]
+    hits,key_field=capture(hits,V('ADD',grid,layer),'表面格与层的着色身份')
     p.at(610,-9020)
     multi=N('AttributeStatistic','同一 UV 最多命中层数',hits,True,order.outputs['Total'],domain='POINT',data_type='FLOAT').outputs['Max']
     hits=N('SetPosition','沿内法线随机采样',hits,True,None,V('SCALE',direction,inset)).outputs[0]
@@ -339,7 +402,7 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx):
     valid=L('AND',M('GREATER_THAN',info.outputs['Width'],0),M('GREATER_THAN',pairs,0))
     warn=N('Warning','表面投射预算',over,'样点与三角面数之积超过 262144，请降低数量或细分。保留源网格。')
     valid=L('AND',valid,L('NOT',warn.outputs[0]))
-    return p.choose('GEOMETRY',valid,empty,hits,'无图、无命中或超限时回退'),multi
+    return p.choose('GEOMETRY',valid,empty,hits,'无图、无命中或超限时回退'),multi,key_field
 
 
 
@@ -476,10 +539,11 @@ def construct(g, image_builder):
         lower=p.choose('VECTOR',surface,lo,(0.,0.,0.),'基础 UV 下界')
         upper=p.choose('VECTOR',surface,hi,(1.,1.,1.),'基础 UV 上界')
         offset=p.choose('VECTOR',surface,shift_lookup,(0.,0.,0.),'行偏移仅用于体积')
-        cdf,exact_value,refill,extra,partial_gray=_surface_cdf(p,ins,count,resolution,idx,pos)
+        cdf,exact_value,refill,extra,partial_gray,alpha,limit=_surface_cdf(p,ins,count,resolution,idx,pos)
         p.at(-3360,-8000)
         encoded=L('AND',surface,ins['表面 sRGB 灰度'],'仅表面使用 sRGB 灰度')
-        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset,encoded=encoded,partial_gray=partial_gray)
+        depth_fields={}
+        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset,encoded=encoded,partial_gray=partial_gray,depth_fields=depth_fields)
         # Sparse XY columns can otherwise split a large patch along its thickness.
         # Leave dense columns, full volumes and explicit point sources untouched.
         p.at(-2450,-2660)
@@ -547,7 +611,11 @@ def construct(g, image_builder):
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
     if image_builder:
-        mapped,multi=_surface_hits(p,base,seeds,ins,scale,pos,idx)
+        slots=_depth_slots(p,seeds,depth_fields,alpha,limit,partial_gray[1],cell_id,idx)
+        p.at(300,-16100)
+        enabled=L('AND',ins['稳定重叠深度'],L('AND',encoded,L('NOT',sparse_used)),'仅稳定表面 sRGB 普通命中')
+        slots=p.choose('INT',enabled,idx,slots,'关闭或补采沿用原深度编号')
+        mapped,multi,key_field=_surface_hits(p,base,seeds,ins,scale,pos,idx,slots,resolution)
         p.at(-2560,-340)
         seeds=p.choose('GEOMETRY',surface,seeds,mapped,'使用图片表面点')
     seeds=N('MergeByDistance','移除重合种子',seeds,True,None,.00001).outputs[0]
@@ -938,6 +1006,26 @@ def construct(g, image_builder):
     result=p.choose('GEOMETRY',insufficient.outputs[0],result,source,'点数不足时保留源几何')
     invalid=N('Warning','网格提示',closed,'需要封闭网格。检测到开放边，已保留源几何。')
     result=p.choose('GEOMETRY',invalid.outputs[0],result,source,'开放网格保留源几何')
+    if image_builder:
+        p.at(7100,-2200)
+        # Attach only to real surface fragments. Do not tag source returns,
+        # replace an upstream key, or publish an averaged key for merged sites.
+        name='xl_surface_key'
+        existing=N('InputNamedAttribute','上游同名属性',name,data_type='FLOAT_VECTOR').outputs['Exists']
+        ids=N('InputNamedAttribute','实际分片序号','xl_piece_id',data_type='INT').outputs
+        reserved=statistic(src,'FACE',L('OR',existing,ids['Exists']),'Max','保留已有分片命名')
+        emitted=statistic(result,'FACE',ids['Exists'],'Max','仅标记真实输出')
+        p.at(7380,-2200)
+        intact=N('FunctionNodeCompare','排除重合并点',point_count(mapped,'表面原始种子数'),
+                 size,data_type='INT',operation='EQUAL').outputs[0]
+        valid=L('AND',intact,L('AND',emitted,L('NOT',reserved)))
+        mark=p.choose('BOOLEAN',surface,False,valid,'仅成功的图片表面破碎')
+        p.at(7660,-2200)
+        key=N('SampleIndex','分片对应的格与层',seeds,key_field,ids['Attribute'],
+              data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        marked=p.attr(result,'FLOAT_VECTOR',name,key)
+        result=p.choose('GEOMETRY',mark,result,marked,'按格着色，保留原选择编号')
+        p.at(7950)
     N('NodeGroupOutput','几何节点实时输出',result)
     # Keep every operation directly editable in the generated .blend.
     for n in g.nodes:

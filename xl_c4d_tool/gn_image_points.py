@@ -8,7 +8,7 @@ import math
 
 
 def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
-                       node_x=-2000, node_y=-2000, lookup=None, encoded=None, partial_gray=None):
+                       node_x=-2000, node_y=-2000, lookup=None, encoded=None, partial_gray=None, depth_fields=None):
     """Return a geometry socket: positive-luminance points in weighted order.
 
     Weight = clamp(luminance or 1-luminance, 0, 1) ** max(contrast, 1e-6).
@@ -127,6 +127,17 @@ def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
     neglog = op('MULTIPLY', '指数竞赛分子', 2790, -430, log, -1.0)
     divisor = op('MAXIMUM', '排序除数保护', 2990, -170, weight, 1e-30)
     score = op('DIVIDE', '竞赛分数：越小越先', 3190, -170, neglog, divisor)
+    if depth_fields is not None:
+        # Capture before the sort. Re-evaluating the random field after it
+        # would silently replace candidate IDs with their new order.
+        cap = node('GeometryNodeCaptureAttribute', '记录入选前的竞赛分数', 3190, -480)
+        cap.domain = 'POINT'
+        cap.capture_items.new('FLOAT', '分数')
+        cap.capture_items.new('FLOAT', '抽样值')
+        wire(geo, cap.inputs[0]); wire(score, cap.inputs['分数'])
+        wire(neglog, cap.inputs['抽样值'])
+        geo = cap.outputs[0]
+        depth_fields.update(score=cap.outputs['分数'], draw=cap.outputs['抽样值'])
     sort = node('GeometryNodeSortElements', '按竞赛分数排列点', 3400, -170)
     sort.domain = 'POINT'
     wire(geo, sort.inputs['Geometry']); wire(score, sort.inputs['Sort Weight'])
