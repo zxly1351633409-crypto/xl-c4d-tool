@@ -317,7 +317,33 @@ def _angle_extend(t):
     by_ray={w.inputs[0].links[0].from_node:w for w in weights}
     if set(by_ray)!=set(rays) or len(by_ray)!=24:
         raise ValueError('未找到首击权重，保留原曲率组')
-    terms=[w.outputs[0] for ray,w in by_ray.items() if ray in tangent]
+    t.interface.new_socket(name=_FOLD_OFFSET,in_out='INPUT',socket_type='NodeSocketFloat')
+    t.interface.new_socket(name=FOLD,in_out='INPUT',socket_type='NodeSocketBool')
+    # Offset is clamped upstream. Fade in using the unclamped input.
+    fade=mathop('DIVIDE',src.outputs[_FOLD_OFFSET],.00001)
+    fade.node.use_clamp=True
+    # Nearby tangent probes cover a narrow footprint at low spread. Blend
+    # between a balanced four-azimuth estimate and all eight directions.
+    # Binary breakpoints give exact constant weights at .25 and .3125.
+    cutoff=mathop('MULTIPLY',mathop('SUBTRACT',.3125,spread),16.)
+    cutoff.node.use_clamp=True
+    compact=mathop('MULTIPLY',cutoff,mathop('MULTIPLY',fade,mathop('MULTIPLY',
+                    src.outputs[FOLD],mathop('GREATER_THAN',sign,0.))))
+    samples=[];sample_index={}
+    for j in range(8):
+        ray=t.nodes['Raycast.%03d'%(1+3*j)]
+        if ray not in tangent:raise ValueError('切向采样已变更')
+        sample_index[ray]=j
+        samples.append(by_ray[ray].outputs[0])
+    keep=(2, 4, 5, 7)
+    for src_i,dst_i in zip(keep,[i for i in range(8) if i not in keep]):
+        original=samples[dst_i]
+        consumers=[l.to_socket for l in original.links]
+        mux=make('Mix');mux.data_type='FLOAT'
+        link(compact,mux.inputs[0]);link(original,mux.inputs[2]);link(samples[src_i],mux.inputs[3])
+        for consumer in consumers:link(mux.outputs[0],consumer)
+        samples[dst_i]=mux.outputs[0]
+    terms=[samples[sample_index[ray]] for ray,w in by_ray.items() if ray in tangent]
     while len(terms)>1:
         terms=[mathop('ADD',a,b) for a,b in zip(terms[::2],terms[1::2])]
     avg=stock('Math.299','ShaderNodeMath')
@@ -325,11 +351,6 @@ def _angle_extend(t):
     if (avg.operation!='MULTIPLY' or abs(avg.inputs[1].default_value-1/24)>1e-8
             or not dst.is_linked or dst.links[0].from_node!=avg):
         raise ValueError('切面首击汇总不匹配，保留原曲率组')
-    t.interface.new_socket(name=_FOLD_OFFSET,in_out='INPUT',socket_type='NodeSocketFloat')
-    t.interface.new_socket(name=FOLD,in_out='INPUT',socket_type='NodeSocketBool')
-    # Offset is clamped upstream. Fade in using the unclamped input.
-    fade=mathop('DIVIDE',src.outputs[_FOLD_OFFSET],.00001)
-    fade.node.use_clamp=True
     projected=mathop('MULTIPLY',raw,cosine)
     valid=mathop('MULTIPLY',mathop('GREATER_THAN',sign,0.),
                  mathop('MULTIPLY',fade,mathop('GREATER_THAN',projected,offset)))
@@ -360,6 +381,7 @@ def _angle_extend(t):
     if selector.operation!='LESS_THAN' or any(v.is_linked or v.default_value!=0 for v in selector.inputs[:2]):
         raise ValueError('半球采样源已更改，保留原组')
     factors=[]
+    normal_pins=[]
     for i in (55,61,64,70,73,79,82,88,91,97,100,106,109,115,118,124):
         coords=[stock('Mix.%03d'%(i+j),'ShaderNodeMix') for j in range(3)]
         for mix in coords:
@@ -369,6 +391,16 @@ def _angle_extend(t):
                     or mix.inputs[2].is_linked or mix.inputs[3].is_linked):
                 raise ValueError('半球分层输入无效，保留原组')
             factors.append(factor)
+        # Follow only the existing hemisphere scales, leaving all tangent paths intact.
+        out=coords[0].outputs[0]
+        if len(out.links)!=1:
+            raise ValueError('半球高度连线已更改，保留原组')
+        scale=out.links[0].to_node
+        if (scale.bl_idname!='ShaderNodeVectorMath' or scale.operation!='SCALE'
+                or out.links[0].to_socket!=scale.inputs[3] or not scale.inputs[0].is_linked
+                or scale.inputs[0].links[0].from_node!=stock('Vector Math.003','ShaderNodeVectorMath')):
+            raise ValueError('未识别半球方向轴，保留原组')
+        normal_pins.append(scale.inputs[0])
         h=coords[0].inputs[2].default_value
         if abs(h*h-coords[0].inputs[3].default_value)>2e-6:
             raise ValueError('未识别半球分层，保留原组')
@@ -381,6 +413,17 @@ def _angle_extend(t):
     blend=mathop('MULTIPLY',blend,fade)
     blend=mathop('MULTIPLY',blend,src.outputs[FOLD])
     for factor in factors:link(blend,factor)
+
+    # Tilt only the existing hemisphere. A small positive normal component
+    # keeps rays off the tangent plane even at the minimum input spread.
+    axial=mathop('MAXIMUM',sin,mathop('MULTIPLY',4.,mathop('MULTIPLY',sin,sin)))
+    axial=mathop('MAXIMUM',1./32.,axial)
+    axial.node.use_clamp=True
+    mask=mathop('MULTIPLY',src.outputs[FOLD],
+                mathop('MULTIPLY',fade,mathop('GREATER_THAN',sign,0.)))
+    amount=mathop('SUBTRACT',1.,mathop('MULTIPLY',mask,mathop('SUBTRACT',1.,axial)))
+    tilted=vec('SCALE',stock('Vector Math.003','ShaderNodeVectorMath').outputs[0],amount)
+    for pin in normal_pins:link(tilted,pin)
     if any(not e.is_valid for e in t.links):raise ValueError('角向射线连接无效')
 
 def _check_angle_source(group):
@@ -549,7 +592,7 @@ def _angle_copy(old, *, color_map=False):
         uv_pin.default_value=False
         g.links.new(source.outputs[ACTIVE_UV],branch.inputs[ACTIVE_UV])
         fold=g.interface.new_socket(name=FOLD,in_out='INPUT',socket_type='NodeSocketBool',
-            description='小扩散时调整半球方向，并增强部分深褶。连续弯面可能变暗。反转法线或非正偏移时保持原结果')
+            description='减轻低扩散下的凹槽发白。扩散不超过 0.25 时采用 16 个半球与 4 个切向采样，至 0.3125 恢复全部 8 个切向采样。连续弯面可能变暗。反转法线或非正偏移时旁路')
         fold.default_value=False
         g.links.new(source.outputs[FOLD],branch.inputs[FOLD])
         g.links.new(floor.inputs[0].links[0].from_socket,branch.inputs[_FOLD_OFFSET])
@@ -593,7 +636,7 @@ def _angle_checked(q):
 class XL_OT_contact_angle(bpy.types.Operator):
     bl_idname='node.xl_contact_angle'
     bl_label='添加角向扩散输出'
-    bl_description='在六或七输出切面首击组的副本中添加 24 射线角向扩散。仅 Cycles，原输出和接线保留。半径贴图按 0 到 1 取值'
+    bl_description='在六或七输出切面首击组的副本中添加最多 24 条射线的角向扩散。仅 Cycles，原输出和接线保留。半径贴图按 0 到 1 取值'
     bl_options={'REGISTER','UNDO'}
 
     @classmethod
