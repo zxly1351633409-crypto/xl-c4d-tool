@@ -88,12 +88,14 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     y,fy=pixel('Y','Height',-4310)
     p.at(-4020,-30100)
     origin=vec(x,y)
+    alphas=[]
     def corner(x,y):
         # Encode straight RGB *before* interpolation. The low sRGB segment
         # is a straight line from zero to the continuous branch intersection.
         p.at(-4310+280*(2*y+x),-24000)
         q=V('DIVIDE',V('ADD',origin,(x+.5,y+.5,0.)),dims)
         t=N('ImageTexture','原像素 %d %d'%(x,y),image,q,interpolation='Closest',extension='REPEAT')
+        alphas.append(t.outputs['Alpha'])
         linear=V('DOT_PRODUCT',t.outputs['Color'],(.2126,.7152,.0722),'线性像素亮度')
         rgb=V('DIVIDE',t.outputs['Color'],t.outputs['Alpha'],'还原非预乘颜色')
         rgb=V('MINIMUM',V('MAXIMUM',rgb,(0.,)*3),(1.,)*3)
@@ -200,7 +202,30 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     order=N('SortElements','正格加权无放回候补',positive_cells,True,0,score,domain='POINT').outputs[0]
     p.at(760,-27000)
     extra=N('SetPosition','候补还原格心',order,True,uv(axes['Z'])).outputs[0]
-    return drawn,value,refill,extra
+    # Classify only contributing source texels. Filtered alpha alone would
+    # mistake the edge of a binary cutout for a semitransparent source.
+    p.at(-2900,-30700)
+    def low_alpha(a,b,f):
+        return p.choose('FLOAT',M('GREATER_THAN',f,0.),a,M('MINIMUM',a,b),'只检查参与插值的像素')
+    a=low_alpha(alphas[0],alphas[1],fx)
+    b=low_alpha(alphas[2],alphas[3],fx)
+    p.at(-2630,-30700)
+    least=low_alpha(a,b,fy)
+    # XL compatibility guard: leave nearly opaque filtering alone if even
+    # uniform white would lose less than one 8-bit sRGB code to this alpha.
+    p.at(-2370,-30700)
+    top=mix(alphas[0],alphas[1],fx)
+    bottom=mix(alphas[2],alphas[3],fx)
+    p.at(-2110,-30700)
+    opacity=mix(top,bottom,fy)
+    limit=((254./255.+.055)/1.055)**2.4
+    # Fade from the straight RGB mean at half opacity to the legacy
+    # filtered luminance at the compatibility limit, with zero end slopes.
+    p.at(-1850,-30700)
+    fade=N('ShaderNodeMapRange','半透明读色平滑过渡',opacity,.5,limit,1.,0.,
+           interpolation_type='SMOOTHSTEP').outputs[0]
+    factor=p.choose('FLOAT',M('GREATER_THAN',least,0.),0.,fade,'保留透明镂空边缘')
+    return drawn,value,refill,extra,(factor,gray)
 
 def _surface_hits(p, base, samples, ins, scale, pos, idx):
     """Map each selected base-tile UV to every triangle covering it.
@@ -451,9 +476,10 @@ def construct(g, image_builder):
         lower=p.choose('VECTOR',surface,lo,(0.,0.,0.),'基础 UV 下界')
         upper=p.choose('VECTOR',surface,hi,(1.,1.,1.),'基础 UV 上界')
         offset=p.choose('VECTOR',surface,shift_lookup,(0.,0.,0.),'行偏移仅用于体积')
+        cdf,exact_value,refill,extra,partial_gray=_surface_cdf(p,ins,count,resolution,idx,pos)
         p.at(-3360,-8000)
         encoded=L('AND',surface,ins['表面 sRGB 灰度'],'仅表面使用 sRGB 灰度')
-        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset,encoded=encoded)
+        weighted=image_builder(g,cloud,ins['图片'],ins['翻转'],ins['灰度对比度'],ins['随机种子'],lower,upper,node_x=-2900,node_y=-4500,lookup=offset,encoded=encoded,partial_gray=partial_gray)
         # Sparse XY columns can otherwise split a large patch along its thickness.
         # Leave dense columns, full volumes and explicit point sources untouched.
         p.at(-2450,-2660)
@@ -484,7 +510,6 @@ def construct(g, image_builder):
         weighted=p.choose('GEOMETRY',L('AND',optimize,L('NOT',surface)),weighted,ranked,'薄板防止大片分层')
         p.at(-2900,-1350)
         valid=p.choose('GEOMETRY',ins['图片驱动'],valid,weighted,'按图像灰度分布')
-        cdf,exact_value,refill,extra=_surface_cdf(p,ins,count,resolution,idx,pos)
         p.at(-2560,-1600)
         # Compare unique positive base-tile candidates, before projection.
         # Nested geometry switches keep the full raster out of the common path.

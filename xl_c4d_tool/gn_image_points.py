@@ -8,7 +8,7 @@ import math
 
 
 def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
-                       node_x=-2000, node_y=-2000, lookup=None, encoded=None):
+                       node_x=-2000, node_y=-2000, lookup=None, encoded=None, partial_gray=None):
     """Return a geometry socket: positive-luminance points in weighted order.
 
     Weight = clamp(luminance or 1-luminance, 0, 1) ** max(contrast, 1e-6).
@@ -93,7 +93,15 @@ def build_image_points(g, geo, image, invert, contrast, seed, lo, hi,
             wire(b, use.inputs['True'])
             return use.outputs['Output']
         gray = choose('合成 sRGB 灰度', 2830, branch, low, high)
-        lum = choose('线性或 sRGB 灰度', 3030, encoded, lum, gray)
+        if partial_gray is not None:
+            # Blend before inversion and contrast. Keep both endpoints exact.
+            factor, straight = partial_gray
+            mix = node('ShaderNodeMix', '半透明表面平滑读色', 3030, -800)
+            mix.data_type = 'FLOAT'
+            f, a, b = (s for s in mix.inputs if s.enabled and s.type == 'VALUE')
+            wire(factor, f); wire(gray, a); wire(straight, b)
+            gray = mix.outputs[0]
+        lum = choose('线性或 sRGB 灰度', 3230, encoded, lum, gray)
     inv = op('SUBTRACT', '反相亮度', 2380, -120, 1.0, lum)
     switch = node('GeometryNodeSwitch', '按输入选择反相', 2580, 0)
     switch.input_type = 'FLOAT'
