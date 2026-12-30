@@ -218,7 +218,7 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
    lay.operator('node.xl_contact_first',icon='NODETREE')
   else:
    n=tree(context).nodes.active
-   if n and n.select and n.type=='GROUP' and n.node_tree and n.node_tree.get('xl_oc_revision')=='xl-curvature-contact-183':
+   if n and n.select and n.type=='GROUP' and n.node_tree and n.node_tree.get('xl_oc_revision') in ('xl-curvature-contact-183','xl-curvature-preview-569'):
     flag=n.inputs.get('仅切面换侧')
     flip=n.inputs.get('反转法线')
     if flag and flip and n.outputs.get('切面首击'):
@@ -230,6 +230,15 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
       row.prop(flag,'default_value',text='仅切面换侧')
      if not flip.is_linked and not flip.default_value:
       box.label(text='开启反转法线后可换侧')
+     if contact_preview.XL_OT_contact_preview.poll(context):
+      box.operator('node.xl_contact_preview',text='添加快速预览 · 12 射线',icon='ADD')
+     elif contact_preview.XL_OT_restore_contact.poll(context):
+      fast=n.outputs.get(contact_preview.TITLE)
+      linked=bool(fast and fast.is_linked)
+      box.label(text='定稿请接回「切面首击」' if linked else '预览接「切面预览 · 12」',icon='INFO')
+      row=box.row()
+      row.enabled=bool(fast) and not linked
+      row.operator('node.xl_restore_contact',text='恢复预览前的曲率组',icon='LOOP_BACK')
   motion=lay.operator('node.xl_cycles_oc_material',text='方格与凹痕动画',icon='NODETREE')
   motion.idx=4
   motion.animated_box=True
@@ -262,8 +271,8 @@ from .instance_reference_ui import CLASSES as REF_CLASSES, draw_reference
 from .instance_decode import XL_OT_instance_decode, XL_OT_instance_snapshot, draw_decode
 from .instance_sequence import XL_OT_instance_sequence, draw_sequence
 INSTANCE_EXTRA=(XL_OT_instance_decode,XL_OT_instance_snapshot,XL_OT_instance_sequence)
-from . import wood_upgrade, wood_cover, contact_adaptive, contact_first
+from . import wood_upgrade, wood_cover, contact_adaptive, contact_first, contact_preview
 def register():
- for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_depth_seed,XL_OT_order_key,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,contact_first.XL_OT_contact_first,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
+ for cls in (NODE_OT_xl_cycles_oc_material,XL_OT_depth_seed,XL_OT_order_key,XL_OT_instance_attribute,*CLASSES,*REF_CLASSES,*INSTANCE_EXTRA,wood_upgrade.XL_OT_wood_optional,wood_cover.XL_OT_wood_cover,contact_adaptive.XL_OT_contact_adaptive,contact_first.XL_OT_contact_first,contact_preview.XL_OT_contact_preview,contact_preview.XL_OT_restore_contact,NODE_PT_xl_cycles_oc_materials):bpy.utils.register_class(cls)
 def unregister():
- for cls in (NODE_PT_xl_cycles_oc_materials,contact_first.XL_OT_contact_first,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,XL_OT_order_key,XL_OT_depth_seed,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
+ for cls in (NODE_PT_xl_cycles_oc_materials,contact_preview.XL_OT_restore_contact,contact_preview.XL_OT_contact_preview,contact_first.XL_OT_contact_first,contact_adaptive.XL_OT_contact_adaptive,wood_cover.XL_OT_wood_cover,wood_upgrade.XL_OT_wood_optional,*reversed(INSTANCE_EXTRA),*reversed(REF_CLASSES),*reversed(CLASSES),XL_OT_instance_attribute,XL_OT_order_key,XL_OT_depth_seed,NODE_OT_xl_cycles_oc_material):bpy.utils.unregister_class(cls)
