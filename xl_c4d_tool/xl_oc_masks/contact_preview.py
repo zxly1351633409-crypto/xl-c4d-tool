@@ -274,7 +274,9 @@ def _angle_extend(t):
            and n.bl_idname=='ShaderNodeMath' and n.operation=='SUBTRACT']
     if len(signs)!=1:raise ValueError('无法识别切面换侧方向')
     sign=signs[0].outputs[0]
-    normal=vec('SCALE',axis,mathop('MULTIPLY',mathop('MULTIPLY',-1.,sign),mathop('MAXIMUM',0.,mathop('COSINE',angle))))
+    opposite=mathop('MULTIPLY',-1.,sign)
+    cosine=mathop('MAXIMUM',0.,mathop('COSINE',angle))
+    normal=vec('SCALE',axis,mathop('MULTIPLY',opposite,cosine))
     sin=mathop('SINE',angle)
     rays=[n for n in t.nodes if n.bl_idname=='ShaderNodeRaycast']
     if len(rays)!=24:raise ValueError('射线数量不匹配')
@@ -290,7 +292,9 @@ def _angle_extend(t):
     pins=[e.to_socket for e in t.links if e.from_node.type=='GROUP_INPUT' and e.from_socket.name=='偏移']
     if not pins:raise ValueError('缺少偏移')
     offset=src.outputs['偏移']
-    lift=mathop('MAXIMUM',0.,mathop('SUBTRACT',mathop('MAXIMUM',src.outputs[EPS],mathop('MULTIPLY',raw,1e-5)),mathop('ABSOLUTE',offset)))
+    margin=mathop('MAXIMUM',src.outputs[EPS],mathop('MULTIPLY',raw,1e-5))
+    abs_offset=mathop('ABSOLUTE',offset)
+    lift=mathop('MAXIMUM',0.,mathop('SUBTRACT',margin,abs_offset))
     bias=vec('SCALE',axis,mathop('MULTIPLY',sign,lift))
     for ray in tangent:
         p=ray.inputs['Position'];original=p.links[0].from_socket
@@ -305,6 +309,78 @@ def _angle_extend(t):
     strength.inputs[2].default_value=5.
     link(src.outputs['强度'],strength.inputs[0])
     link(strength.outputs[0],power)
+
+    # Reuse the eight tangent hits. Compare their total contribution against
+    # the infinite receiver at the same angle, before the strength exponent.
+    weights=[p.links[0].from_node for i in range(243,255)
+             for p in stock('Math.%03d'%i,'ShaderNodeMath').inputs[:2]]
+    by_ray={w.inputs[0].links[0].from_node:w for w in weights}
+    if set(by_ray)!=set(rays) or len(by_ray)!=24:
+        raise ValueError('未找到首击权重，保留原曲率组')
+    terms=[w.outputs[0] for ray,w in by_ray.items() if ray in tangent]
+    while len(terms)>1:
+        terms=[mathop('ADD',a,b) for a,b in zip(terms[::2],terms[1::2])]
+    avg=stock('Math.299','ShaderNodeMath')
+    dst=stock('Math.300','ShaderNodeMath').inputs[0]
+    if (avg.operation!='MULTIPLY' or abs(avg.inputs[1].default_value-1/24)>1e-8
+            or not dst.is_linked or dst.links[0].from_node!=avg):
+        raise ValueError('切面首击汇总不匹配，保留原曲率组')
+    t.interface.new_socket(name=_FOLD_OFFSET,in_out='INPUT',socket_type='NodeSocketFloat')
+    t.interface.new_socket(name=FOLD,in_out='INPUT',socket_type='NodeSocketBool')
+    # Offset is clamped upstream. Fade in using the unclamped input.
+    fade=mathop('DIVIDE',src.outputs[_FOLD_OFFSET],.00001)
+    fade.node.use_clamp=True
+    projected=mathop('MULTIPLY',raw,cosine)
+    valid=mathop('MULTIPLY',mathop('GREATER_THAN',sign,0.),
+                 mathop('MULTIPLY',fade,mathop('GREATER_THAN',projected,offset)))
+    ratio=mathop('DIVIDE',abs_offset,
+                 mathop('MAXIMUM',projected,1e-12))
+    flat=mathop('MULTIPLY',mathop('MAXIMUM',0.,mathop('SUBTRACT',1.,ratio)),1/3)
+    observed=mathop('MULTIPLY',terms[0],1/24)
+    excess=mathop('MINIMUM',flat,mathop('MAXIMUM',0.,mathop('SUBTRACT',observed,flat)))
+    room=mathop('MAXIMUM',0.,mathop('SUBTRACT',1/3,observed))
+    fraction=mathop('DIVIDE',room,mathop('MAXIMUM',1e-8,mathop('SUBTRACT',1/3,flat)))
+    fraction.node.use_clamp=True
+    extra=mathop('MULTIPLY',valid,mathop('MULTIPLY',excess,fraction))
+    # Fade both terms smoothly towards zero for normal incidence.
+    low=mathop('MULTIPLY',spread,4.)
+    low.node.use_clamp=True
+    extra=mathop('MULTIPLY',extra,low)
+    switch=make('Mix')
+    switch.data_type='FLOAT'
+    switch.label=FOLD
+    link(src.outputs[FOLD],switch.inputs[0])
+    link(avg.outputs[0],switch.inputs[2])
+    link(mathop('ADD',avg.outputs[0],extra),switch.inputs[3])
+    link(switch.outputs[0],dst)
+
+    # Blend the existing cosine and uniform direction endpoints in the
+    # hemisphere only. The eight tangent directions remain independent.
+    selector=stock('Math.100','ShaderNodeMath')
+    if selector.operation!='LESS_THAN' or any(v.is_linked or v.default_value!=0 for v in selector.inputs[:2]):
+        raise ValueError('半球采样源已更改，保留原组')
+    factors=[]
+    for i in (55,61,64,70,73,79,82,88,91,97,100,106,109,115,118,124):
+        coords=[stock('Mix.%03d'%(i+j),'ShaderNodeMix') for j in range(3)]
+        for mix in coords:
+            factor=mix.inputs[0]
+            if (mix.data_type!='FLOAT' or not factor.is_linked
+                    or factor.links[0].from_node!=selector
+                    or mix.inputs[2].is_linked or mix.inputs[3].is_linked):
+                raise ValueError('半球分层输入无效，保留原组')
+            factors.append(factor)
+        h=coords[0].inputs[2].default_value
+        if abs(h*h-coords[0].inputs[3].default_value)>2e-6:
+            raise ValueError('未识别半球分层，保留原组')
+    # Coefficient derived on geometric wedges. Cap at the lowest calibrated
+    # angle, fading smoothly to the original distribution at zero spread.
+    ramp=mathop('MULTIPLY',mathop('SUBTRACT',.70,spread),.8595/(.70-.42))
+    ramp.node.use_clamp=True
+    blend=mathop('MINIMUM',ramp,low)
+    blend=mathop('MULTIPLY',blend,mathop('GREATER_THAN',sign,0.))
+    blend=mathop('MULTIPLY',blend,fade)
+    blend=mathop('MULTIPLY',blend,src.outputs[FOLD])
+    for factor in factors:link(blend,factor)
     if any(not e.is_valid for e in t.links):raise ValueError('角向射线连接无效')
 
 def _check_angle_source(group):
@@ -321,6 +397,8 @@ COLOR_REV='xl-curvature-color-radius-170'
 
 
 ACTIVE_UV='角向按活动UV采样'
+FOLD='角向深褶增强'
+_FOLD_OFFSET='增强前偏移'
 
 
 def _install_grid(g):
@@ -470,6 +548,11 @@ def _angle_copy(old, *, color_map=False):
             description='仅影响角向扩散。使用活动渲染 UV，减轻纹理空间变化时的采样漂移。编辑、切换或重叠 UV 可能改变分布')
         uv_pin.default_value=False
         g.links.new(source.outputs[ACTIVE_UV],branch.inputs[ACTIVE_UV])
+        fold=g.interface.new_socket(name=FOLD,in_out='INPUT',socket_type='NodeSocketBool',
+            description='小扩散时调整半球方向，并增强部分深褶。连续弯面可能变暗。反转法线或非正偏移时保持原结果')
+        fold.default_value=False
+        g.links.new(source.outputs[FOLD],branch.inputs[FOLD])
+        g.links.new(floor.inputs[0].links[0].from_socket,branch.inputs[_FOLD_OFFSET])
         g.links.new(branch.outputs['切面首击'],out.inputs[KEY])
         if any(not e.is_valid for e in g.links):raise ValueError('无效连接')
         g['xl_oc_revision']=COLOR_REV if color_map else ANGLE_REV
@@ -602,7 +685,8 @@ class XL_OT_restore_angle(bpy.types.Operator):
         tree,q=active(context)
         return bool(_angle_current(tree,q) and not q.outputs[KEY].is_linked and not q.inputs[EPS].is_linked
                     and not (q.inputs.get(SIDE) and q.inputs[SIDE].is_linked)
-                    and not (q.inputs.get(ACTIVE_UV) and q.inputs[ACTIVE_UV].is_linked))
+                    and not (q.inputs.get(ACTIVE_UV) and q.inputs[ACTIVE_UV].is_linked)
+                    and not (q.inputs.get(FOLD) and q.inputs[FOLD].is_linked))
 
     def execute(self,context):
         from .quick_tools import active
@@ -621,6 +705,9 @@ class XL_OT_restore_angle(bpy.types.Operator):
             uv_pin=q.inputs.get(ACTIVE_UV)
             if uv_pin and (uv_pin.is_linked or uv_pin.hide or uv_pin.default_value):
                 raise ValueError('请先断开并关闭「角向按活动UV采样」，再恢复原组')
+            fold=q.inputs.get(FOLD)
+            if fold and (fold.is_linked or fold.hide or fold.default_value):
+                raise ValueError('请先断开并关闭「角向深褶增强」，再恢复原组')
             q.node_tree=old
             del q[ANGLE_STATE];del q[ANGLE_OLD]
         except Exception as exc:
