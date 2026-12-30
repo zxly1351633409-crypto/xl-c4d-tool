@@ -46,6 +46,112 @@ class Graph:
     def attr(self,geo,kind,name,field,domain='FACE'):
         return self.node('StoreNamedAttribute',name if isinstance(name,str) else '传递外壳 UV',geo,True,name,field,data_type=kind,domain=domain).outputs[0]
 
+def _surface_cdf(p, ins, count, side, idx, pos):
+    """Draw from the full base-tile raster. No input-dependent random seed.
+
+    The atlas stores inclusive mass within each row. A much smaller second
+    table stores preceding rows, to bound float accumulation to 10*P terms.
+    Search both tables from a small point cloud, never a grid per draw.
+    """
+    N,V,M,L=p.node,p.vec,p.math,p.logic
+    def vec(x,y=0,z=0):
+        return N('ShaderNodeCombineXYZ','组合数值',x,y,z).outputs[0]
+    def lookup(geo,value,index):
+        return N('SampleIndex','读取累计量',geo,value,index,data_type='FLOAT',domain='POINT').outputs[0]
+    def uv(i):
+        u=M('ADD',M('MODULO',i,side),.5)
+        v=M('SUBTRACT',M('SUBTRACT',side,.5),M('FLOOR',M('DIVIDE',i,side)))
+        return V('SCALE',vec(u,v),M('DIVIDE',1,side),'从图片顶行读取格心')
+    p.at(-4900,-24000)
+    size=M('MULTIPLY',side,side,'基础 UV 全格数')
+    grid=N('Points','表面累计格',size,(0.,0.,0.),.00001).outputs[0]
+    xy=uv(idx)
+    image=ins['图片']
+    # The original linear option retains the existing Rec.709 weights.
+    p.at(-4600,-24000)
+    tex=N('ImageTexture','线性双线性采样',image,xy,interpolation='Linear',extension='REPEAT')
+    linear=V('DOT_PRODUCT',tex.outputs['Color'],(.2126,.7152,.0722),'线性亮度')
+    info=N('ImageInfo','读取像素尺寸',image)
+    dims=vec(info.outputs['Width'],info.outputs['Height'],1.)
+    st=V('SUBTRACT',V('MULTIPLY',xy,dims),(.5,.5,0.),'相邻像素坐标')
+    origin=V('FLOOR',st)
+    f=N('ShaderNodeSeparateXYZ','双线性比例',V('FRACTION',st)).outputs
+    def corner(x,y):
+        # Encode straight RGB *before* interpolation. The low sRGB segment
+        # is a straight line from zero to the continuous branch intersection.
+        p.at(-4310+280*(2*y+x),-24000)
+        q=V('DIVIDE',V('ADD',origin,(x+.5,y+.5,0.)),dims)
+        t=N('ImageTexture','原像素 %d %d'%(x,y),image,q,interpolation='Closest',extension='REPEAT')
+        rgb=V('DIVIDE',t.outputs['Color'],t.outputs['Alpha'],'还原非预乘颜色')
+        rgb=V('MINIMUM',V('MAXIMUM',rgb,(0.,)*3),(1.,)*3)
+        cut=(.00313066844,)*3
+        base=V('MAXIMUM',rgb,cut)
+        root=V('POWER',base,(1./2.4,)*3,'逐通道幂')
+        high=V('SUBTRACT',(1.,)*3,V('SCALE',V('SUBTRACT',(1.,)*3,root),1.055))
+        encoded=V('MULTIPLY',high,V('DIVIDE',rgb,base),'原像素 sRGB')
+        return V('DOT_PRODUCT',encoded,(1./3.,)*3,'三通道平均')
+    c=[corner(x,y) for y in range(2) for x in range(2)]
+    p.at(-3140,-24000)
+    def mix(a,b,k):
+        return M('ADD',a,M('MULTIPLY',M('SUBTRACT',b,a),k))
+    encoded=mix(mix(c[0],c[1],f['X']),mix(c[2],c[3],f['X']),f['Y'])
+    gray=p.choose('FLOAT',ins['表面 sRGB 灰度'],linear,encoded,'累计抽样的灰度')
+    p.at(-2860,-24000)
+    gray=M('MINIMUM',M('MAXIMUM',gray,0.),1.)
+    value=p.choose('FLOAT',ins['翻转'],gray,M('SUBTRACT',1.,gray),'反相累计权重')
+    w=M('POWER',value,ins['灰度对比度'],'格子权重')
+    row=M('FLOOR',M('DIVIDE',idx,side))
+    prefix=N('AccumulateField','行内累计',w,row,data_type='FLOAT',domain='POINT')
+    atlas=N('SetPosition','存储每格累计值和权重',grid,True,vec(prefix.outputs['Leading'],w)).outputs[0]
+    axes=N('ShaderNodeSeparateXYZ','查询位置和累计量',pos).outputs
+    p.at(-2570,-24000)
+    rows=N('Points','行索引',side,(0.,0.,0.),.00001).outputs[0]
+    last=M('SUBTRACT',M('MULTIPLY',M('ADD',idx,1.),side),1.)
+    mass=lookup(atlas,axes['X'],last)
+    totals=N('AccumulateField','逐行累计',mass,0,data_type='FLOAT',domain='POINT')
+    table=N('SetPosition','每行起始值和总重',rows,True,vec(totals.outputs['Trailing'],totals.outputs['Total'])).outputs[0]
+    total=lookup(table,axes['Y'],0)
+    p.at(-2280,-24000)
+    rng=N('FunctionNodeRandomValue','与图片和精度无关的分位数',data_type='FLOAT')
+    wire(p.g,idx,rng.inputs['ID'])
+    wire(p.g,ins['随机种子'],rng.inputs['Seed'])
+    draw=next(s for s in rng.outputs if s.enabled and s.type=='VALUE')
+    q=M('MULTIPLY',M('MAXIMUM',draw,1.e-7),total,'选择累计位置')
+    last=M('SUBTRACT',size,1.)
+    queries=N('Points','重复格候补',M('MULTIPLY',count,4.),(0.,0.,0.),.00001).outputs[0]
+    queries=N('SetPosition','左右边界与目标值',queries,True,vec(0.,last,q)).outputs[0]
+    # At most 1920^2 cells. Geometry carries the three search values.
+    p.at(-1970,-24000)
+    start=N('RepeatInput','二分搜索开始')
+    p.at(-770,-24000)
+    stop=N('RepeatOutput','得到格号')
+    start.pair_with_output(stop)
+    # Blender localizes the new repeat item's display name. This zone
+    # carries exactly one geometry item, independent of the UI language.
+    def repeat_geometry(sockets):
+        (port,) = (s for s in sockets if s.type=='GEOMETRY')
+        return port
+    start.inputs['Iterations'].default_value=22
+    wire(p.g,queries,repeat_geometry(start.inputs))
+    p.at(-1680,-24000)
+    a,b,target=axes['X'],axes['Y'],axes['Z']
+    mid=M('FLOOR',M('MULTIPLY',M('ADD',a,b),.5),label='区间中点')
+    r=M('FLOOR',M('DIVIDE',mid,side))
+    end=M('ADD',lookup(table,axes['X'],r),lookup(atlas,axes['X'],mid),'到该格的总重')
+    p.at(-1360,-24000)
+    lower=M('LESS_THAN',end,target,'目标落在更后面')
+    left=p.choose('FLOAT',lower,a,M('ADD',mid,1.),'收紧左界')
+    right=p.choose('FLOAT',lower,mid,b,'收紧右界')
+    step=N('SetPosition','更新查询区间',repeat_geometry(start.outputs),True,vec(left,right,target))
+    wire(p.g,step.outputs[0],repeat_geometry(stop.inputs))
+    p.at(-460,-24000)
+    rank=N('AccumulateField','同一格出现次序',1,a,data_type='INT',domain='POINT')
+    first=M('LESS_THAN',rank.outputs['Leading'],1.5,'只用首次命中')
+    valid=M('GREATER_THAN',lookup(atlas,axes['Y'],a),0.,'不使用黑格')
+    keep=N('SeparateGeometry','有限候补并去重',repeat_geometry(stop.outputs),L('AND',first,valid),domain='POINT')
+    p.at(-160,-24000)
+    return N('SetPosition','累计抽到的 UV',keep.outputs[0],True,uv(a)).outputs[0]
+
 def _surface_hits(p, base, samples, ins, scale, pos, idx):
     """Map each selected base-tile UV to every triangle covering it.
 
@@ -186,7 +292,7 @@ def construct(g, image_builder):
     socket('外部点源','Bool',False,desc='使用体内顶点。没有至少两个有效点时显示源几何')
     socket('图片','Image')
     socket('图片驱动','Bool',False,desc='局部 XY 亮度控制体积点密度，纯黑无有效点时显示源几何')
-    socket('采样精度','Int',96,8,192,'图片模式下每个包围盒轴的分格数。仅计算抽取的候选位置')
+    socket('采样精度','Int',96,8,192,'体积按每轴分格。表面每轴取十倍格数，累计抽样读取全格')
     socket('灰度偏移一格','Bool',False,desc='仅作默认 XY 平铺灰度贴图对照。采样读上一行，种子不位移')
     socket('翻转','Bool',False)
     socket('灰度对比度','Float',1.0,0.05,8)
@@ -194,10 +300,11 @@ def construct(g, image_builder):
     socket('图片表面采样','Bool',False,desc='开启图片驱动后按外表面 UV 的 0–1 基础区投射。重叠可多次命中，缺 UV 或超限时保留源。外部点源优先')
     socket('表面深度','Float',.007,0.,100.,'仅图片表面采样。沿面法线随机内偏的局部最大距离，按厚度限制，零也保留极小内偏').subtype='DISTANCE'
     socket('稳定重叠深度','Bool',False,desc='按基础样点和局部空间顺序分配深度。重叠的零缝凸体补算共享交点。关闭沿用原顺序')
-    socket('表面 sRGB 灰度','Bool',False,desc='仅图片表面采样。把线性亮度转为 sRGB 灰度，再反相并应用对比度。增强暗灰区域的采样机会。关闭使用线性亮度')
+    socket('表面 sRGB 灰度','Bool',False,desc='仅图片表面采样。默认采样把线性亮度转 sRGB，累计抽样用 sRGB 原像素三通道均值。之后反相并应用对比度。关闭使用线性亮度')
     socket('独立深度种子','Bool',False,desc='仅图片表面采样。固定图片样点，单独改变沿法线的内偏距离。关闭时沿用主随机种子加一')
     socket('深度随机种子','Int',0,0,1000001,'开启独立深度种子后生效。换一个整数可重排表面深度范围内的内偏，数值大小不代表倾角')
     socket('修复重叠交点','Bool',False,desc='仅零缝凸体图片表面多重命中。补算共享交点，不改变种子或顺序。稳定重叠深度已自带补算。启用此项额外核验闭合、块数与总体积，异常时显示源')
+    socket('表面累计抽样','Bool',False,desc='仅图片表面。原抽样有效 UV 格不足时才尝试全格累计，获得更多格才替换。替换可能改变位置，高精度较慢。控制基础格数量，不保证碎片数')
     p.at(-4800)
     ins=N('NodeGroupInput','上游网格与破碎参数').outputs
     source=ins['几何数据']
@@ -313,6 +420,20 @@ def construct(g, image_builder):
         weighted=p.choose('GEOMETRY',L('AND',optimize,L('NOT',surface)),weighted,ranked,'薄板防止大片分层')
         p.at(-2900,-1350)
         valid=p.choose('GEOMETRY',ins['图片驱动'],valid,weighted,'按图像灰度分布')
+        cdf=_surface_cdf(p,ins,count,resolution,idx,pos)
+        p.at(-2560,-1600)
+        # Compare unique positive base-tile candidates, before projection.
+        # Nested geometry switches keep the full raster out of the common path.
+        def point_count(geo,label):
+            return N('AttributeDomainSize',label,geo,component='POINTCLOUD').outputs['Point Count']
+        available=point_count(valid,'原抽样有效格数')
+        insufficient=M('LESS_THAN',available,count,'原抽样不足请求数')
+        requested=L('AND',surface,ins['表面累计抽样'],'仅图片表面可补采')
+        p.at(-2220,-1800)
+        larger=M('GREATER_THAN',point_count(cdf,'累计抽样有效格数'),available,'有更多不同格')
+        improve=p.choose('BOOLEAN',insufficient,False,larger,'足量时不计算累计格')
+        sparse_used=p.choose('BOOLEAN',requested,False,improve,'只在能补足更多格时替换')
+        valid=p.choose('GEOMETRY',sparse_used,valid,cdf,'保留完整的原候选分支')
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
     if image_builder:
@@ -435,7 +556,7 @@ def construct(g, image_builder):
             return N('SeparateGeometry','分配共用角点',cloud,matches,domain='POINT').outputs[0]
 
         # Re-share the added corners so both sides receive the same candidates.
-        # The lazy switch bypasses this pass on the default and single-layer paths.
+        # The lazy switch bypasses this pass unless recovery is requested.
         p.at(-2530,-19000)
         again=N('ForeachGeometryElementInput','重叠层补算')
         p.at(-280,-19000)
@@ -450,7 +571,11 @@ def construct(g, image_builder):
         all_corners=p.join(pool,extra,'补齐共享角点')
         overlap=L('AND',good,M('GREATER_THAN',multi,1),'凸体多重命中')
         request=L('OR',ins['稳定重叠深度'],ins['修复重叠交点'],'保留旧补算或单独补算')
-        repair=L('AND',overlap,request,'仅重叠凸体补算')
+        repair=L('AND',overlap,request,'重叠凸体补算请求')
+        # Even a single UV sheet can have nearly coincident corners after
+        # sparse recovery. Reuse the existing second pole and its checks.
+        sparse_convex=L('AND',good,sparse_used,'实际补采的凸体')
+        repair=L('OR',repair,sparse_convex,'重叠或稀疏交点补算')
         pool=p.choose('GEOMETRY',repair,pool,all_corners,'重叠时使用双基点')
         p.at(300,-11900)
         shared=L('AND',surface,L('NOT',M('GREATER_THAN',ins['断缝宽度'],0)),'表面无间隙时共用交点')
@@ -533,6 +658,7 @@ def construct(g, image_builder):
         ok=L('AND',volume_ok,L('AND',count_ok,L('NOT',open_edge)))
         enabled=L('AND',shared,ins['修复重叠交点'],'零缝表面独立请求')
         guard=p.choose('BOOLEAN',enabled,False,overlap,'其他路径跳过投射检查')
+        guard=L('OR',guard,L('AND',shared,sparse_convex),'补采时同样核验零缝结果')
         p.at(3620)
     marked=p.attr(parts,'BOOLEAN','_xl_new_cell',True,'POINT')
     joined=p.join(marked,p.attr(src,'BOOLEAN','_xl_new_cell',False,'POINT'),'继承上游材质槽')
@@ -548,7 +674,7 @@ def construct(g, image_builder):
         parts=N('RemoveAttribute','清理临时属性',parts,None,key).outputs[0]
     if image_builder:
         p.at(5250,3300)
-        warn=N('Warning','补算结果保护',L('NOT',ok),'重叠交点补算后闭合、块数或体积检查未通过。已保留源网格。')
+        warn=N('Warning','补算结果保护',L('NOT',ok),'交点补算后闭合、块数或体积检查未通过。已保留源网格。')
         checked=p.choose('GEOMETRY',warn.outputs[0],parts,source,'补算异常保留源')
         parts=p.choose('GEOMETRY',guard,parts,checked,'保留未开启时的原路径')
         p.at(4160,-680)
@@ -626,6 +752,8 @@ def construct(g, image_builder):
     g['xl_surface_gray_revision']='GN107'
     g['xl_surface_seed_revision']='GN108'
     g['xl_surface_repair_revision']='GN108R'
+    g['xl_surface_cdf_revision']='GN109'
+    g['xl_surface_sparse_revision']='GN110'
     return g
 
 def build():
