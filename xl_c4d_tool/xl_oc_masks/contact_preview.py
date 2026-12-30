@@ -372,7 +372,34 @@ def _angle_extend(t):
     switch.label=FOLD
     link(src.outputs[FOLD],switch.inputs[0])
     link(avg.outputs[0],switch.inputs[2])
-    link(mathop('ADD',avg.outputs[0],extra),switch.inputs[3])
+    # When a low-spread wall is partially visible, short direction
+    # vectors reduce the effective reach of the first-hit rays. Recover
+    # only intermediate hits: w(1-w) vanishes on misses and at contact.
+    # Stop at a quarter of the 16-ray hemisphere; close steep walls
+    # already produce too much occlusion. Preserve the tangent baseline.
+    # H = sum(w)/24, S = sum(w*(1-w))/24. Pair products as
+    # multiply-adds. The correction is bounded by 1/6 - H whenever
+    # 0 <= H <= 1/6, and vanishes for H >= 1/6.
+    hemi=mathop('SUBTRACT',avg.outputs[0],observed)
+    weights=[weight.outputs[0] for ray,weight in by_ray.items() if ray not in tangent]
+    squares=[]
+    for a,b in zip(weights[::2],weights[1::2]):
+        square=mathop('MULTIPLY_ADD',a,a)
+        link(mathop('MULTIPLY',b,b),square.node.inputs[2])
+        squares.append(square)
+    while len(squares)>1:
+        squares=[mathop('ADD',a,b) for a,b in zip(squares[::2],squares[1::2])]
+    partial=mathop('MAXIMUM',0.,mathop('SUBTRACT',hemi,mathop('MULTIPLY',squares[0],1./24)))
+    headroom=mathop('SUBTRACT',1.,mathop('MULTIPLY',6.,hemi))
+    headroom.node.use_clamp=True
+    narrow=mathop('MULTIPLY',mathop('SUBTRACT',.25,spread),8.)
+    narrow.node.use_clamp=True
+    # Ease in from both ends of the valid range of the tangent offset.
+    gain=mathop('MULTIPLY',mathop('MULTIPLY',narrow,valid),mathop('MULTIPLY',flat,3.))
+    pressure=mathop('MULTIPLY',headroom,mathop('MULTIPLY',headroom,2.))
+    pressure.node.use_clamp=True
+    correction=mathop('MULTIPLY',gain,mathop('MULTIPLY',partial,pressure))
+    link(mathop('ADD',mathop('ADD',avg.outputs[0],extra),correction),switch.inputs[3])
     link(switch.outputs[0],dst)
 
     # Blend the existing cosine and uniform direction endpoints in the
