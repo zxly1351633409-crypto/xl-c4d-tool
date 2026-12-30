@@ -64,24 +64,37 @@ def _surface_cdf(p, ins, count, side, idx, pos):
         return V('SCALE',vec(u,v),M('DIVIDE',1,side),'从图片顶行读取格心')
     p.at(-4900,-24000)
     size=M('MULTIPLY',side,side,'基础 UV 全格数')
-    grid=N('Points','表面累计格',size,(0.,0.,0.),.00001).outputs[0]
-    xy=uv(idx)
+    # Use the same Position field on the full grid and on ranked UV candidates.
+    # The atlas is still lazy. Ordinary images need only the candidate samples.
+    grid=N('Points','表面累计格',size,uv(idx),.00001).outputs[0]
     image=ins['图片']
-    # The original linear option retains the existing Rec.709 weights.
     p.at(-4600,-24000)
-    tex=N('ImageTexture','线性双线性采样',image,xy,interpolation='Linear',extension='REPEAT')
-    linear=V('DOT_PRODUCT',tex.outputs['Color'],(.2126,.7152,.0722),'线性亮度')
     info=N('ImageInfo','读取像素尺寸',image)
     dims=vec(info.outputs['Width'],info.outputs['Height'],1.)
-    st=V('SUBTRACT',V('MULTIPLY',xy,dims),(.5,.5,0.),'相邻像素坐标')
-    origin=V('FLOOR',st)
-    f=N('ShaderNodeSeparateXYZ','双线性比例',V('FRACTION',st)).outputs
+    cell=V('FLOOR',V('SCALE',pos,side),label='还原整数格号')
+    ij=N('ShaderNodeSeparateXYZ','整数格坐标',cell).outputs
+    den=M('MULTIPLY',side,2.,'双倍网格宽度')
+    def pixel(axis,dim,x):
+        # st = ((2*i+1)*width + side)/(2*side) - 1.
+        # Exact center coincidences have zero remainder, even for non-power-
+        # of-two textures. A real, arbitrarily faint neighbor is never cut off.
+        p.at(x,-30100)
+        odd=M('ADD',M('MULTIPLY',ij[axis],2.),1.)
+        num=N('FunctionNodeIntegerMath','像素位置分子',odd,info.outputs[dim],side,operation='MULTIPLY_ADD').outputs[0]
+        q=N('FunctionNodeIntegerMath','左侧像素加一',num,den,operation='DIVIDE').outputs[0]
+        r=N('FunctionNodeIntegerMath','双线性权重余数',num,den,operation='MODULO').outputs[0]
+        return M('SUBTRACT',q,1.),M('DIVIDE',r,den)
+    x,fx=pixel('X','Width',-4600)
+    y,fy=pixel('Y','Height',-4310)
+    p.at(-4020,-30100)
+    origin=vec(x,y)
     def corner(x,y):
         # Encode straight RGB *before* interpolation. The low sRGB segment
         # is a straight line from zero to the continuous branch intersection.
         p.at(-4310+280*(2*y+x),-24000)
         q=V('DIVIDE',V('ADD',origin,(x+.5,y+.5,0.)),dims)
         t=N('ImageTexture','原像素 %d %d'%(x,y),image,q,interpolation='Closest',extension='REPEAT')
+        linear=V('DOT_PRODUCT',t.outputs['Color'],(.2126,.7152,.0722),'线性像素亮度')
         rgb=V('DIVIDE',t.outputs['Color'],t.outputs['Alpha'],'还原非预乘颜色')
         rgb=V('MINIMUM',V('MAXIMUM',rgb,(0.,)*3),(1.,)*3)
         cut=(.00313066844,)*3
@@ -89,20 +102,20 @@ def _surface_cdf(p, ins, count, side, idx, pos):
         root=V('POWER',base,(1./2.4,)*3,'逐通道幂')
         high=V('SUBTRACT',(1.,)*3,V('SCALE',V('SUBTRACT',(1.,)*3,root),1.055))
         encoded=V('MULTIPLY',high,V('DIVIDE',rgb,base),'原像素 sRGB')
-        return V('DOT_PRODUCT',encoded,(1./3.,)*3,'三通道平均')
+        mean=V('DOT_PRODUCT',encoded,(1./3.,)*3,'三通道平均')
+        return p.choose('FLOAT',ins['表面 sRGB 灰度'],linear,mean,'按选项读取像素')
     c=[corner(x,y) for y in range(2) for x in range(2)]
     p.at(-3140,-24000)
     def mix(a,b,k):
         return M('ADD',a,M('MULTIPLY',M('SUBTRACT',b,a),k))
-    encoded=mix(mix(c[0],c[1],f['X']),mix(c[2],c[3],f['X']),f['Y'])
-    gray=p.choose('FLOAT',ins['表面 sRGB 灰度'],linear,encoded,'累计抽样的灰度')
+    gray=mix(mix(c[0],c[1],fx),mix(c[2],c[3],fx),fy)
     p.at(-2860,-24000)
     gray=M('MINIMUM',M('MAXIMUM',gray,0.),1.)
     value=p.choose('FLOAT',ins['翻转'],gray,M('SUBTRACT',1.,gray),'反相累计权重')
     w=M('POWER',value,ins['灰度对比度'],'格子权重')
     row=M('FLOOR',M('DIVIDE',idx,side))
     prefix=N('AccumulateField','行内累计',w,row,data_type='FLOAT',domain='POINT')
-    atlas=N('SetPosition','存储每格累计值和权重',grid,True,vec(prefix.outputs['Leading'],w)).outputs[0]
+    atlas=N('SetPosition','存储每格累计值和权重',grid,True,vec(prefix.outputs['Leading'],w,idx)).outputs[0]
     axes=N('ShaderNodeSeparateXYZ','查询位置和累计量',pos).outputs
     p.at(-2570,-24000)
     rows=N('Points','行索引',side,(0.,0.,0.),.00001).outputs[0]
@@ -149,8 +162,26 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     first=M('LESS_THAN',rank.outputs['Leading'],1.5,'只用首次命中')
     valid=M('GREATER_THAN',lookup(atlas,axes['Y'],a),0.,'不使用黑格')
     keep=N('SeparateGeometry','有限候补并去重',repeat_geometry(stop.outputs),L('AND',first,valid),domain='POINT')
-    p.at(-160,-24000)
-    return N('SetPosition','累计抽到的 UV',keep.outputs[0],True,uv(a)).outputs[0]
+    # Four attempts per request may miss dim cells. Only if every positive
+    # cell fits, append the missing ones after the existing draw order.
+    p.at(-440,-27000)
+    hits=keep.outputs[0]
+    used=N('AttributeDomainSize','累计已取不同格数',hits,component='POINTCLOUD').outputs['Point Count']
+    positive=M('GREATER_THAN',axes['Y'],0.,'累计表正权重')
+    known=N('AttributeStatistic','累计表有效格总数',atlas,True,positive,domain='POINT',data_type='FLOAT').outputs['Sum']
+    room=M('LESS_THAN',used,count,'抽取后仍有空位')
+    fits=M('LESS_THAN',known,M('ADD',count,.5),'全部有效格可容纳')
+    need=L('AND',fits,M('GREATER_THAN',known,used),'仍有未选中的有效格')
+    finish=p.choose('BOOLEAN',room,False,need,'有空位才核对全格数量')
+    p.at(-160,-27000)
+    tail=N('SeparateGeometry','只取正权重格',atlas,positive,domain='POINT').outputs[0]
+    tail=N('SetPosition','保留原格号',tail,True,vec(axes['Z'],0.)).outputs[0]
+    # Graph.join adds the second multi-input link at the front in Blender.
+    merged=p.join(tail,hits,'先随机命中再补未命中格')
+    complete=N('SeparateGeometry','按原格号去重',merged,first,domain='POINT').outputs[0]
+    chosen=p.choose('GEOMETRY',finish,hits,complete,'仅稀疏且可全选时补齐')
+    p.at(150,-24000)
+    return N('SetPosition','累计抽到的 UV',chosen,True,uv(a)).outputs[0],value
 
 def _surface_hits(p, base, samples, ins, scale, pos, idx):
     """Map each selected base-tile UV to every triangle covering it.
@@ -434,15 +465,22 @@ def construct(g, image_builder):
         weighted=p.choose('GEOMETRY',L('AND',optimize,L('NOT',surface)),weighted,ranked,'薄板防止大片分层')
         p.at(-2900,-1350)
         valid=p.choose('GEOMETRY',ins['图片驱动'],valid,weighted,'按图像灰度分布')
-        cdf=_surface_cdf(p,ins,count,resolution,idx,pos)
+        cdf,exact_value=_surface_cdf(p,ins,count,resolution,idx,pos)
         p.at(-2560,-1600)
         # Compare unique positive base-tile candidates, before projection.
         # Nested geometry switches keep the full raster out of the common path.
         def point_count(geo,label):
             return N('AttributeDomainSize',label,geo,component='POINTCLOUD').outputs['Point Count']
+        # Do not count a rounded-up black texel as a valid point. Retain
+        # the legacy rank and use an exact zero test, not an intensity cutoff.
+        requested=L('AND',surface,ins['表面累计抽样'],'仅图片表面可补采')
+        p.at(-2490,-15900)
+        support=M('GREATER_THAN',exact_value,0.,'格心有真实权重')
+        filtered=N('SeparateGeometry','仅保留有效图片格',valid,support,domain='POINT').outputs[0]
+        valid=p.choose('GEOMETRY',requested,valid,filtered,'补采前核对有效格')
+        p.at(-2560,-1600)
         available=point_count(valid,'原抽样有效格数')
         insufficient=M('LESS_THAN',available,count,'原抽样不足请求数')
-        requested=L('AND',surface,ins['表面累计抽样'],'仅图片表面可补采')
         p.at(-2220,-1800)
         larger=M('GREATER_THAN',point_count(cdf,'累计抽样有效格数'),available,'有更多不同格')
         improve=p.choose('BOOLEAN',insufficient,False,larger,'足量时不计算累计格')
@@ -771,6 +809,7 @@ def construct(g, image_builder):
     g['xl_surface_cdf_revision']='GN109'
     g['xl_surface_sparse_revision']='GN110'
     g['xl_surface_pool_revision']='GN111'
+    g['xl_surface_grid_revision']='GN112'
     return g
 
 def build():
