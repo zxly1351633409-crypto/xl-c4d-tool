@@ -611,6 +611,106 @@ def _surface_hits(p, base, samples, ins, scale, pos, idx, slots, resolution, ali
 
 
 
+def _supported_hull(p, points, planes, pole, idx, pos, inward_face):
+    # Only reached when the existing supported hull still folds inward.
+    # A shared corner can lie close to a bisector but not be an extreme
+    # point of this cell. Keep one original point per unambiguous triple.
+    N,V,M,L=p.node,p.vec,p.math,p.logic
+    def count(geo):
+        return N('AttributeDomainSize','局部复核规模',geo,component='POINTCLOUD').outputs['Point Count']
+    def sample(geo,i):
+        return N('SampleIndex','复核原坐标',geo,pos,i,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+    p.at(650,-53000)
+    m=count(planes)
+    need=M('MULTIPLY',count(points),m)
+    fits=L('AND',M('LESS_THAN',m,1024.5),M('LESS_THAN',need,262144.5),'整片复核预算')
+    fits=L('AND',fits,M('LESS_THAN',count(points),64.5),'仅复核小型折回单元')
+    pairs=N('Points','原角点与支撑面对照',p.choose('INT',fits,0,need,'超限不展开'),(0.,0.,0.),.00001).outputs[0]
+    p.at(930,-53000)
+    ci=M('FLOOR',M('DIVIDE',idx,m))
+    pi=M('MODULO',idx,m)
+    x=sample(points,ci)
+    h=sample(planes,pi)
+    p.at(1210,-53000)
+    # h.(x-pole) <= 1. Distances are in unit-diagonal space. This
+    # stricter contact test never widens the original shared tolerance.
+    eps=4.*2.**-23
+    d=M('DIVIDE',M('SUBTRACT',V('DOT_PRODUCT',V('SUBTRACT',x,pole),h),1.),V('LENGTH',h),'与支撑面有向距离')
+    touch=M('LESS_THAN',M('ABSOLUTE',d),eps,'紧贴约束')
+    p.at(1490,-53000)
+    order=N('AccumulateField','角点支撑数',touch,ci,data_type='INT',domain='POINT').outputs
+    outside=N('AccumulateField','越出约束的次数',M('GREATER_THAN',d,eps),ci,data_type='INT',domain='POINT').outputs['Total']
+    # Plane order is fixed. Three 10-bit indices, accumulated as ints.
+    # Multiplication by powers of two is exact before the integer sum.
+    power=M('MINIMUM',2,order['Trailing'])
+    term=M('MULTIPLY',pi,M('POWER',1024.,power))
+    p.at(1770,-53000)
+    digit=p.choose('INT',L('AND',touch,M('LESS_THAN',order['Leading'],3.5)),0,term,'支撑面编号分位')
+    key=N('AccumulateField','三个支撑面编号',digit,ci,data_type='INT',domain='POINT').outputs['Total']
+    triple=N('FunctionNodeCompare','恰好三个支撑面',order['Total'],3,data_type='INT',operation='EQUAL').outputs[0]
+    valid=L('AND',triple,M('LESS_THAN',outside,.5))
+    token=p.choose('INT',valid,-1,key,'排除非顶点')
+    p.at(2050,-53000)
+    ids=N('SampleIndex','角点的支撑组合',pairs,token,M('MULTIPLY',idx,m),data_type='INT',domain='POINT').outputs[0]
+    first=N('AccumulateField','相同组合只用原首点',1,ids,data_type='INT',domain='POINT').outputs['Leading']
+    keep=L('AND',M('GREATER_THAN',ids,-.5),M('LESS_THAN',first,1.5))
+    subset=N('SeparateGeometry','沿用原共享角点',points,keep,domain='POINT').outputs[0]
+    p.at(2330,-53000)
+    # A second float hull can fold even with the correct vertices.
+    # Walk only the active planes and construct their boundary polygons.
+    contact=L('AND',valid,touch)
+    rank=N('AccumulateField','每个支撑面只取一次',contact,pi,data_type='INT',domain='POINT').outputs['Leading']
+    cand=N('SetPosition','按序读取原平面',pairs,True,h).outputs[0]
+    active=N('SeparateGeometry','候选有效面',cand,L('AND',contact,M('LESS_THAN',rank,1.5)),domain='POINT').outputs[0]
+    n=count(active)
+    limited=L('AND',M('GREATER_THAN',n,3.5),M('LESS_THAN',n,64.5),'限制局部面数')
+    p.at(590,-57100)
+    begin=N('ForeachGeometryElementInput','沿活动支撑面逐面封口')
+    p.at(2530,-57100)
+    end=N('ForeachGeometryElementOutput','汇合原角点多边形')
+    begin.pair_with_output(end)
+    end.domain='POINT'
+    wire(p.g,active,begin.inputs['Geometry'])
+    wire(p.g,limited,begin.inputs['Selection'])
+    p.at(860,-57100)
+    axis=sample(active,begin.outputs['Index'])
+    residual=M('ABSOLUTE',M('SUBTRACT',V('DOT_PRODUCT',V('SUBTRACT',pos,pole),axis),1.))
+    on=M('LESS_THAN',residual,M('MULTIPLY',V('LENGTH',axis),eps),'保留同一支撑面的角点')
+    ring=N('SeparateGeometry','面上原角点',subset,on,domain='POINT').outputs[0]
+    p.at(1140,-57100)
+    normal=V('NORMALIZE',axis)
+    vertical=M('GREATER_THAN',M('ABSOLUTE',V('DOT_PRODUCT',normal,(0.,0.,1.))),.9)
+    ref=p.choose('VECTOR',vertical,(0.,0.,1.),(1.,0.,0.),'选择非平行方向')
+    a=V('NORMALIZE',V('CROSS_PRODUCT',normal,ref))
+    b=V('CROSS_PRODUCT',normal,a)
+    p.at(1420,-57100)
+    center=N('AttributeStatistic','面上角点均值',ring,True,pos,domain='POINT',data_type='FLOAT_VECTOR').outputs['Mean']
+    v=V('SUBTRACT',pos,center)
+    angle=M('ARCTAN2',V('DOT_PRODUCT',v,b),V('DOT_PRODUCT',v,a),'沿外法向逆时针排序')
+    ordered=N('SortElements','保留面边界顺序',ring,True,0,angle,domain='POINT').outputs[0]
+    p.at(1700,-57100)
+    length=count(ring)
+    poly=N('MeshCircle','只取多边形拓扑')
+    wire(p.g,length,poly.inputs['Vertices'])
+    if hasattr(poly,'fill_type'):
+        poly.fill_type='NGON'
+    else:
+        poly.inputs['Fill Type'].default_value='N-Gon'
+    face=N('SetPosition','还原精确共享角点',poly.outputs[0],True,sample(ordered,idx)).outputs[0]
+    wire(p.g,p.choose('GEOMETRY',M('GREATER_THAN',length,2.5),None,face,'不足三点拒绝'),end.inputs['Generation_0'])
+    p.at(2810,-57100)
+    hull=N('MergeByDistance','仅缝合相同原角点',end.outputs['Generation_0'],True,None,1.e-8).outputs[0]
+    dims=N('AttributeDomainSize','有效外壳面数',hull,component='MESH').outputs
+    complete=N('FunctionNodeCompare','支撑面逐一对应',dims['Face Count'],n,data_type='INT',operation='EQUAL').outputs[0]
+    intact=N('FunctionNodeCompare','保留所有有效顶点',dims['Point Count'],count(subset),data_type='INT',operation='EQUAL').outputs[0]
+    p.at(3050,-57100)
+    dist=N('Proximity','原角点距新外壳',hull,target_element='FACES').outputs['Distance']
+    error=N('AttributeStatistic','复核原角点覆盖',points,True,dist,domain='POINT',data_type='FLOAT').outputs['Max']
+    p.at(3330,-57100)
+    safe=L('AND',L('AND',complete,intact),M('LESS_THAN',error,.000002,'原角点未偏离共享容差'))
+    safe=L('AND',safe,L('NOT',inward_face(hull)),'复核外向与覆盖')
+    return p.choose('GEOMETRY',fits,None,p.choose('GEOMETRY',L('AND',limited,safe),None,hull,'复核失败仍拒绝'),'复核超限仍拒绝')
+
 def _intersect_planes(p, planes, pole, idx, pos, lo, hi):
     # Only evaluated on a failed, bounded, zero-gap convex image volume.
     # Each polar constraint a satisfies a . (x-pole) <= 1. The intersection
@@ -1308,7 +1408,9 @@ def construct(g, image_builder):
         supported=N('SeparateGeometry','仅删除无支撑内点',unique,real,domain='POINT').outputs[0]
         retry=N('ConvexHull','一次重建折回凸片',supported).outputs[0]
         p.at(1530,-48900)
-        result=p.choose('GEOMETRY',inward_face(retry),retry,None,'再失败交给片数保护')
+        recovered_cell=_supported_hull(p,supported,planes,pole,idx,pos,inward_face)
+        p.at(1530,-48900)
+        result=p.choose('GEOMETRY',inward_face(retry),retry,recovered_cell,'仍折回才复核支撑面')
         cell=p.choose('GEOMETRY',bad_cap,cell,result,'其余沿用原凸包')
     p.at(80)
     p.at(80)
@@ -1547,6 +1649,7 @@ def construct(g, image_builder):
     g['xl_surface_prefix_revision']='GN130'
     g['xl_surface_rank_revision']='GN131'
     g['xl_surface_stream_revision']='GN133'
+    g['xl_surface_hull_revision']='GN136'
     g['xl_surface_pool_revision']='GN111'
     g['xl_surface_grid_revision']='GN112'
     return g

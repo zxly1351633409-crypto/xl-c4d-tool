@@ -1,8 +1,14 @@
-# XL C4D Tool 3.5.182
+# XL C4D Tool 3.5.183
 
 适用于 Windows x64。主要测试环境为 Blender 5.3.1。
 
-[下载 3.5.182 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.182/xl_c4d_tool-3.5.182-public.zip) · [上一版 3.5.181](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.181) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+[下载 3.5.183 安装包](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/download/v3.5.183/xl_c4d_tool-3.5.183-public.zip) · [上一版 3.5.182](https://github.com/zxly1351633409-crypto/xl-c4d-tool/releases/tag/v3.5.182) · [69 项双入口与第二轮优化](docs/3.5.125/README.md) · [Cycles 材质及实测范围](addons/xl_oc_masks/README.md)
+
+## 3.5.183 · 破碎 2.0 高点数薄板修复
+
+修复破碎 2.0 在图片表面序列抽样时，少数凸片折回导致整块薄板恢复原状的问题。保留旧破碎、已有节点组、默认值和 512 点上限。
+
+[操作方法与验证范围](docs/3.5.183/README.md)
 
 ## 3.5.182 · 曲率浅褶与槽壁优化
 
@@ -311,7 +317,7 @@
 
 ## 安装
 
-下载本页的 3.5.182 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.182-public.zip` 并启用。安装包内含主插件、节点库，以及 20 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
+下载本页的 3.5.183 安装包，在 Blender 的「编辑 → 偏好设置 → 插件 → 从磁盘安装」选择 `xl_c4d_tool-3.5.183-public.zip` 并启用。安装包内含主插件、节点库，以及 20 个中文 Cycles 材质入口。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 升级前请备份当前插件。保留 69 项节点库及第二轮优化。涉及第三方授权的商业材质预设和 Claymate 资源未纳入公开包。旧工程继续保留已有节点组，建议另存副本后再添加新版节点。
 
