@@ -299,7 +299,12 @@ def _angle_extend(t):
     for dst in targets:link(dist,dst)
     gate=stock('Math.062','ShaderNodeMath').inputs[0];link(raw,gate)
     power=stock('Math.302','ShaderNodeMath').inputs[1]
-    link(src.outputs['强度'],power)
+    strength=make('Clamp')
+    strength.label='角向强度 · OC 输入范围'
+    strength.inputs[1].default_value=.1
+    strength.inputs[2].default_value=5.
+    link(src.outputs['强度'],strength.inputs[0])
+    link(strength.outputs[0],power)
     if any(not e.is_valid for e in t.links):raise ValueError('角向射线连接无效')
 
 def _check_angle_source(group):
@@ -345,6 +350,23 @@ def _angle_copy(old, *, color_map=False):
             description='仅影响角向扩散。反转法线时，开启只调换切面起点，关闭时同时翻转采样半球')
         side.default_value=True
         g.links.new(source.outputs[SIDE],branch.inputs['仅切面换侧'])
+        offset=branch.inputs['偏移']
+        if not offset.is_linked:raise ValueError('缺少偏移输入')
+        floor=g.nodes.new('ShaderNodeClamp')
+        floor.label='角向偏移 · OC 输入范围'
+        floor.location=(branch.location.x-460,branch.location.y+290)
+        floor.inputs[1].default_value=.00001
+        floor.inputs[2].default_value=1.
+        g.links.new(offset.links[0].from_socket,floor.inputs[0])
+        g.links.new(floor.outputs[0],offset)
+        spread=branch.inputs['扩散']
+        if not spread.is_linked:raise ValueError('缺少扩散输入')
+        bound=g.nodes.new('ShaderNodeMath');bound.operation='MINIMUM'
+        bound.label='角向扩散 · OC 输入范围'
+        bound.location=(branch.location.x-230,branch.location.y+290)
+        bound.inputs[1].default_value=1.
+        g.links.new(spread.links[0].from_socket,bound.inputs[0])
+        g.links.new(bound.outputs[0],spread)
         radius=branch.inputs['半径']
         if not radius.is_linked:raise ValueError('缺少半径输入')
         minimum=g.nodes.new('ShaderNodeMath');minimum.operation='MAXIMUM'
