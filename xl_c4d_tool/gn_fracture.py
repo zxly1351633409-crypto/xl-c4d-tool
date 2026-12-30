@@ -199,7 +199,25 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     p.at(480,-27000)
     neglog=M('MULTIPLY',M('LOGARITHM',M('MAXIMUM',u,1.e-7),2.),-1.)
     score=M('DIVIDE',neglog,M('MAXIMUM',axes['Y'],1.e-30),'沿用当前累计格权重')
-    order=N('SortElements','正格加权无放回候补',positive_cells,True,0,score,domain='POINT').outputs[0]
+    # A monotone score prefix gives exactly the same first count cells as
+    # a full weighted race. Stop at the first power-of-two bin which alone
+    # contains count hits. Keep every earlier bin and all boundary ties.
+    # Reject oversized prefixes before the sort, never truncate by row.
+    p.at(170,-33300)
+    bucket=M('FLOOR',M('LOGARITHM',M('MAXIMUM',score,1.e-30),2.),label='加权次序所在区间')
+    bins=N('AccumulateField','各分数区间格数',1,bucket,data_type='INT',domain='POINT').outputs['Total']
+    dense=M('GREATER_THAN',bins,M('SUBTRACT',count,.5),'本区间已足量')
+    p.at(470,-33300)
+    cut=N('AttributeStatistic','最前足量区间',positive_cells,dense,bucket,domain='POINT',data_type='FLOAT').outputs['Min']
+    early=M('LESS_THAN',bucket,M('ADD',cut,.5),'完整保留前部区间及同分格')
+    pool=N('SeparateGeometry','按全图分数缩小候选',positive_cells,early,domain='POINT').outputs[0]
+    p.at(760,-33300)
+    length=N('AttributeDomainSize','待排序前部格数',pool,component='POINTCLOUD').outputs['Point Count']
+    safe=M('LESS_THAN',length,512*96+.5,'超预算拒绝排序')
+    limited=p.choose('GEOMETRY',safe,None,pool,'大图只排完整且有界的候选')
+    ranked=p.choose('GEOMETRY',small,limited,positive_cells,'原小池保持全部正格')
+    p.at(480,-28800)
+    order=N('SortElements','正格加权无放回候补',ranked,True,0,score,domain='POINT').outputs[0]
     p.at(760,-27000)
     extra=N('SetPosition','候补还原格心',order,True,uv(axes['Z'])).outputs[0]
     # Classify only contributing source texels. Filtered alpha alone would
@@ -668,17 +686,26 @@ def construct(g, image_builder):
         seq=N('AccumulateField','保留最早一次命中',1,cell_id,data_type='INT',domain='POINT').outputs['Leading']
         unique=N('SeparateGeometry','追加时不重复格心',combined,M('LESS_THAN',seq,1.5),domain='POINT').outputs[0]
         # Evaluate this union only when both counts are below the request:
-        # at most 2 * (512 - 1) cells. Preserve incomplete layouts if the
-        # union cannot fill them. Ordinary stable sRGB has custom depth slots.
+        # at most 2 * (512 - 1) cells. Only try a bounded score prefix
+        # when this union fails. Keep the actual winner before any additions.
         p.at(-1760,-16700)
         enough=M('GREATER_THAN',point_count(unique,'两支去重后格数'),M('SUBTRACT',count,.5))
         locked=L('AND',encoded,L('AND',ins['稳定重叠深度'],L('NOT',sparse_used)))
-        rescue=p.choose('BOOLEAN',overflow,False,enough,'两支合并足量才复用')
+        p.at(-2050,-17300)
+        complete=M('GREATER_THAN',point_count(extra,'完整分数候补数'),M('SUBTRACT',count,.5))
+        covered=p.choose('BOOLEAN',enough,complete,True,'两支足量时不计算额外候补')
+        rescue=p.choose('BOOLEAN',overflow,False,covered,'超限时只补可满足的请求')
+        p.at(-1760,-17650)
         need=p.choose('BOOLEAN',insufficient,False,L('OR',refill,rescue),'普通与累计均不足')
         top_up=p.choose('BOOLEAN',requested,False,need,'只为已开启的表面补采追加')
         preserve=p.choose('BOOLEAN',top_up,False,L('AND',locked,overflow),'超限补足时保留普通稳定深度')
+        p.at(-1470,-17400)
+        extend=p.choose('BOOLEAN',overflow,False,L('NOT',enough),'仅超限且两支合并不足')
+        reserve=p.join(extra,valid,'原胜出名单在前再接加权候补')
+        dedup=N('SeparateGeometry','排除原名单占用格',reserve,M('LESS_THAN',seq,1.5),domain='POINT').outputs[0]
+        filled=p.choose('GEOMETRY',extend,unique,dedup,'不足时仅追加未占的正格')
         p.at(-1470,-16100)
-        valid=p.choose('GEOMETRY',top_up,valid,unique,'只补原有空位')
+        valid=p.choose('GEOMETRY',top_up,valid,filled,'只补原有空位')
         sparse_used=L('OR',sparse_used,top_up,'追加候补沿用补采几何保护')
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
@@ -1296,6 +1323,7 @@ def construct(g, image_builder):
     g['xl_surface_sparse_revision']='GN110'
     g['xl_surface_reserve_revision']='GN129'
     g['xl_surface_prefix_revision']='GN130'
+    g['xl_surface_rank_revision']='GN131'
     g['xl_surface_pool_revision']='GN111'
     g['xl_surface_grid_revision']='GN112'
     return g
