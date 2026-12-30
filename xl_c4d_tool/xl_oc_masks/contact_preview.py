@@ -159,7 +159,7 @@ class XL_OT_restore_contact(bpy.types.Operator):
         return {'FINISHED'}
 
 
-def snapshot(shell):
+def snapshot(shell,title=TITLE):
     # The shell and preview core may lose their last user on rollback.
     # Include edits that do not change the rendered graph.
     import hashlib
@@ -174,7 +174,7 @@ def snapshot(shell):
         except (AttributeError,TypeError):return ()
         return tuple(sorted((k,freeze(x[k])) for k in keys))
     out=next(n for n in shell.nodes if n.type=='GROUP_OUTPUT' and n.is_active_output)
-    core=out.inputs[TITLE].links[0].from_node.node_tree
+    core=out.inputs[title].links[0].from_node.node_tree
     rows=[fingerprint(shell)]
     for g in (shell,core):
         rows.append((g.name,metadata(g),getattr(g,'description','')))
@@ -231,5 +231,265 @@ class XL_OT_finalize_contact(bpy.types.Operator):
             for dst in pending:
                 if not dst.links or dst.links[0].from_socket!=preview:
                     tree.links.new(preview,dst)
+            self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+# Optional angle-dependent contact for the original six-output node.
+KEY='角向扩散 · 24'
+EPS='角向射线容偏'
+def epsilon_socket(tree):
+    e=tree.interface.new_socket(name=EPS,in_out='INPUT',socket_type='NodeSocketFloat',description='仅角向扩散分支的最小起点偏移，使用场景距离，用于微小半径和近切线接触')
+    e.default_value=.0001;e.min_value=0.
+def _angle_extend(t):
+    # swap.build appends a translated sign node to the stock kernel.
+    # Only the three fingerprinted layouts are accepted by the caller.
+    def stock(name,kind):
+        n=t.nodes.get(name)
+        if n is None or n.bl_idname!=kind:
+            raise ValueError('切面首击内核不匹配，请保留原组')
+        return n
+    epsilon_socket(t)
+    # Input is an isolated local copy of a stock first-hit kernel.
+    src=t.nodes.new('NodeGroupInput');src.location=(-4600,-48500)
+    link=t.links.new
+    nodes=[]
+    def make(typ):
+        n=t.nodes.new('ShaderNode'+typ);n.location=(-4200+230*(len(nodes)%10),-48500-300*(len(nodes)//10));nodes.append(n);return n
+    def feed(dst,v):
+        if hasattr(v,'node'):link(v,dst)
+        else:dst.default_value=v
+    def mathop(op,a,b=None):
+        n=make('Math');n.operation=op;feed(n.inputs[0],a)
+        if b is not None:feed(n.inputs[1],b)
+        return n.outputs[0]
+    def vec(op,a,b):
+        n=make('VectorMath');n.operation=op;feed(n.inputs[0],a);feed(n.inputs[3 if op=='SCALE' else 1],b);return n.outputs[0]
+    spread=src.outputs['扩散']
+
+    angle=mathop('MULTIPLY',mathop('MAXIMUM',0.,spread),math.pi/2)
+    axis=stock('Vector Math.004','ShaderNodeVectorMath').outputs[0]
+    signs=[n for n in t.nodes if n.name in {'Math.005','数式.003','运算.003'}
+           and n.bl_idname=='ShaderNodeMath' and n.operation=='SUBTRACT']
+    if len(signs)!=1:raise ValueError('无法识别切面换侧方向')
+    sign=signs[0].outputs[0]
+    normal=vec('SCALE',axis,mathop('MULTIPLY',mathop('MULTIPLY',-1.,sign),mathop('MAXIMUM',0.,mathop('COSINE',angle))))
+    sin=mathop('SINE',angle)
+    rays=[n for n in t.nodes if n.bl_idname=='ShaderNodeRaycast']
+    if len(rays)!=24:raise ValueError('射线数量不匹配')
+    tangent=[n for n in rays if n.inputs['Position'].links[0].from_node.type=='MIX']
+    if len(tangent)!=8:raise ValueError('切线射线数量不匹配')
+    for ray in tangent:
+        p=ray.inputs['Direction'];orig=p.links[0].from_socket
+        link(vec('ADD',vec('SCALE',orig,sin),normal),p)
+    reach=stock('Mix.023','ShaderNodeMix').outputs[0]
+    targets=[e.to_socket for e in reach.links]
+    raw=stock('Math','ShaderNodeMath').outputs[0]
+    # Lift an on-surface ray origin by a relative float-precision guard.
+    pins=[e.to_socket for e in t.links if e.from_node.type=='GROUP_INPUT' and e.from_socket.name=='偏移']
+    if not pins:raise ValueError('缺少偏移')
+    offset=src.outputs['偏移']
+    lift=mathop('MAXIMUM',0.,mathop('SUBTRACT',mathop('MAXIMUM',src.outputs[EPS],mathop('MULTIPLY',raw,1e-5)),mathop('ABSOLUTE',offset)))
+    bias=vec('SCALE',axis,mathop('MULTIPLY',sign,lift))
+    for ray in tangent:
+        p=ray.inputs['Position'];original=p.links[0].from_socket
+        link(vec('ADD',original,bias),p)
+    dist=mathop('MAXIMUM',raw,1e-6)
+    for dst in targets:link(dist,dst)
+    gate=stock('Math.062','ShaderNodeMath').inputs[0];link(raw,gate)
+    power=stock('Math.302','ShaderNodeMath').inputs[1]
+    link(src.outputs['强度'],power)
+    if any(not e.is_valid for e in t.links):raise ValueError('角向射线连接无效')
+
+def _angle_copy(old):
+    if old.get("xl_oc_revision")!="xl-curvature-contact-183" or old.library or old.animation_data or len([s for s in old.interface.items_tree if getattr(s,'in_out',None)=='OUTPUT'])!=6:
+        raise ValueError('需要本地六输出定稿组')
+    g=old.copy()
+    core=None
+    try:
+        g.use_fake_user=False
+        out=next(n for n in g.nodes if n.type=='GROUP_OUTPUT' and n.is_active_output)
+        pin=out.inputs['切面首击'].links[0].from_socket
+        src=pin.node
+        if src.type!='GROUP' or src.node_tree.library or src.node_tree.animation_data or sum(n.bl_idname=='ShaderNodeRaycast' for n in src.node_tree.nodes)!=24:
+            raise ValueError('需要原生24射线切面首击')
+        core=src.node_tree.copy()
+        core.use_fake_user=False
+        _angle_extend(core)
+        core.name='切面角向扩散 · 24'
+        g.interface.new_socket(name=KEY,in_out='OUTPUT',socket_type='NodeSocketFloat')
+        epsilon_socket(g)
+        source=g.nodes.new('NodeGroupInput');source.location=(src.location.x-350,src.location.y-900)
+        branch=g.nodes.new('ShaderNodeGroup');branch.node_tree=core
+        branch.location=(src.location.x,src.location.y-900)
+        g.links.new(source.outputs[EPS],branch.inputs[EPS])
+        for i,j in zip(src.inputs,branch.inputs):
+            if i.is_linked:g.links.new(i.links[0].from_socket,j)
+        radius=branch.inputs['半径']
+        if not radius.is_linked:raise ValueError('缺少半径输入')
+        minimum=g.nodes.new('ShaderNodeMath');minimum.operation='MAXIMUM'
+        minimum.label='OC 半径下限 · 贴图前';minimum.location=(branch.location.x-350,branch.location.y-300)
+        g.links.new(radius.links[0].from_socket,minimum.inputs[0])
+        minimum.inputs[1].default_value=.0001
+        # Texture values interpolate from the minimum reach to the full radius.
+        mask=branch.inputs['半径贴图']
+        if not mask.is_linked:raise ValueError('缺少半径贴图输入')
+        lerp=g.nodes.new('ShaderNodeMix');lerp.data_type='FLOAT';lerp.clamp_factor=True;lerp.location=(branch.location.x-180,branch.location.y-450)
+        g.links.new(mask.links[0].from_socket,lerp.inputs[0]);lerp.inputs[2].default_value=.00001
+        g.links.new(minimum.outputs[0],lerp.inputs[3])
+        enable=g.nodes.new('ShaderNodeMath');enable.operation='GREATER_THAN'
+        enable.location=(branch.location.x-390,branch.location.y-630)
+        g.links.new(mask.links[0].from_socket,enable.inputs[0]);enable.inputs[1].default_value=0.
+        effective=g.nodes.new('ShaderNodeMath');effective.operation='MULTIPLY'
+        effective.location=(branch.location.x-180,branch.location.y-800)
+        g.links.new(enable.outputs[0],effective.inputs[0]);g.links.new(lerp.outputs[0],effective.inputs[1])
+        g.links.new(effective.outputs[0],radius)
+        g.links.remove(mask.links[0]);mask.default_value=1.
+
+        g.links.new(branch.outputs['切面首击'],out.inputs[KEY])
+        if any(not e.is_valid for e in g.links):raise ValueError('无效连接')
+        g['xl_oc_revision']=ANGLE_REV
+        return g
+    except Exception:
+        bpy.data.node_groups.remove(g)
+        if core is not None:bpy.data.node_groups.remove(core)
+        raise
+
+ANGLE_OLD='_xl_angle_source_166'
+ANGLE_STATE='_xl_angle_snapshot_166'
+ANGLE_REV='xl-curvature-angle-166'
+
+
+def _angle_current(tree, q):
+    return bool(tree and tree.is_editable and q and q.type=='GROUP' and not q.mute
+                and q.node_tree and q.node_tree.get('xl_oc_revision')==ANGLE_REV
+                and ANGLE_OLD in q and ANGLE_STATE in q and q.outputs.get(KEY)
+                and q.outputs.get('切面首击') and q.inputs.get(EPS))
+
+
+def _angle_checked(q):
+    old=q[ANGLE_OLD]
+    current=q.node_tree
+    if (not isinstance(old,bpy.types.ShaderNodeTree) or old.library or old.override_library
+            or current.library or current.override_library or old.get('xl_oc_revision')!='xl-curvature-contact-183'):
+        raise ValueError('原曲率组或角向组不可用')
+    if any(g.animation_data or any(n.type=='GROUP' and n.node_tree and n.node_tree.animation_data
+                                  for n in g.nodes) for g in (old,current)):
+        raise ValueError('保留组内动画，请手动选择输出')
+    if fingerprint(old) not in STOCK or snapshot(current,KEY)!=q[ANGLE_STATE]:
+        raise ValueError('曲率组已编辑，请手动选择输出')
+    return old
+
+
+class XL_OT_contact_angle(bpy.types.Operator):
+    bl_idname='node.xl_contact_angle'
+    bl_label='添加角向扩散输出'
+    bl_description='在六输出曲率组的副本中添加 24 射线角向扩散。仅 Cycles，原输出和接线保留。半径贴图按 0 到 1 取值'
+    bl_options={'REGISTER','UNDO'}
+
+    @classmethod
+    def poll(cls,context):
+        from .quick_tools import active
+        _,q=active(context)
+        return bool(XL_OT_contact_preview.poll(context) and len(q.outputs)==6
+                    and not q.inputs.get(EPS) and not q.outputs.get(KEY))
+
+    def execute(self,context):
+        from .quick_tools import active
+        if not self.poll(context):return {'CANCELLED'}
+        tree,q=active(context)
+        old=q.node_tree
+        shell=None
+        try:
+            if any(k in q for k in (BACKUP,TOKEN,ANGLE_OLD,ANGLE_STATE)):
+                raise ValueError('保留已有备份和自定义数据')
+            if fingerprint(old) not in STOCK:
+                raise ValueError('请使用未改动的六输出切面首击组')
+            shell=_angle_copy(old)
+            shell.name=old.name+' · 角向'
+            state=snapshot(shell,KEY)
+            q.node_tree=shell
+            q[ANGLE_OLD]=old
+            q[ANGLE_STATE]=state
+        except Exception as exc:
+            if shell is not None:
+                if q.node_tree==shell:q.node_tree=old
+                for k in (ANGLE_OLD,ANGLE_STATE):
+                    if k in q:del q[k]
+                extra=next(n for n in shell.nodes if n.type=='GROUP_OUTPUT' and n.is_active_output)
+                core=extra.inputs[KEY].links[0].from_node.node_tree
+                if not shell.users:bpy.data.node_groups.remove(shell)
+                if not core.users:bpy.data.node_groups.remove(core)
+            self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class XL_OT_switch_angle(bpy.types.Operator):
+    bl_idname='node.xl_switch_angle'
+    bl_label='切换角向扩散与切面首击'
+    bl_description='切换当前节点的全部直接接线。两种输出均在使用时请手动选择'
+    bl_options={'REGISTER','UNDO'}
+
+    @classmethod
+    def poll(cls,context):
+        from .quick_tools import active
+        tree,q=active(context)
+        return bool(_angle_current(tree,q) and q.outputs[KEY].is_linked!=q.outputs['切面首击'].is_linked)
+
+    def execute(self,context):
+        from .quick_tools import active
+        if not self.poll(context):return {'CANCELLED'}
+        tree,q=active(context)
+        source,target=q.outputs['切面首击'],q.outputs[KEY]
+        if target.is_linked:source,target=target,source
+        dest=[]
+        try:
+            _angle_checked(q)
+            if any(not p.enabled or p.is_unavailable for p in (source,target)):
+                raise ValueError('输出当前不可用')
+            for edge in list(source.links):
+                pin=edge.to_socket
+                if (not edge.is_valid or edge.is_muted or edge.to_node.mute
+                        or edge.to_node.type=='REROUTE' or pin.is_multi_input or not pin.enabled
+                        or pin.is_unavailable or len(pin.links)!=1):
+                    raise ValueError('存在静音、转接或特殊输入，已保留原连接')
+                dest.append(pin)
+            if target.link_limit and len(dest)>target.link_limit:
+                raise ValueError('目标端口连接数不足')
+            for pin in dest:_redirect(tree,target,pin)
+        except Exception as exc:
+            for pin in dest:
+                if not pin.links or pin.links[0].from_socket!=source:tree.links.new(source,pin)
+            self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class XL_OT_restore_angle(bpy.types.Operator):
+    bl_idname='node.xl_restore_angle'
+    bl_label='恢复角向扩散前的曲率组'
+    bl_description='恢复原六输出组。先断开角向扩散和角向射线容偏，恢复容偏默认值'
+    bl_options={'REGISTER','UNDO'}
+
+    @classmethod
+    def poll(cls,context):
+        from .quick_tools import active
+        tree,q=active(context)
+        return bool(_angle_current(tree,q) and not q.outputs[KEY].is_linked and not q.inputs[EPS].is_linked)
+
+    def execute(self,context):
+        from .quick_tools import active
+        if not self.poll(context):return {'CANCELLED'}
+        tree,q=active(context);cur=q.node_tree
+        try:
+            old=_angle_checked(q)
+            if cur.users!=1 or tree.animation_data:
+                raise ValueError('节点组已共享或存在动画，请保留角向端口，改接切面首击')
+            pin=q.inputs[EPS]
+            if pin.default_value!=cur.interface.items_tree[EPS].default_value or pin.hide:
+                raise ValueError('请先恢复角向射线容偏的默认设置')
+            q.node_tree=old
+            del q[ANGLE_STATE];del q[ANGLE_OLD]
+        except Exception as exc:
+            if q.node_tree!=cur:q.node_tree=cur
             self.report({'WARNING'},str(exc));return {'CANCELLED'}
         return {'FINISHED'}
