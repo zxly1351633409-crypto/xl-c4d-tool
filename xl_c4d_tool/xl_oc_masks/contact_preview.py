@@ -310,7 +310,12 @@ def _check_angle_source(group):
             _check_angle_source(n.node_tree)
 
 
-def _angle_copy(old):
+USE_RED='角向使用红通道'
+COLOR='角向彩色半径图'
+COLOR_REV='xl-curvature-color-radius-170'
+
+
+def _angle_copy(old, *, color_map=False):
     if old.get("xl_oc_revision")!="xl-curvature-contact-183" or old.library or old.animation_data or len([s for s in old.interface.items_tree if getattr(s,'in_out',None)=='OUTPUT']) not in (6,7):
         raise ValueError('需要本地六或七输出的切面首击组')
     _check_angle_source(old)
@@ -349,12 +354,28 @@ def _angle_copy(old):
         # Texture values interpolate from the minimum reach to the full radius.
         mask=branch.inputs['半径贴图']
         if not mask.is_linked:raise ValueError('缺少半径贴图输入')
+        strength=mask.links[0].from_socket
+        if color_map:
+            use=g.interface.new_socket(name=USE_RED,in_out='INPUT',socket_type='NodeSocketBool',
+                description='只让角向扩散输出使用彩色半径图的红通道，关闭时使用原半径贴图')
+            use.default_value=False
+            rgb=g.interface.new_socket(name=COLOR,in_out='INPUT',socket_type='NodeSocketColor',
+                description='接入已正确解码的颜色，使用红通道 0 到 1。仅在开启角向使用红通道后生效')
+            rgb.default_value=(1.,1.,1.,1.)
+            split=g.nodes.new('ShaderNodeSeparateColor');split.mode='RGB'
+            split.location=(branch.location.x-800,branch.location.y-1050)
+            g.links.new(source.outputs[COLOR],split.inputs[0])
+            choose=g.nodes.new('ShaderNodeMix');choose.data_type='FLOAT'
+            choose.location=(branch.location.x-460,branch.location.y-1050)
+            g.links.new(source.outputs[USE_RED],choose.inputs[0])
+            g.links.new(strength,choose.inputs[2]);g.links.new(split.outputs[0],choose.inputs[3])
+            strength=choose.outputs[0]
         lerp=g.nodes.new('ShaderNodeMix');lerp.data_type='FLOAT';lerp.clamp_factor=True;lerp.location=(branch.location.x-180,branch.location.y-450)
-        g.links.new(mask.links[0].from_socket,lerp.inputs[0]);lerp.inputs[2].default_value=.00001
+        g.links.new(strength,lerp.inputs[0]);lerp.inputs[2].default_value=.00001
         g.links.new(minimum.outputs[0],lerp.inputs[3])
         enable=g.nodes.new('ShaderNodeMath');enable.operation='GREATER_THAN'
         enable.location=(branch.location.x-390,branch.location.y-630)
-        g.links.new(mask.links[0].from_socket,enable.inputs[0]);enable.inputs[1].default_value=0.
+        g.links.new(strength,enable.inputs[0]);enable.inputs[1].default_value=0.
         effective=g.nodes.new('ShaderNodeMath');effective.operation='MULTIPLY'
         effective.location=(branch.location.x-180,branch.location.y-800)
         g.links.new(enable.outputs[0],effective.inputs[0]);g.links.new(lerp.outputs[0],effective.inputs[1])
@@ -363,7 +384,7 @@ def _angle_copy(old):
 
         g.links.new(branch.outputs['切面首击'],out.inputs[KEY])
         if any(not e.is_valid for e in g.links):raise ValueError('无效连接')
-        g['xl_oc_revision']=ANGLE_REV
+        g['xl_oc_revision']=COLOR_REV if color_map else ANGLE_REV
         return g
     except Exception:
         bpy.data.node_groups.remove(g)
@@ -513,4 +534,106 @@ class XL_OT_restore_angle(bpy.types.Operator):
         except Exception as exc:
             if q.node_tree!=cur:q.node_tree=cur
             self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+def _color_sibling(node):
+    tree=node.id_data
+    if (node.type!='GROUP' or node.mute or not node.node_tree or tree.library or
+        tree.override_library or not tree.is_editable or tree.bl_idname!='ShaderNodeTree'):
+        raise ValueError('需要可编辑的本地原组')
+    _color_animation(tree,node)
+    if any(e.is_muted or not e.is_valid for p in node.inputs for e in p.links):
+        raise ValueError('保留已静音或无效输入')
+    old=node.node_tree
+    selected=[z for z in tree.nodes if z.select]
+    active=tree.nodes.active
+    branch=None
+    if fingerprint(old) not in STOCK:
+        raise ValueError('请使用未修改的六或七输出切面首击组')
+    group=_angle_copy(old,color_map=True)
+    try:
+        branch=tree.nodes.new('ShaderNodeGroup')
+        branch.node_tree=group
+        group.name=old.name+' · 彩色半径'
+        branch.label='角向曲率 · 彩色半径'
+        branch.parent=node.parent
+        branch.location=(node.location.x,node.location.y-max(780.,node.dimensions.y+100.))
+        branch.width=max(220.,node.width)
+        _color_wire(tree,node,branch)
+        pin=node.inputs['半径贴图']
+        if pin.is_linked and pin.links[0].from_socket.type=='RGBA':
+            color=pin.links[0].from_socket
+            _color_capacity(color)
+            edge=tree.links.new(color,branch.inputs[COLOR],verify_limits=False)
+            if not edge.is_valid:raise ValueError('半径图颜色连接无效')
+        return branch
+    except Exception:
+        if branch is not None:tree.nodes.remove(branch)
+        nested=[n.node_tree for n in group.nodes if n.type=='GROUP' and n.inputs.get(EPS)]
+        if not group.users:bpy.data.node_groups.remove(group)
+        for sub in nested:
+            if sub and not sub.users:bpy.data.node_groups.remove(sub)
+        raise
+    finally:
+        for z in tree.nodes:z.select=z in selected
+        tree.nodes.active=active
+
+def _color_wire(tree,node,branch):
+    for p in node.inputs:
+        q=branch.inputs[p.name]
+        if p.identifier!=q.identifier:raise ValueError('接口不匹配')
+        if hasattr(p,'default_value'):q.default_value=p.default_value
+        if p.is_linked:
+            src=p.links[0].from_socket
+            _color_capacity(src)
+            edge=tree.links.new(src,q,verify_limits=False)
+            if not edge.is_valid:raise ValueError('无效输入连接')
+
+def _color_capacity(src):
+    if len(src.links)>=src.link_limit:raise ValueError('上游连接数量达到上限')
+
+def _color_animation(tree,node):
+    data=tree.animation_data
+    if not data:return
+    if data.drivers or data.nla_tracks:
+        raise ValueError('保留驱动或非线性动画的材质树')
+    if not data.action:return
+    prefix=node.path_from_id()
+    for layer in data.action.layers:
+        for strip in layer.strips:
+            if strip.type!='KEYFRAME':
+                raise ValueError('未知动作片段')
+            for bag in strip.channelbags:
+                for f in bag.fcurves:
+                    path=f.data_path
+                    if path.startswith(prefix+'.') or path.startswith(prefix+'['):
+                        raise ValueError('原节点已有动画，不能用静态值复制')
+                    if not path.startswith('nodes["'):
+                        raise ValueError('保留非命名节点动画')
+                    try:tree.path_resolve(path,False)
+                    except (ValueError,TypeError,AttributeError):
+                        raise ValueError('保留失效的动画路径') from None
+
+
+class XL_OT_color_angle(bpy.types.Operator):
+    bl_idname='node.xl_color_angle'
+    bl_label='新建彩色半径副本'
+    bl_description='原节点和下游保持不动。在下方添加独立角向曲率副本，共用输入接线。半径贴图直接接颜色时同步接入彩色口，红通道需手动开启'
+    bl_options={'REGISTER','UNDO'}
+
+    @classmethod
+    def poll(cls,context):
+        return XL_OT_contact_angle.poll(context)
+
+    def execute(self,context):
+        from .quick_tools import active,choose
+        if not self.poll(context):return {'CANCELLED'}
+        tree,node=active(context)
+        try:
+            branch=_color_sibling(node)
+        except Exception as exc:
+            self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        choose(tree,branch)
+        self.report({'INFO'},'副本在原组下方，请将角向扩散输出接到材质')
         return {'FINISHED'}
