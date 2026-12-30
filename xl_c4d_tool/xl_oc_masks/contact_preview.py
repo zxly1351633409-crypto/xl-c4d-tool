@@ -185,3 +185,51 @@ def snapshot(shell):
         for x in g.interface.items_tree:
             rows.append((x.name,x.item_type,getattr(x,'description',''),metadata(x)))
     return '572-'+hashlib.sha256(repr(rows).encode()).hexdigest()
+
+
+def _redirect(tree,source,target):
+    tree.links.new(source,target)
+    if len(target.links)!=1 or target.links[0].from_socket!=source or not target.links[0].is_valid:
+        raise ValueError('无法建立原端口接线')
+
+
+class XL_OT_finalize_contact(bpy.types.Operator):
+    bl_idname='node.xl_finalize_contact'
+    bl_label='将预览接线全部切回切面首击'
+    bl_description='仅把当前组预览输出直接连接的接收端切回定稿，保留预览口及其他接线'
+    bl_options={'REGISTER','UNDO'}
+
+    @classmethod
+    def poll(cls,context):
+        from .quick_tools import active
+        tree,q=active(context)
+        return bool(XL_OT_restore_contact.poll(context) and q.outputs.get(TITLE) and q.outputs[TITLE].is_linked)
+
+    def execute(self,context):
+        from .quick_tools import active
+        if not self.poll(context):return {'CANCELLED'}
+        tree,q=active(context)
+        preview=q.outputs[TITLE];final=q.outputs.get('切面首击')
+        pending=[]
+        try:
+            if not final or not final.enabled or final.is_unavailable or snapshot(q.node_tree)!=q[TOKEN]:
+                raise ValueError('当前曲率组已改动，请逐线核对')
+            for edge in list(preview.links):
+                dst=edge.to_socket
+                if (not edge.is_valid or edge.is_muted or edge.to_node.mute or
+                    edge.to_node.type=='REROUTE' or dst.is_multi_input or not dst.enabled or
+                    dst.is_unavailable or len(dst.links)!=1):
+                    raise ValueError('存在静音、转接或特殊输入，已保留全部预览连接')
+                pending.append(dst)
+            if final.link_limit and len(final.links)+len(pending)>final.link_limit:
+                raise ValueError('定稿端口连接数不足')
+        except Exception as exc:
+            self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        try:
+            for dst in pending:_redirect(tree,final,dst)
+        except Exception as exc:
+            for dst in pending:
+                if not dst.links or dst.links[0].from_socket!=preview:
+                    tree.links.new(preview,dst)
+            self.report({'WARNING'},str(exc));return {'CANCELLED'}
+        return {'FINISHED'}
