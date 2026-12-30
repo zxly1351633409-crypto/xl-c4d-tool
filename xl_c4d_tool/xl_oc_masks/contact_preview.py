@@ -320,6 +320,67 @@ COLOR='角向彩色半径图'
 COLOR_REV='xl-curvature-color-radius-170'
 
 
+ACTIVE_UV='角向按活动UV采样'
+
+
+def _install_grid(g):
+    matches=[]
+    for coord in g.nodes:
+        if coord.type!='TEX_COORD' or coord.object is not None:continue
+        for edge in coord.outputs['Generated'].links:
+            grid=edge.to_node
+            if grid.type!='VECT_MATH' or grid.operation!='SCALE' or grid.inputs[3].default_value!=4096.:continue
+            if len(grid.outputs[0].links)!=1:continue
+            cell=grid.outputs[0].links[0].to_node
+            if cell.type=='VECT_MATH' and cell.operation=='FLOOR' and any(e.to_node.type=='TEX_WHITE_NOISE' for e in cell.outputs[0].links):
+                matches.append((coord,edge.to_socket))
+    if len(matches)!=1:raise ValueError('未定位唯一角向射线抖动坐标，保留原组')
+    coord,dst=matches[0]
+    pin=g.interface.new_socket(name=ACTIVE_UV,in_out='INPUT',socket_type='NodeSocketBool')
+    pin.default_value=False
+    pin.description='使用活动渲染 UV。贴图岛、塌缩及重叠可能产生重复。'
+    mix=g.nodes.new('ShaderNodeMix');mix.data_type='VECTOR';mix.location=(coord.location.x+210,coord.location.y-650)
+    source=g.nodes.new('NodeGroupInput');source.location=(coord.location.x-100,coord.location.y-780)
+    uv=coord.outputs['UV']
+
+    # Independent U/V slopes on the geometric tangent plane. A point or line has zero area.
+    surface=g.nodes.get('Geometry.002')
+    if not surface or surface.bl_idname!='ShaderNodeNewGeometry' or not surface.outputs.get('True Normal'):
+        raise ValueError('未找到原切面几何法线，请保留原组')
+    base=surface.outputs['True Normal']
+    def add(kind,x,y,op=None):
+        a=g.nodes.new('ShaderNode'+kind);a.location=(coord.location.x+x,coord.location.y+y)
+        if op:a.operation=op
+        return a
+    l=g.links.new
+    split=add('SeparateXYZ',-1150,-1250);l(uv,split.inputs[0])
+    slopes=[]
+    for i in (0,1):
+        bump=add('Bump',-925,-1150-i*390)
+        l(base,bump.inputs['Normal']);l(split.outputs[i],bump.inputs['Height'])
+        bump.inputs['Distance'].default_value=1.
+        tangent=add('VectorMath',-680,-1150-i*390,'CROSS_PRODUCT')
+        l(base,tangent.inputs[0]);l(bump.outputs[0],tangent.inputs[1])
+        unit=add('VectorMath',-470,-1150-i*390,'NORMALIZE')
+        l(tangent.outputs[0],unit.inputs[0])
+        slopes.append(unit.outputs[0])
+    cross=add('VectorMath',-260,-1850,'CROSS_PRODUCT')
+    for i,z in enumerate(slopes):l(z,cross.inputs[i])
+    dot=add('VectorMath',-50,-1850,'DOT_PRODUCT')
+    l(cross.outputs[0],dot.inputs[0]);l(base,dot.inputs[1])
+    area=add('Math',160,-1850,'ABSOLUTE');l(dot.outputs[1],area.inputs[0])
+    valid=add('Math',370,-1850,'GREATER_THAN');valid.inputs[1].default_value=math.sqrt(2.**-23)
+    l(area.outputs[0],valid.inputs[0])
+    gate=add('Math',580,-1850,'MULTIPLY')
+    g.links.new(source.outputs[pin.name],gate.inputs[0]);g.links.new(valid.outputs[0],gate.inputs[1])
+    g.links.new(gate.outputs[0],mix.inputs[0])
+    g.links.new(coord.outputs['Generated'],mix.inputs[4])
+    g.links.new(uv,mix.inputs[5])
+    g.links.new(mix.outputs[1],dst)
+    if any(not link.is_valid for link in g.links):
+        raise ValueError('角向采样连接无效，请保留原组')
+
+
 def _angle_copy(old, *, color_map=False):
     if old.get("xl_oc_revision")!="xl-curvature-contact-183" or old.library or old.animation_data or len([s for s in old.interface.items_tree if getattr(s,'in_out',None)=='OUTPUT']) not in (6,7):
         raise ValueError('需要本地六或七输出的切面首击组')
@@ -336,6 +397,7 @@ def _angle_copy(old, *, color_map=False):
         core=src.node_tree.copy()
         core.use_fake_user=False
         _angle_extend(core)
+        _install_grid(core)
         core.name='切面角向扩散 · 24'
         g.interface.new_socket(name=KEY,in_out='OUTPUT',socket_type='NodeSocketFloat')
         epsilon_socket(g)
@@ -404,6 +466,10 @@ def _angle_copy(old, *, color_map=False):
         g.links.new(effective.outputs[0],radius)
         g.links.remove(mask.links[0]);mask.default_value=1.
 
+        uv_pin=g.interface.new_socket(name=ACTIVE_UV,in_out='INPUT',socket_type='NodeSocketBool',
+            description='仅影响角向扩散。使用活动渲染 UV，减轻纹理空间变化时的采样漂移。编辑、切换或重叠 UV 可能改变分布')
+        uv_pin.default_value=False
+        g.links.new(source.outputs[ACTIVE_UV],branch.inputs[ACTIVE_UV])
         g.links.new(branch.outputs['切面首击'],out.inputs[KEY])
         if any(not e.is_valid for e in g.links):raise ValueError('无效连接')
         g['xl_oc_revision']=COLOR_REV if color_map else ANGLE_REV
@@ -535,7 +601,8 @@ class XL_OT_restore_angle(bpy.types.Operator):
         from .quick_tools import active
         tree,q=active(context)
         return bool(_angle_current(tree,q) and not q.outputs[KEY].is_linked and not q.inputs[EPS].is_linked
-                    and not (q.inputs.get(SIDE) and q.inputs[SIDE].is_linked))
+                    and not (q.inputs.get(SIDE) and q.inputs[SIDE].is_linked)
+                    and not (q.inputs.get(ACTIVE_UV) and q.inputs[ACTIVE_UV].is_linked))
 
     def execute(self,context):
         from .quick_tools import active
@@ -551,6 +618,9 @@ class XL_OT_restore_angle(bpy.types.Operator):
             side=q.inputs.get(SIDE)
             if side and (side.is_linked or side.hide or side.default_value!=cur.interface.items_tree[SIDE].default_value):
                 raise ValueError('请先断开「角向反转仅换侧」输入并恢复为开启')
+            uv_pin=q.inputs.get(ACTIVE_UV)
+            if uv_pin and (uv_pin.is_linked or uv_pin.hide or uv_pin.default_value):
+                raise ValueError('请先断开并关闭「角向按活动UV采样」，再恢复原组')
             q.node_tree=old
             del q[ANGLE_STATE];del q[ANGLE_OLD]
         except Exception as exc:
