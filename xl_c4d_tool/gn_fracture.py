@@ -175,13 +175,32 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     finish=p.choose('BOOLEAN',room,False,need,'有空位才核对全格数量')
     p.at(-160,-27000)
     tail=N('SeparateGeometry','只取正权重格',atlas,positive,domain='POINT').outputs[0]
+    positive_cells=tail
     tail=N('SetPosition','保留原格号',tail,True,vec(axes['Z'],0.)).outputs[0]
     # Graph.join adds the second multi-input link at the front in Blender.
     merged=p.join(tail,hits,'先随机命中再补未命中格')
     complete=N('SeparateGeometry','按原格号去重',merged,first,domain='POINT').outputs[0]
     chosen=p.choose('GEOMETRY',finish,hits,complete,'仅稀疏且可全选时补齐')
     p.at(150,-24000)
-    return N('SetPosition','累计抽到的 UV',chosen,True,uv(a)).outputs[0],value
+    drawn=N('SetPosition','累计抽到的 UV',chosen,True,uv(a)).outputs[0]
+    # If four draws per request still collide, rank unique positive cells
+    # without replacement. Bound the sort by the ordinary image trial budget.
+    p.at(190,-27000)
+    # Use the existing maximum pool (512 requests x 96 trials), even if
+    # the user pinned a smaller candidate count for layout stability.
+    small=M('LESS_THAN',known,512*96+.5,'限制稀疏候补排序量')
+    refill=p.choose('BOOLEAN',room,False,L('AND',L('NOT',fits),small),'仅正格更多且累计未足')
+    rng=N('FunctionNodeRandomValue','未命中格的加权随机次序',data_type='FLOAT')
+    wire(p.g,M('ADD',axes['Z'],M('MULTIPLY',count,4.),'避开已用的抽取序号'),rng.inputs['ID'])
+    wire(p.g,ins['随机种子'],rng.inputs['Seed'])
+    u=next(s for s in rng.outputs if s.enabled and s.type=='VALUE')
+    p.at(480,-27000)
+    neglog=M('MULTIPLY',M('LOGARITHM',M('MAXIMUM',u,1.e-7),2.),-1.)
+    score=M('DIVIDE',neglog,M('MAXIMUM',axes['Y'],1.e-30),'沿用当前累计格权重')
+    order=N('SortElements','正格加权无放回候补',positive_cells,True,0,score,domain='POINT').outputs[0]
+    p.at(760,-27000)
+    extra=N('SetPosition','候补还原格心',order,True,uv(axes['Z'])).outputs[0]
+    return drawn,value,refill,extra
 
 def _surface_hits(p, base, samples, ins, scale, pos, idx):
     """Map each selected base-tile UV to every triangle covering it.
@@ -465,7 +484,7 @@ def construct(g, image_builder):
         weighted=p.choose('GEOMETRY',L('AND',optimize,L('NOT',surface)),weighted,ranked,'薄板防止大片分层')
         p.at(-2900,-1350)
         valid=p.choose('GEOMETRY',ins['图片驱动'],valid,weighted,'按图像灰度分布')
-        cdf,exact_value=_surface_cdf(p,ins,count,resolution,idx,pos)
+        cdf,exact_value,refill,extra=_surface_cdf(p,ins,count,resolution,idx,pos)
         p.at(-2560,-1600)
         # Compare unique positive base-tile candidates, before projection.
         # Nested geometry switches keep the full raster out of the common path.
@@ -486,6 +505,20 @@ def construct(g, image_builder):
         improve=p.choose('BOOLEAN',insufficient,False,larger,'足量时不计算累计格')
         sparse_used=p.choose('BOOLEAN',requested,False,improve,'只在能补足更多格时替换')
         valid=p.choose('GEOMETRY',sparse_used,valid,cdf,'保留完整的原候选分支')
+        # Append to the actual winner, including when the ordinary list won.
+        # Lazy gates leave the atlas dormant when disabled or already full.
+        p.at(-2090,-16100)
+        need=p.choose('BOOLEAN',insufficient,False,refill,'普通与累计均不足')
+        top_up=p.choose('BOOLEAN',requested,False,need,'只为已开启的表面补采追加')
+        combined=p.join(extra,valid,'原命中优先再接候补')
+        xy=N('ShaderNodeSeparateXYZ','去重格坐标',V('FLOOR',V('SCALE',pos,resolution))).outputs
+        p.at(-1780,-16100)
+        cell_id=M('ADD',xy['X'],M('MULTIPLY',xy['Y'],resolution),'基础格唯一编号')
+        seq=N('AccumulateField','保留最早一次命中',1,cell_id,data_type='INT',domain='POINT').outputs['Leading']
+        unique=N('SeparateGeometry','追加时不重复格心',combined,M('LESS_THAN',seq,1.5),domain='POINT').outputs[0]
+        p.at(-1470,-16100)
+        valid=p.choose('GEOMETRY',top_up,valid,unique,'只补原有空位')
+        sparse_used=L('OR',sparse_used,top_up,'追加候补沿用补采几何保护')
     p.at(-2560)
     seeds=N('SeparateGeometry','截取请求点数',valid,M('LESS_THAN',idx,count,'点数上限'),domain='POINT').outputs[0]
     if image_builder:
@@ -583,6 +616,21 @@ def construct(g, image_builder):
         target=V('ADD',pole,V('DIVIDE',V('SCALE',norm,M('DIVIDE',1,dist,'反解交点距离'),'切面交点偏移'),extent,'恢复各轴尺度'),'恢复交点坐标')
         target=p.choose('VECTOR',good,target,V('MINIMUM',hi,V('MAXIMUM',lo,target)),'限制浮点交点到源包围盒')
         vertices=N('MeshToPoints','由对偶面生成交点',dual,True,target,.00001,mode='FACES').outputs[0]
+        if extra is not None:
+            # Near-coplanar dual facets can give different diagonals in a
+            # different frame. H = I - 2 uu^T, u = (1,1,1)/sqrt(3), H^2 = I.
+            # Only change the hull's frame, never the half-spaces or sites.
+            p.at(-1850,-33000)
+            dot=V('DOT_PRODUCT',pos,(2./3.,)*3,'坐标沿对角线的两倍投影')
+            flip=V('SUBTRACT',pos,dot,'自逆正交反射')
+            rotated=N('SetPosition','换基计算同一批约束',balanced,True,flip).outputs[0]
+            p.at(-1570,-33000)
+            aux=N('ConvexHull','补充对偶凸包',rotated).outputs[0]
+            back=N('SetPosition','还原对偶空间',aux,True,flip).outputs[0]
+            retry=N('MeshToPoints','补充同一组平面的交点',back,True,target,.00001,mode='FACES').outputs[0]
+            p.at(-1290,-33000)
+            both=p.join(vertices,retry,'保留原交点与换基交点')
+            vertices=p.choose('GEOMETRY',sparse_convex,vertices,both,'仅补采凸体使用第二坐标系')
         return origin,vertices
 
     if image_builder:
@@ -609,6 +657,8 @@ def construct(g, image_builder):
 
         # Re-share the added corners so both sides receive the same candidates.
         # The lazy switch bypasses this pass unless recovery is requested.
+        p.at(-2810,-18300)
+        sparse_convex=L('AND',good,sparse_used,'实际补采的凸体')
         p.at(-2530,-19000)
         again=N('ForeachGeometryElementInput','重叠层补算')
         p.at(-280,-19000)
@@ -626,7 +676,6 @@ def construct(g, image_builder):
         repair=L('AND',overlap,request,'重叠凸体补算请求')
         # Even a single UV sheet can have nearly coincident corners after
         # sparse recovery. Reuse the existing second pole and its checks.
-        sparse_convex=L('AND',good,sparse_used,'实际补采的凸体')
         repair=L('OR',repair,sparse_convex,'重叠或稀疏交点补算')
         pool=p.choose('GEOMETRY',repair,pool,all_corners,'重叠时使用双基点')
         p.at(300,-11900)
@@ -644,6 +693,40 @@ def construct(g, image_builder):
     if image_builder:
         p.at(-440,-3300)
         selected=owned(pool,origin)
+        # |x-A| - |x-B| < eps only bounds the bisector distance by
+        # eps * |x-A| / |B-A| on the wrong side. Test nearby sites in
+        # signed plane distance. Farther sites already satisfy that bound.
+        p.at(-2850,-36000)
+        reach=N('AttributeStatistic','最远候选角点距离',selected,True,V('DISTANCE',pos,origin),domain='POINT',data_type='FLOAT').outputs['Max']
+        near=L('AND',M('GREATER_THAN',V('DISTANCE',pos,origin),0.),M('LESS_THAN',V('DISTANCE',pos,origin),reach))
+        neighbors=N('SeparateGeometry','需复核的相邻种子',seeds,near,domain='POINT').outputs[0]
+        p.at(-2570,-36000)
+        nc=point_count(neighbors,'邻居数量')
+        nv=point_count(selected,'候选交点数量')
+        step=M('MAXIMUM',nc,1.)
+        pairs=M('MULTIPLY',nv,step,'仅复核当前单元')
+        over=M('GREATER_THAN',pairs,262144,'单元复核预算')
+        p.at(-2290,-36000)
+        work=N('Points','角点与近邻组合',M('MINIMUM',pairs,262144),(0.,0.,0.),.00001).outputs[0]
+        ci=M('FLOOR',M('DIVIDE',idx,step),label='复核交点编号')
+        ni=M('MODULO',idx,step,'近邻编号')
+        p.at(-2010,-36000)
+        x=N('SampleIndex','待读取的交点',selected,pos,ci,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        q=N('SampleIndex','相邻约束种子',neighbors,pos,ni,data_type='FLOAT_VECTOR',domain='POINT').outputs[0]
+        delta=V('SUBTRACT',q,origin)
+        p.at(-1730,-36000)
+        offset=V('SUBTRACT',V('SUBTRACT',x,origin),V('SCALE',delta,.5))
+        sep=V('DOT_PRODUCT',offset,V('NORMALIZE',delta),'交点到中分面有向距离')
+        beyond=M('GREATER_THAN',sep,.000002,'近邻切面越界')
+        p.at(-1450,-36000)
+        nbad=N('AccumulateField','每个角点的越界次数',beyond,ci,data_type='INT',domain='POINT').outputs['Total']
+        failed=N('SampleIndex','取越界次数',work,nbad,M('MULTIPLY',idx,step),data_type='INT',domain='POINT').outputs[0]
+        accept=L('AND',L('NOT',over),M('LESS_THAN',failed,.5),'超限交给原闭合与块数保护')
+        cleaned=N('SeparateGeometry','排除近邻越界交点',selected,accept,domain='POINT').outputs[0]
+        p.at(-1170,-36000)
+        checked=p.choose('GEOMETRY',M('GREATER_THAN',nc,0.),selected,cleaned,'远处种子不必复核')
+        selected=p.choose('GEOMETRY',sparse_convex,selected,checked,'仅补采凸体核验近邻')
+        p.at(-440,-3640)
         selected=N('RemoveAttribute','移除临时距离',selected,None,'_xl_cell_dist').outputs[0]
         vertices=p.choose('GEOMETRY',shared,vertices,selected,'零间隙表面共享角点')
 
@@ -668,6 +751,24 @@ def construct(g, image_builder):
     p.at(900,-1800)
     uvp=N('SampleNearestSurface','角点 UV',base,uv.outputs[0],None,probe,data_type='FLOAT_VECTOR').outputs[0]
     uvc=N('SampleNearestSurface','面心 UV',base,uv.outputs[0],None,fc,data_type='FLOAT_VECTOR').outputs[0]
+    # A very thin side can lose a seam corner to an adjacent cap even after
+    # the inset. Keep the old sample unless a short, normal-aligned ray
+    # confirms a different exterior face at the same normalized position.
+    p.at(1150,-4000)
+    face_n=N('FieldOnDomain','外角所属面的法线',norm,data_type='FLOAT_VECTOR',domain='FACE').outputs[0]
+    picked=N('SampleNearestSurface','最近面的法线',base,face_n,None,probe,data_type='FLOAT_VECTOR').outputs[0]
+    mismatch=M('LESS_THAN',V('DOT_PRODUCT',face_n,picked),.999,'最近面朝向不符')
+    cut_face=N('InputNamedAttribute','排除切面','xl_inner',data_type='BOOLEAN').outputs[0]
+    retry=L('AND',L('NOT',cut_face),mismatch,'仅复核外角')
+    p.at(1400,-4000)
+    start=V('ADD',probe,V('SCALE',face_n,.001),'从外侧入射')
+    ray=N('Raycast','沿所属面法线复核 UV',base,uv.outputs[0],None,start,V('SCALE',face_n,-1.),.002,data_type='FLOAT_VECTOR')
+    aligned=M('GREATER_THAN',V('DOT_PRODUCT',face_n,ray.outputs['Hit Normal']),.9999,'命中朝向一致')
+    p.at(1650,-4000)
+    close=M('LESS_THAN',V('DISTANCE',ray.outputs['Hit Position'],probe),.00001,'仅接受原表面附近')
+    valid_hit=L('AND',ray.outputs['Is Hit'],L('AND',close,aligned))
+    uvp=p.choose('VECTOR',L('AND',retry,valid_hit),uvp,ray.outputs['Attribute'],'仅改错面角点')
+    p.at(1930,-4000)
     ux=V('SCALE',V('SUBTRACT',uvp,V('SCALE',uvc,.001)),1/.999,'还原边界 UV')
     p.at(1180,-1800)
     part=p.attr(part,'FLOAT2','UVMap',ux,domain='CORNER')
@@ -726,6 +827,26 @@ def construct(g, image_builder):
     p.at(4160)
     for key in ['_xl_input_slot','_xl_new_cell']:
         parts=N('RemoveAttribute','清理临时属性',parts,None,key).outputs[0]
+    # Join brings back the source UV name but leaves its new corners zero.
+    # Only mirror UVMap when the sole actual corner UV still matches the input.
+    if hasattr(bpy.types,'GeometryNodeGetAttributeNames'):
+        p.at(4150,-5800)
+        def uv_names(mesh):
+            return N('GetAttributeNames','仅角点二维向量',mesh,True,'2D Vector',True,'Face Corner').outputs[0]
+        names=uv_names(src)
+        count_uv=N('ListLength','上游 UV 层数',names,data_type='STRING').outputs[0]
+        single=N('FunctionNodeCompare','仅一套 UV',count_uv,1,data_type='INT',operation='EQUAL').outputs[0]
+        p.at(4400,-5800)
+        name=N('ListGetItem','实际 UV 名',names,0,socket_type='STRING').outputs[0]
+        same=N('FunctionNodeCompare','匹配所选 UV',name,ins['外表面 UV'],data_type='STRING',operation='EQUAL').outputs[0]
+        out_count=N('ListLength','确认原名层和 UVMap 均存在',uv_names(parts),data_type='STRING').outputs[0]
+        dual=N('FunctionNodeCompare','排除缺层和属性冲突',out_count,2,data_type='INT',operation='EQUAL').outputs[0]
+        p.at(4660,-5800)
+        mirror=p.choose('BOOLEAN',single,False,L('AND',same,dual),'只同步单一原名层')
+        projected=N('InputNamedAttribute','已有角点投射','UVMap',data_type='FLOAT_VECTOR').outputs[0]
+        copied=p.attr(parts,'FLOAT2',name,projected,domain='CORNER')
+        parts=p.choose('GEOMETRY',mirror,parts,copied,'保留 UVMap 并同步原名')
+        p.at(4160,-680)
     if image_builder:
         p.at(5250,3300)
         warn=N('Warning','补算结果保护',L('NOT',ok),'交点补算后闭合、块数或体积检查未通过。已保留源网格。')
@@ -800,6 +921,7 @@ def construct(g, image_builder):
     g.description='纯几何节点动态破碎。封闭网格，支持图片、外部点源与可动画的推开。切面属性 xl_inner，分片属性 xl_piece_id。'
     g.is_modifier=True
     # GN104 is the public shelf's compatibility key. Old groups stay intact.
+    g['xl_sparse_corner_revision']='GN113'
     g['xl_live_fracture_revision']=REV
     g['xl_surface_sampling_revision']='GN105'
     g['xl_surface_depth_revision']='GN106'

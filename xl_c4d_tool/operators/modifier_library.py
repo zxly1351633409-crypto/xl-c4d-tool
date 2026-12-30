@@ -1425,6 +1425,15 @@ class OBJECT_OT_xl_apply_c4d_node_group(bpy.types.Operator):
                     from .basic_field_migration import isolate_new_basic_field_layer
                     modifier.node_group = isolate_new_basic_field_layer(group, fresh_basic_trees)
                 _initialize_modifier_defaults(modifier, group)
+                if self.group_name == "XL_破碎 2.0":
+                    # Bind a single unambiguous source UV on this new modifier only.
+                    layers = obj.data.uv_layers
+                    uv_name = layers[0].name if len(layers) == 1 else ""
+                    if uv_name.strip() and uv_name != "UVMap":
+                        uv_input = _interface_input(group, "外表面 UV")
+                        if (uv_input is not None and uv_input.socket_type == "NodeSocketString"
+                                and uv_input.default_value == "UVMap"):
+                            set_modifier_input(modifier, uv_input.identifier, uv_name)
                 # Only initialize the new Loft. A realized collection of profiles
                 # has the same starting settings as the collection socket.
                 if self.group_name == "XL_放样" and (
