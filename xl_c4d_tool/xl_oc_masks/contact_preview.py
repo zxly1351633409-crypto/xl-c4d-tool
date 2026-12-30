@@ -238,6 +238,7 @@ class XL_OT_finalize_contact(bpy.types.Operator):
 # Optional angle-dependent contact for the original six-output node.
 KEY='角向扩散 · 24'
 EPS='角向射线容偏'
+SIDE='角向反转仅换侧'
 def epsilon_socket(tree):
     e=tree.interface.new_socket(name=EPS,in_out='INPUT',socket_type='NodeSocketFloat',description='仅角向扩散分支的最小起点偏移，使用场景距离，用于微小半径和近切线接触')
     e.default_value=.0001;e.min_value=0.
@@ -301,9 +302,18 @@ def _angle_extend(t):
     link(src.outputs['强度'],power)
     if any(not e.is_valid for e in t.links):raise ValueError('角向射线连接无效')
 
+def _check_angle_source(group):
+    if group.library or group.override_library or group.animation_data or not group.is_editable:
+        raise ValueError('请保留链接、覆写或包含动画的内部节点组')
+    for n in group.nodes:
+        if n.type=='GROUP' and n.node_tree:
+            _check_angle_source(n.node_tree)
+
+
 def _angle_copy(old):
-    if old.get("xl_oc_revision")!="xl-curvature-contact-183" or old.library or old.animation_data or len([s for s in old.interface.items_tree if getattr(s,'in_out',None)=='OUTPUT'])!=6:
-        raise ValueError('需要本地六输出定稿组')
+    if old.get("xl_oc_revision")!="xl-curvature-contact-183" or old.library or old.animation_data or len([s for s in old.interface.items_tree if getattr(s,'in_out',None)=='OUTPUT']) not in (6,7):
+        raise ValueError('需要本地六或七输出的切面首击组')
+    _check_angle_source(old)
     g=old.copy()
     core=None
     try:
@@ -325,6 +335,11 @@ def _angle_copy(old):
         g.links.new(source.outputs[EPS],branch.inputs[EPS])
         for i,j in zip(src.inputs,branch.inputs):
             if i.is_linked:g.links.new(i.links[0].from_socket,j)
+        # Keep the six/seven original outputs on their existing reversal control.
+        side=g.interface.new_socket(name=SIDE,in_out='INPUT',socket_type='NodeSocketBool',
+            description='仅影响角向扩散。反转法线时，开启只调换切面起点，关闭时同时翻转采样半球')
+        side.default_value=True
+        g.links.new(source.outputs[SIDE],branch.inputs['仅切面换侧'])
         radius=branch.inputs['半径']
         if not radius.is_linked:raise ValueError('缺少半径输入')
         minimum=g.nodes.new('ShaderNodeMath');minimum.operation='MAXIMUM'
@@ -376,6 +391,8 @@ def _angle_checked(q):
     if any(g.animation_data or any(n.type=='GROUP' and n.node_tree and n.node_tree.animation_data
                                   for n in g.nodes) for g in (old,current)):
         raise ValueError('保留组内动画，请手动选择输出')
+    _check_angle_source(old)
+    _check_angle_source(current)
     if fingerprint(old) not in STOCK or snapshot(current,KEY)!=q[ANGLE_STATE]:
         raise ValueError('曲率组已编辑，请手动选择输出')
     return old
@@ -384,14 +401,14 @@ def _angle_checked(q):
 class XL_OT_contact_angle(bpy.types.Operator):
     bl_idname='node.xl_contact_angle'
     bl_label='添加角向扩散输出'
-    bl_description='在六输出曲率组的副本中添加 24 射线角向扩散。仅 Cycles，原输出和接线保留。半径贴图按 0 到 1 取值'
+    bl_description='在六或七输出切面首击组的副本中添加 24 射线角向扩散。仅 Cycles，原输出和接线保留。半径贴图按 0 到 1 取值'
     bl_options={'REGISTER','UNDO'}
 
     @classmethod
     def poll(cls,context):
         from .quick_tools import active
         _,q=active(context)
-        return bool(XL_OT_contact_preview.poll(context) and len(q.outputs)==6
+        return bool(XL_OT_contact_preview.poll(context) and len(q.outputs) in (6,7) and not q.inputs.get(SIDE)
                     and not q.inputs.get(EPS) and not q.outputs.get(KEY))
 
     def execute(self,context):
@@ -404,7 +421,7 @@ class XL_OT_contact_angle(bpy.types.Operator):
             if any(k in q for k in (BACKUP,TOKEN,ANGLE_OLD,ANGLE_STATE)):
                 raise ValueError('保留已有备份和自定义数据')
             if fingerprint(old) not in STOCK:
-                raise ValueError('请使用未改动的六输出切面首击组')
+                raise ValueError('请使用未改动的六或七输出切面首击组')
             shell=_angle_copy(old)
             shell.name=old.name+' · 角向'
             state=snapshot(shell,KEY)
@@ -467,14 +484,15 @@ class XL_OT_switch_angle(bpy.types.Operator):
 class XL_OT_restore_angle(bpy.types.Operator):
     bl_idname='node.xl_restore_angle'
     bl_label='恢复角向扩散前的曲率组'
-    bl_description='恢复原六输出组。先断开角向扩散和角向射线容偏，恢复容偏默认值'
+    bl_description='先移除角向输出及新增输入的连线，将角向选项恢复为初始值，再恢复原组'
     bl_options={'REGISTER','UNDO'}
 
     @classmethod
     def poll(cls,context):
         from .quick_tools import active
         tree,q=active(context)
-        return bool(_angle_current(tree,q) and not q.outputs[KEY].is_linked and not q.inputs[EPS].is_linked)
+        return bool(_angle_current(tree,q) and not q.outputs[KEY].is_linked and not q.inputs[EPS].is_linked
+                    and not (q.inputs.get(SIDE) and q.inputs[SIDE].is_linked))
 
     def execute(self,context):
         from .quick_tools import active
@@ -487,6 +505,9 @@ class XL_OT_restore_angle(bpy.types.Operator):
             pin=q.inputs[EPS]
             if pin.default_value!=cur.interface.items_tree[EPS].default_value or pin.hide:
                 raise ValueError('请先恢复角向射线容偏的默认设置')
+            side=q.inputs.get(SIDE)
+            if side and (side.is_linked or side.hide or side.default_value!=cur.interface.items_tree[SIDE].default_value):
+                raise ValueError('请先断开「角向反转仅换侧」输入并恢复为开启')
             q.node_tree=old
             del q[ANGLE_STATE];del q[ANGLE_OLD]
         except Exception as exc:

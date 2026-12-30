@@ -235,6 +235,11 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
       if contact_preview.XL_OT_contact_angle.poll(context):
        box.operator('node.xl_contact_angle',text='添加角向扩散 · 24 射线',icon='ADD')
      elif n.node_tree.get('xl_oc_revision')==contact_preview.ANGLE_REV:
+      side=n.inputs.get(contact_preview.SIDE)
+      if side and not side.is_linked:
+       row=box.row()
+       row.enabled=flip.is_linked or bool(flip.default_value) or not side.default_value
+       row.prop(side,'default_value',text='角向反转仅换侧')
       angle=n.outputs.get(contact_preview.KEY)
       first=n.outputs['切面首击']
       if angle and contact_preview.XL_OT_switch_angle.poll(context):
@@ -244,7 +249,7 @@ class NODE_PT_xl_cycles_oc_materials(bpy.types.Panel):
       elif angle:
        box.label(text='可手动连接角向扩散输出',icon='INFO')
       if angle and not angle.is_linked:
-       box.operator('node.xl_restore_angle',text='恢复原六输出组',icon='LOOP_BACK')
+       box.operator('node.xl_restore_angle',text='恢复角向扩散前的组',icon='LOOP_BACK')
      elif contact_preview.XL_OT_restore_contact.poll(context):
       fast=n.outputs.get(contact_preview.TITLE)
       linked=bool(fast and fast.is_linked)
