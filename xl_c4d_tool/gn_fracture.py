@@ -227,7 +227,8 @@ def _surface_cdf(p, ins, count, side, idx, pos):
     solid=M('GREATER_THAN',least,0.)
     factor=p.choose('FLOAT',solid,0.,fade,'保留透明镂空边缘')
     alpha=p.choose('FLOAT',solid,0.,opacity,'镂空不参与近邻深度校正')
-    return drawn,value,refill,extra,(factor,gray),alpha,limit
+    overflow=p.choose('BOOLEAN',room,False,L('NOT',small),'累计不足且正格超排序上限')
+    return drawn,value,refill,extra,(factor,gray),alpha,limit,overflow
 
 def _depth_slots(p, samples, fields, alpha, limit, gray, cell, idx):
     """Resolve only isolated near-ties on selected base cells.
@@ -597,7 +598,7 @@ def construct(g, image_builder):
         lower=p.choose('VECTOR',surface,lo,(0.,0.,0.),'基础 UV 下界')
         upper=p.choose('VECTOR',surface,hi,(1.,1.,1.),'基础 UV 上界')
         offset=p.choose('VECTOR',surface,shift_lookup,(0.,0.,0.),'行偏移仅用于体积')
-        cdf,exact_value,refill,extra,partial_gray,alpha,limit=_surface_cdf(p,ins,count,resolution,idx,pos)
+        cdf,exact_value,refill,extra,partial_gray,alpha,limit,overflow=_surface_cdf(p,ins,count,resolution,idx,pos)
         p.at(-3360,-8000)
         encoded=L('AND',surface,ins['表面 sRGB 灰度'],'仅表面使用 sRGB 灰度')
         depth_fields={}
@@ -651,18 +652,30 @@ def construct(g, image_builder):
         larger=M('GREATER_THAN',point_count(cdf,'累计抽样有效格数'),available,'有更多不同格')
         improve=p.choose('BOOLEAN',insufficient,False,larger,'足量时不计算累计格')
         sparse_used=p.choose('BOOLEAN',requested,False,improve,'只在能补足更多格时替换')
-        valid=p.choose('GEOMETRY',sparse_used,valid,cdf,'保留完整的原候选分支')
+        ordinary=valid
+        valid=p.choose('GEOMETRY',sparse_used,ordinary,cdf,'保留完整的原候选分支')
         # Append to the actual winner, including when the ordinary list won.
         # Lazy gates leave the atlas dormant when disabled or already full.
         p.at(-2090,-16100)
-        need=p.choose('BOOLEAN',insufficient,False,refill,'普通与累计均不足')
-        top_up=p.choose('BOOLEAN',requested,False,need,'只为已开启的表面补采追加')
-        combined=p.join(extra,valid,'原命中优先再接候补')
+        # Above the sort limit both lists already have positive, weighted
+        # cells. Reuse the runner-up in its own order, never sort the atlas.
+        other=p.choose('GEOMETRY',sparse_used,cdf,ordinary,'保留另一支已抽到的格')
+        tail=p.choose('GEOMETRY',overflow,extra,other,'超预算时仅复用已有候补')
+        combined=p.join(tail,valid,'原命中优先再接候补')
         xy=N('ShaderNodeSeparateXYZ','去重格坐标',V('FLOOR',V('SCALE',pos,resolution))).outputs
         p.at(-1780,-16100)
         cell_id=M('ADD',xy['X'],M('MULTIPLY',xy['Y'],resolution),'基础格唯一编号')
         seq=N('AccumulateField','保留最早一次命中',1,cell_id,data_type='INT',domain='POINT').outputs['Leading']
         unique=N('SeparateGeometry','追加时不重复格心',combined,M('LESS_THAN',seq,1.5),domain='POINT').outputs[0]
+        # Evaluate this union only when both counts are below the request:
+        # at most 2 * (512 - 1) cells. Preserve incomplete layouts if the
+        # union cannot fill them. Ordinary stable sRGB has custom depth slots.
+        p.at(-1760,-16700)
+        enough=M('GREATER_THAN',point_count(unique,'两支去重后格数'),M('SUBTRACT',count,.5))
+        locked=L('AND',encoded,L('AND',ins['稳定重叠深度'],L('NOT',sparse_used)))
+        rescue=p.choose('BOOLEAN',overflow,False,L('AND',enough,L('NOT',locked)),'足量才复用且保留旧深度')
+        need=p.choose('BOOLEAN',insufficient,False,L('OR',refill,rescue),'普通与累计均不足')
+        top_up=p.choose('BOOLEAN',requested,False,need,'只为已开启的表面补采追加')
         p.at(-1470,-16100)
         valid=p.choose('GEOMETRY',top_up,valid,unique,'只补原有空位')
         sparse_used=L('OR',sparse_used,top_up,'追加候补沿用补采几何保护')
@@ -1272,6 +1285,7 @@ def construct(g, image_builder):
     g['xl_surface_repair_revision']='GN108R'
     g['xl_surface_cdf_revision']='GN109'
     g['xl_surface_sparse_revision']='GN110'
+    g['xl_surface_reserve_revision']='GN129'
     g['xl_surface_pool_revision']='GN111'
     g['xl_surface_grid_revision']='GN112'
     return g
